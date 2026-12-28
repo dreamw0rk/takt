@@ -92,6 +92,7 @@ function render(project) {
   }
   document.title = p.name + ' · ALT Atomic Niri';
   $('title').textContent = p.name;
+  $('flatpak').hidden = project !== 'takt';
   $('release').textContent = 'v' + p.version;
   $('release').href = root + '/releases/tag/v' + p.version;
   $('repo').href = root;
