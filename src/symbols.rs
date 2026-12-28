@@ -212,10 +212,7 @@ impl Ui {
         self.body.append(&header);
         self.body.append(&g::Separator::new(H));
         let search = entry("Найти по названию, эмодзи или коду Unicode", "");
-        search.set_icon_from_icon_name(
-            g::EntryIconPosition::Primary,
-            Some("takt-search-symbolic"),
-        );
+        search.set_icon_from_icon_name(g::EntryIconPosition::Primary, Some("takt-search-symbolic"));
         search.add_css_class("search");
         search.update_property(&[g::accessible::Property::Label("Поиск символов")]);
         self.body.append(&search);
@@ -664,6 +661,13 @@ pub fn transfer(text: &str, ui: &App, paste: bool, stay: bool) -> bool {
     {
         ui.say("Не удалось скопировать текст");
         return false;
+    }
+    if paste && !gtk4_layer_shell::is_supported() {
+        ui.say("Текст скопирован. Вставьте его вручную через Ctrl + V.");
+        if !stay {
+            ui.close()
+        }
+        return true;
     }
     if paste {
         if stay {

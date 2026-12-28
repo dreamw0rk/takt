@@ -720,7 +720,7 @@ impl Panel {
                     return;
                 }
                 ui.close();
-                if cmd != "copy" {
+                if cmd != "copy" && gtk4_layer_shell::is_supported() {
                     let _ = Command::new(crate::platform::asset("wtype"))
                         .args(["-s", "150", "-M", "ctrl", "v", "-m", "ctrl"])
                         .spawn();

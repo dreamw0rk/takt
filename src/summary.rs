@@ -298,6 +298,9 @@ fn card(layout: &Layout) -> g::Box {
     card
 }
 fn place(win: &g::ApplicationWindow, config: &Layout) {
+    if !gtk4_layer_shell::is_supported() {
+        return;
+    }
     let position = config.corner.min(8);
     let vertical = position / 3;
     let horizontal = position % 3;
@@ -327,7 +330,9 @@ pub fn run() -> glib::ExitCode {
         }
         stylesheet();
         let w = salute::surface(app, "takt-summary", Layer::Bottom);
-        w.set_exclusive_zone(0);
+        if gtk4_layer_shell::is_supported() {
+            w.set_exclusive_zone(0);
+        }
         let mut layout = read::<Config>(&cfg("config.json")).summary;
         if !layout.any_enabled() {
             layout.clock = true

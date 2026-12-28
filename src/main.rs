@@ -185,13 +185,20 @@ impl Ui {
             .title("Такт")
             .decorated(false)
             .build();
-        win.init_layer_shell();
-        win.set_layer(Layer::Overlay);
-        win.set_namespace(Some("takt"));
-        win.set_keyboard_mode(KeyboardMode::Exclusive);
-        win.set_exclusive_zone(-1);
-        for edge in [Edge::Top, Edge::Bottom, Edge::Left, Edge::Right] {
-            win.set_anchor(edge, true)
+        if gtk4_layer_shell::is_supported() {
+            win.init_layer_shell();
+            win.set_layer(Layer::Overlay);
+            win.set_namespace(Some("takt"));
+            win.set_keyboard_mode(KeyboardMode::Exclusive);
+            win.set_exclusive_zone(-1);
+            for edge in [Edge::Top, Edge::Bottom, Edge::Left, Edge::Right] {
+                win.set_anchor(edge, true)
+            }
+        } else {
+            // Niri can withhold layer shell from security-context clients.
+            // Use an ordinary, content-sized window and keep keyboard focus local.
+            win.set_resizable(false);
+            win.add_css_class("windowed");
         }
         win.add_css_class("takt");
         let panel = col(0);
@@ -557,6 +564,12 @@ impl Ui {
                 } else {
                     chrome::footer(p)
                 });
+        }
+        if self.win.has_css_class("windowed") {
+            // On a normal toplevel the scroll area's minimum height is just
+            // one row. Request the natural height of the page instead.
+            let (_, natural, _, _) = self.panel.measure(V, width);
+            self.win.set_default_size(width, natural);
         }
     }
     fn keypress(self: &App, k: gdk::Key, code: u32, m: gdk::ModifierType) -> bool {

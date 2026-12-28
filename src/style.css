@@ -285,3 +285,7 @@ window.effect,window.effect > contents {background:transparent;box-shadow:none;b
 .takt .widget-key {font:500 11px "IBM Plex Mono",monospace;color:@muted@;}
 
 .takt .launcher .tools-list button.keyrow {min-height:24px;padding:4px 10px;}
+
+/* A normal Wayland toplevel takes the size of the current page. */
+window.takt.windowed { background:@panel@; }
+window.takt.windowed .panel { box-shadow:none; border:0; border-radius:0; }

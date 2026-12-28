@@ -462,21 +462,29 @@ pub fn surface(app: &g::Application, id: &str, layer: Layer) -> g::ApplicationWi
         .application(app)
         .decorated(false)
         .build();
-    w.init_layer_shell();
-    w.set_namespace(Some(id));
-    w.set_layer(layer);
-    w.add_css_class("effect");
-    w.set_keyboard_mode(KeyboardMode::None);
-    w.set_exclusive_zone(-1);
-    w.connect_map(|w| {
-        if let Some(s) = w.surface() {
-            s.set_input_region(Some(&g::cairo::Region::create()))
+    if gtk4_layer_shell::is_supported() {
+        w.init_layer_shell();
+        w.set_namespace(Some(id));
+        w.set_layer(layer);
+        w.add_css_class("effect");
+        w.set_keyboard_mode(KeyboardMode::None);
+        w.set_exclusive_zone(-1);
+        w.connect_map(|w| {
+            if let Some(s) = w.surface() {
+                s.set_input_region(Some(&g::cairo::Region::create()))
+            }
+        });
+    } else {
+        w.set_title(Some("Такт"));
+        w.set_resizable(false);
+        if layer == Layer::Overlay {
+            w.set_default_size(720, 480);
         }
-    });
+    }
     w
 }
 fn play(app: &g::Application, style: &Style, skin: u8) {
-    let targets: Vec<_> = if style.all_screens {
+    let targets: Vec<_> = if style.all_screens && gtk4_layer_shell::is_supported() {
         let monitors = gdk::Display::default().unwrap().monitors();
         (0..monitors.n_items())
             .filter_map(|i| monitors.item(i).and_downcast::<gdk::Monitor>().map(Some))
@@ -486,11 +494,13 @@ fn play(app: &g::Application, style: &Style, skin: u8) {
     };
     for monitor in targets {
         let win = surface(app, "takt-salute", Layer::Overlay);
-        if let Some(screen) = monitor {
-            LayerShell::set_monitor(&win, Some(&screen))
-        }
-        for edge in [Edge::Top, Edge::Left, Edge::Bottom, Edge::Right] {
-            win.set_anchor(edge, true)
+        if gtk4_layer_shell::is_supported() {
+            if let Some(screen) = monitor {
+                LayerShell::set_monitor(&win, Some(&screen))
+            }
+            for edge in [Edge::Top, Edge::Left, Edge::Bottom, Edge::Right] {
+                win.set_anchor(edge, true)
+            }
         }
         let area = g::DrawingArea::new();
         win.set_child(Some(&area));

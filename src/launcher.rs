@@ -409,8 +409,12 @@ impl Ui {
         self.scroll.set_min_content_height(-1);
         self.scroll.set_max_content_height(height);
         self.scroll.set_propagate_natural_height(natural);
-        if !natural {
-            self.scroll.set_min_content_height(height)
+        if !natural || self.win.has_css_class("windowed") {
+            let min = if natural && matches!(self.here().as_str(), "home" | "more" | "layout") {
+                let (_, content, _, _) = self.results.measure(V, 346);
+                content.clamp(40, height)
+            } else { height };
+            self.scroll.set_min_content_height(min)
         }
         self.scroll.vadjustment().set_value(0.);
     }
