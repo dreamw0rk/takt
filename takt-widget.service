@@ -1,0 +1,10 @@
+[Unit]
+Description=Такт · Сводка рабочего стола
+PartOf=graphical-session.target
+After=graphical-session-pre.target
+[Service]
+ExecStart=%h/.local/bin/takt widget
+Restart=on-failure
+RestartSec=3
+[Install]
+WantedBy=graphical-session.target

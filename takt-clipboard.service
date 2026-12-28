@@ -1,0 +1,9 @@
+[Unit]
+Description=Такт · история буфера обмена
+PartOf=graphical-session.target
+After=graphical-session-pre.target
+[Service]
+ExecStart=/usr/bin/wl-paste --watch /usr/bin/cliphist -db-path %h/.local/share/takt/clipboard.db -max-items 150 store
+UMask=0077
+[Install]
+WantedBy=graphical-session.target

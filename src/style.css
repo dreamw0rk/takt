@@ -1,0 +1,279 @@
+/* Niti resolves the theme slots. The launchers have a separate type scale. */
+window.takt { background:transparent; color:@ink@; font:13px Inter, sans-serif; }
+.takt .panel {
+  background:@panel@; color:@ink@; border:1px solid @line@; border-top:3px solid @keycap@;
+  border-radius:14px; box-shadow:0 9px 29px rgba(0,0,0,.20); padding:17px 11px 19px;
+}
+.takt .head { margin:0 8px 14px; min-height:14px; }
+.takt label { font-weight:400; }
+.takt .brand,.takt .eyebrow {color:@accent@;font:600 10px "Fira Code",monospace;letter-spacing:2px;}
+.takt .eyebrow {margin:5px 0;}
+.takt .title {font-size:17px;font-weight:500;}
+.takt .muted,.takt .hint {color:@muted@;font-size:12px;}
+.takt .hint {font:10px "Fira Code",monospace;}
+.takt .mark {color:@accent@;}
+.takt button {background:none;border:1px solid transparent;color:inherit;box-shadow:none;outline:none;padding:5px 8px;min-height:20px;min-width:0;border-radius:6px;font-weight:400;}
+.takt button:hover {background:@hover@;}
+.takt button:focus-visible,.takt button.active {background:@selected@;color:@ink@;}
+.takt button:focus-visible {outline:1px solid @accent@;outline-offset:-1px;}
+.takt button.keyrow,.takt button.choice {padding:5px 8px;border:0;min-height:22px;}
+.takt .keyrow label.caption,.takt .choice label.caption {font-weight:500;font-size:13px;}
+.takt button.choice {min-height:30px;}
+.takt .chosen,.takt .chosen:hover {background:@selected@;color:@ink@;}
+.takt .gold,.takt .accent,.takt .count {color:@accent@;}
+.takt .accent {font-size:14px;}
+.takt .count {font:10px "Fira Code",monospace;}
+.takt .footer {padding-top:10px;margin:10px 8px 0;border-top:1px solid @rule@;}
+.takt .footer label {font:10px "Fira Code",monospace;}
+.takt .footer button,.takt .head button {min-height:18px;padding:1px 2px;color:@muted@;background:transparent;border-color:transparent;}
+.takt .footer button:hover,.takt .head button:hover {background:@hover@;}
+.takt entry,.takt passwordentry,.takt dropdown button {background:@elevated@;color:@ink@;border:1px solid @line@;border-radius:7px;padding:6px 10px;box-shadow:none;min-height:22px;outline:none;}
+.takt entry:focus-within,.takt passwordentry:focus-within {border-color:@accent@;}
+.takt entry.search {font-size:16px;padding:6px 11px;min-height:26px;}
+.takt .searchline {margin:0 8px 10px;}
+.takt entry placeholder,.takt passwordentry placeholder {color:@muted@;opacity:1;}
+.takt .primary,.takt button.primary:focus-visible {background:@keycap@;color:@keyink@;padding:6px 12px;}
+.takt .primary:hover {background:@accent@;color:@panel@;}
+.takt textview,.takt textview text {background:@panel@;color:@ink@;font:18px Inter,sans-serif;caret-color:@accent@;}
+.takt .notebook {padding:24px;}
+.takt .chat {padding:10px 6px;}
+.takt .msg {font-size:15px;}
+.takt .em {padding:4px 0;min-height:34px;font-size:23px;}
+.takt .day {padding:4px 1px;min-height:29px;}
+.takt .today {color:@accent@;border:1px solid @accent@;}
+.takt .month {font:10px "Fira Code",monospace;}
+.takt separator {background:@line@;min-width:1px;min-height:1px;}
+.takt .notice {color:@accent@;margin:8px 7px;}
+.takt .micro {font:13px "Fira Code",monospace;}
+.takt button.mode {background:@elevated@;border:1px solid @line@;}
+.takt button.mode:checked {background:@keycap@;border-color:@keycap@;color:@keyink@;}
+.takt button.mode:focus-visible {outline-offset:-3px;}
+.takt checkbutton check {background:@elevated@;border:1px solid @muted@;border-radius:4px;margin-right:7px;color:@keyink@;}
+.takt checkbutton check:checked {background:@keycap@;border-color:@keycap@;}
+.takt popover > contents {background:@panel@;color:@ink@;border:1px solid @line@;border-radius:9px;}
+.takt popover > arrow {background:@panel@;}
+.takt .availability {padding:12px;background:@elevated@;border:1px solid @line@;border-radius:8px;}
+.takt .success {color:@success@;}
+.takt .side {padding:10px 8px;background:@elevated@;border-radius:7px;}
+.takt .form {padding:12px 18px;}
+.takt .side button {padding:5px 8px;}
+.takt .side button label {font-size:13px;}
+.takt .side button:checked {background:@selected@;color:@ink@;}
+.takt .side button:checked image {color:@accent@;}
+.takt .side button:checked label {font-weight:500;}
+.takt .form entry.keyfield {font:600 12px "Fira Code",monospace; background:@keycap@;color:@keyink@;border-radius:5px;min-height:22px;padding:2px 6px;}
+.takt .form entry.keyfield:focus-within {outline:2px solid @rule@;}
+
+/* Selecta and Launcha. Both share type, alignment and system colour roles. */
+.takt .panel.launcher {
+  border:1px solid @line@;
+  border-radius:12px;
+  padding:12px 10px 9px;
+  font:400 14px "Golos Text", sans-serif;
+  box-shadow:0 11px 36px rgba(0,0,0,.19),0 2px 6px rgba(0,0,0,.07);
+}
+.takt .launcher .head { margin:0 9px 10px;min-height:28px; }
+.takt .launcher .brand {
+  color:@ink@;font:500 18px "Golos Text",sans-serif;letter-spacing:-0.35px;
+}
+.takt .launcher .head button { padding:3px 6px;min-height:20px;border:0; }
+.takt .launcher .jump-name {font:400 13px "Golos Text",sans-serif;color:@muted@;}
+.takt .launcher .jump-key {font:500 12px "IBM Plex Mono",monospace;color:@accent@;}
+.takt .launcher button.keyrow,.takt .launcher button.choice {
+  padding:6px 10px;min-height:26px;border-radius:6px;
+}
+.takt .launcher .keyrow label.caption,.takt .launcher .choice label.caption,.takt .launcher label.caption {
+  font:400 14px "Golos Text",sans-serif;
+}
+.takt .launcher label.shortcut {
+  min-width:28px;min-height:24px;border-radius:5px;
+  background:@keybg@;font:500 13px "IBM Plex Mono",monospace;color:@keyfg@;
+}
+.takt .launcher .active label.shortcut,.takt .launcher .keyrow:hover label.shortcut {background:@keycap@;color:@keyink@;}
+.takt .launcher .group-rule {margin:6px 10px;min-height:1px;background:@line@;}
+.takt .launcher .footer {margin:9px 9px 0;padding-top:8px;border-color:@line@;}
+.takt .launcher .footer .hint {font:400 12px "Golos Text",sans-serif;color:@muted@;}
+.takt .launcher .footer button {min-height:24px;min-width:24px;padding:0;}
+.takt .launcher .result-type {font:400 12px "Golos Text",sans-serif;color:@muted@;}
+.takt .launcher .enter {color:@accent@;opacity:0;}
+.takt .launcher .chosen .enter {opacity:1;}
+.takt .launcher .section {font:500 12px "Golos Text",sans-serif;color:@accent@;margin:10px 10px 4px;}
+.takt .launcher .searchline {margin:0 9px 3px;padding:1px 1px 10px;color:@accent@;border-bottom:1px solid @line@;}
+.takt .launcher .searchline:focus-within {border-color:@rule@;}
+.takt .launcher entry.search {min-height:32px; font:400 16px "Golos Text",sans-serif;color:@ink@;background:transparent; padding:0; border:0;box-shadow:none;caret-color:@accent@;}
+.takt .launcher entry.search placeholder {font:400 15px "Golos Text",sans-serif;color:@muted@;}
+.takt .launcher .no-results {margin:18px 10px 10px;}
+.takt .launcher .choice.chosen, .takt .launcher .keyrow.active {background:@selected@;}
+.takt .launcher .chosen .result-type {color:@detail@;}
+.takt .launcher .head button:hover {background:@elevated@;}
+
+/* Schedule and conversation use the launcher margins and colour roles. */
+.takt .panel.desk {padding:15px 12px 10px;}
+.takt .desk .desk-title {font:500 18px "Golos Text",sans-serif;letter-spacing:-0.35px;}
+.takt .desk .title {font:500 16px "Golos Text",sans-serif;}
+.takt .desk .conversation-top, .takt .desk .schedule-top {min-height:32px;margin-bottom:3px;}
+.takt .desk .conversation-top button,.takt .desk .icon-button {min-width:24px;min-height:24px;padding:3px;color:@muted@;border:0;}
+.takt .desk .icon-button.active {color:@accent@;background:@keybg@;}
+.takt .desk .conversation-top button:hover,.takt .desk .icon-button:hover {background:@hover@;color:@ink@;}
+.takt .desk .greeting {padding:30px 24px 0;}
+.takt .desk .welcome-title {font:500 23px "Golos Text",sans-serif;letter-spacing:-0.4px;}
+.takt .desk .greeting .muted {font-size:14px;}
+.takt .desk .starter {padding:8px 9px;min-height:22px;border:0;}
+.takt .desk .starter image {color:@accent@;}
+.takt .desk .messages {padding:5px 5px 12px;}
+.takt .desk .by-user,.takt .desk .by-takt {font:500 13px "Golos Text",sans-serif;color:@muted@;}
+.takt .desk .by-takt {color:@accent@;}
+.takt .desk .message {font:400 15px "Golos Text",sans-serif;line-height:1.45;}
+.takt .desk .copy {min-height:20px;padding:2px 4px;color:@muted@;border:0;}
+.takt .composer {border:1px solid @line@;padding:12px 12px 9px;border-radius:8px;background:@elevated@;}
+.takt .composer:focus-within {border-color:@accent@;}
+.takt .composer textview,.takt .composer textview text,.takt .composer .placeholder {background:transparent;color:@ink@; font:400 15px "Golos Text",sans-serif;caret-color:@accent@;}
+.takt .composer .placeholder,.takt .composer .save-mode {color:@muted@;}
+.takt .composer .save-mode {font:400 12px "Golos Text",sans-serif;}
+.takt .composer .provider {min-height:20px;padding:3px 4px;border:0;color:@accent@;font:400 12px "Golos Text",sans-serif;}
+.takt .composer .primary {font:500 13px "Golos Text",sans-serif;min-height:20px;padding:5px 12px;}
+.takt .composer .primary:disabled {opacity:1;background:@line@;color:@muted@;}
+.takt .desk .jump-today,.takt .desk .cal-tab {font:400 13px "Golos Text",sans-serif; padding:5px 10px;}
+.takt .desk .jump-today {color:@accent@;}
+.takt .desk .cal-period {font:500 16px "Golos Text",sans-serif;min-width:132px;}
+.takt .desk .cal-nav {margin:3px 0 7px;}
+.takt .desk button.current {background:@keybg@;color:@keyfg@;}
+.takt .desk .cal-tab.current label {font-weight:500;}
+.takt .desk .weekday,.takt .desk .hour {font:400 12px "Golos Text",sans-serif; color:@muted@;min-height:22px;}
+.takt .desk .hour {font:500 12px "IBM Plex Mono",monospace;padding-top:5px;}
+.takt .desk .hour-cell {padding:5px 2px;border-top:1px solid @line@;}
+.takt .desk .time-head {font-size:13px;padding:4px 2px;}
+.takt .desk .week-name {font-size:12px;color:@accent@;}
+.takt .desk .date-cell {padding:4px 1px 2px;min-width:30px;min-height:28px;border-radius:6px;}
+.takt .desk .wide-month .date-cell {min-height:34px;}
+.takt .desk .day-number {font:500 13px "IBM Plex Mono",monospace;}
+.takt .desk .date-cell.adjacent {color:@muted@;}
+.takt .desk .date-cell.adjacent .day-number {font:400 12px "Golos Text",sans-serif;}
+.takt .desk .date-cell.picked {background:@keycap@;color:@keyink@;}
+.takt .desk .date-cell.picked:hover {background:@accent@;color:@panel@;}
+.takt .desk .event-marker {min-width:4px;min-height:4px;border-radius:2px;}
+.takt .desk .occupied {background:@accent@;}
+.takt .desk .picked .occupied {background:@keyink@;}
+.takt .desk .event-time {color:@accent@;font:500 12px "IBM Plex Mono",monospace;}
+.takt .desk .event-name {font-size:14px;}
+.takt .desk .advice,.takt .desk .gap-time {font-size:13px;color:@muted@;}
+.takt .desk .advice {margin-top:3px;}
+.takt .desk .upcoming {margin-top:6px;padding:4px 0; font-size:14px;}
+.takt .desk .upcoming label {font-weight:500;}
+.takt .desk .open-day,.takt .desk .event-link {color:@accent@;font-size:13px;padding:3px 7px;}
+.takt .desk .mini-month {padding:6px 8px;}
+.takt .desk .mini-month .month {font:500 11px "IBM Plex Mono",monospace;}
+.takt .desk .mini-month.current .month {color:@ink@;}
+
+.takt .desk .compact-time {font:500 11px "IBM Plex Mono",monospace;color:@accent@;}
+.takt .desk .week-name {color:@ink@;}
+.takt .desk .cal-nav button:disabled {opacity:0.42;}
+.takt .desk .cal-nav button:disabled:hover {background:transparent;}
+.takt .desk .cal-nav .icon-button {min-width:22px;}
+.takt .desk .cal-nav .cal-tab.current label {font-weight:500;}
+.takt .desk .cal-nav .cal-tab:not(.current) label {color:@muted@;}
+
+/* Буфер and Черновик share the desk title, gutter and shortcuts. */
+.takt .desk .note-status {font-size:12px;color:@muted@;margin-left:9px;}
+.takt .desk .note-size {font:500 12px "IBM Plex Mono",monospace;padding:3px;min-width:24px;color:@muted@;}
+.takt .desk .note-count {font:500 11px "IBM Plex Mono",monospace;color:@muted@;}
+.takt .desk textview.pad-page,.takt .desk textview.pad-page text {background:transparent;color:@ink@;caret-color:@accent@;}
+.takt .desk textview.pad-page text {font:inherit;}
+.takt .desk textview.pad-page text selection {background:@keycap@;color:@keyink@;}
+.takt .desk .pad-placeholder {font:400 17px "Golos Text",sans-serif;color:@muted@;}
+.takt .desk .findbar {margin:4px 8px 0;}
+.takt .desk .findbar entry {font:400 14px "Golos Text",sans-serif;}
+.takt .desk .buffer-off {padding:13px 0;}
+.takt .desk .buffer-off .explain {font-size:14px;color:@muted@;line-height:1.48;}
+.takt .desk .clip-find {padding:2px 0 10px;border-bottom:1px solid @line@;color:@accent@;margin-bottom:3px;}
+.takt .desk .clip-find entry.search {border:0;background:transparent;box-shadow:none;padding:0;font-size:15px;min-height:32px;color:@ink@;}
+.takt .desk .clip-find entry.search placeholder {color:@muted@;}
+.takt .desk .clip-find:focus-within {border-color:@rule@;}
+.takt .desk .clip-filter button {padding:4px 10px;background:@elevated@;color:@ink@;font-size:13px;border-radius:6px;}
+.takt .desk .clip-row {padding:5px 10px;min-height:32px;border:0;border-radius:6px;}
+.takt .desk .clip-row .clip-label {font:400 14px "Golos Text",sans-serif;}
+.takt .desk .clip-row .clip-kind {color:@muted@;font-size:12px;}
+.takt .desk .clip-row.chosen .clip-kind {color:@detail@;}
+.takt .desk .clip-glyph {color:@accent@;}
+.takt .desk .clip-row.chosen .clip-glyph {color:@detail@;}
+.takt .desk .clip-type {font:500 15px "Golos Text",sans-serif;}
+.takt .desk .clip-detail {font:500 12px "IBM Plex Mono",monospace;color:@muted@;}
+.takt .desk .clip-content {font:400 15px "Golos Text",sans-serif;line-height:1.45;}
+.takt .desk .clip-hex {font:500 18px "IBM Plex Mono",monospace;}
+
+/* Symbols and translation share the same working surface as the notebook. */
+.takt .desk .lang-choice button {padding:4px 9px;min-height:22px; font-size:13px; background:@elevated@; border:1px solid @line@; border-radius:6px;}
+.takt .desk .sym-tab {padding:3px 10px;border:0;min-height:22px; font:400 13px "Golos Text",sans-serif;}
+.takt .desk .sym-tab.current label {font-weight:500;}
+.takt .desk button.sym-cell {border:1px solid transparent;padding:0;min-width:35px;min-height:42px;}
+.takt .desk button.sym-cell.chosen {border-color:@accent@;color:@ink@;background:@selected@;}
+.takt .desk .sym-glyph {font:400 25px "Golos Text","Noto Color Emoji","DejaVu Sans",sans-serif;}
+.takt .desk .sym-large {font:400 35px "Golos Text","Noto Color Emoji","DejaVu Sans",sans-serif;}
+.takt .desk .sym-name {font:500 14px "Golos Text",sans-serif;}
+.takt .desk .sym-code,.takt .desk .sym-pages {color:@muted@;font:500 11px "IBM Plex Mono",monospace;}
+.takt .desk .sym-tags {font-size:12px;color:@muted@;}
+.takt .desk button:disabled {opacity:0.55;}
+.takt .desk .extra-languages > button,.takt .desk .text-action,.takt .desk .fix-layout {font-size:13px;color:@accent@;}
+.takt .desk .provider {color:@accent@;font:400 13px "Golos Text",sans-serif;}
+.takt .desk .tr-field {background:@elevated@;border:1px solid @line@;padding:12px 13px;border-radius:8px;}
+.takt .desk .tr-field:focus-within {border-color:@accent@;}
+.takt .desk .tr-field textview,.takt .desk .tr-field textview text {background:transparent;color:@ink@;font:400 17px "Golos Text",sans-serif;caret-color:@accent@;}
+.takt .desk .input-tip {font:400 16px "Golos Text",sans-serif;color:@muted@;}
+.takt .desk .tr-length,.takt .desk .dict-code {font:500 11px "IBM Plex Mono",monospace;color:@muted@;}
+.takt .desk .tr-answer {padding:9px 12px;border:1px solid transparent;border-radius:7px;}
+.takt .desk .tr-answer.current {background:@keybg@;}
+.takt .desk .tr-answer .tr-language {font:500 13px "Golos Text",sans-serif;color:@accent@;}
+.takt .desk .tr-answer.current .tr-language {color:@keyfg@;}
+.takt .desk .tr-value {font:400 17px "Golos Text",sans-serif;line-height:1.38;}
+.takt .desk .dictionary {border-top:1px solid @line@;padding:10px 0 4px;margin-top:4px;}
+.takt .desk .dict-title {font:500 14px "Golos Text",sans-serif;}
+.takt .desk .dict-terms {font:400 15px "Golos Text",sans-serif;}
+.takt .desk .extra-languages popover checkbutton {padding:3px; color:@ink@;}
+
+.takt .desk .extra-languages popover button.primary {color:@keyink@;background:@keycap@;}
+
+/* Desktop layers and their in-app previews use the same palette and metrics. */
+window.effect,window.effect > contents {background:transparent;box-shadow:none;border:0;}
+.takt .form {font:400 14px "Golos Text",sans-serif;}
+.takt .side button label {font:400 13px "Golos Text",sans-serif;}
+.takt .fx-preview,.takt .dashboard-canvas {background:@elevated@;border:1px solid @line@;border-radius:9px;}
+.takt .fx-preview {background:#161c28;}
+.takt .fx-meta {color:@muted@;font:500 12px "IBM Plex Mono",monospace;}
+.takt .dashboard-canvas {padding:8px;}
+.takt .fx-choice button {font:400 13px "Golos Text",sans-serif;border:1px solid @line@;background:@elevated@;padding:5px 10px;}
+.takt .order-button {padding:1px 3px;color:@muted@;min-height:22px;min-width:22px;}
+.takt .order-button:disabled {opacity:0.32;}
+.takt scale.fx-scale {padding:4px 2px;min-height:24px;color:@muted@;}
+.takt scale.fx-scale value {font:500 11px "IBM Plex Mono",monospace;min-width:48px;}
+.takt scale.fx-scale trough {min-height:4px;background:@line@;border:0;}
+.takt scale.fx-scale highlight {background:@accent@;}
+.takt scale.fx-scale slider {background:@keycap@;border:2px solid @panel@;min-width:16px;min-height:16px;margin:-8px -8px;border-radius:50%;box-shadow:none;}
+.summary {background:@panel@;color:@ink@;font:400 13px "Golos Text",sans-serif;border:1px solid @line@;border-radius:12px;}
+.summary-card {padding:15px 18px;}
+.summary-row {padding:11px 16px;}
+.summary separator {min-height:1px;min-width:1px;background:@line@;}
+.summary .summary-time {color:@ink@;font:500 38px "Golos Text",sans-serif;font-feature-settings:"tnum";letter-spacing:-1.2px;}
+.summary .summary-date {color:@muted@;font:400 13px "Golos Text",sans-serif;}
+.summary-row .summary-time {font-size:20px;letter-spacing:-0.3px;}
+.summary-row .summary-date {font-size:11px;}
+.summary .week-cell {min-width:27px;padding:5px 2px;border-radius:5px;}
+.summary .week-key {font:400 11px "Golos Text",sans-serif;color:@muted@;}
+.summary .week-value {font:500 12px "IBM Plex Mono",monospace;color:@ink@;}
+.summary .week-cell.current {background:@keycap@;}
+.summary .week-cell.current label {color:@keyink@;}
+.summary-row .week-cell {padding:4px 0;min-width:22px;}
+.summary .metric-name {color:@muted@;font:400 13px "Golos Text",sans-serif;}
+.summary .metric-value {color:@ink@;font:500 12px "IBM Plex Mono",monospace;}
+.summary progressbar trough,.summary progressbar progress {min-height:4px;min-width:3px;margin:0;padding:0;border:0;box-shadow:none;border-radius:2px;}
+.summary progressbar trough {background:@line@;}
+.summary progressbar progress {background:@accent@;}
+.summary progressbar.high progress {background:@danger@;}
+
+.takt scale.fx-scale value {color:@muted@;opacity:1;font-size:12px;}
+.takt .fx-page .title {font:500 19px "Golos Text",sans-serif;}
+.takt .fx-page label.muted {font:400 13px "Golos Text",sans-serif;}
+.takt .fx-page .primary label {font-weight:500;}
+.takt .fx-page .preview-toggle {padding-bottom:3px;}
+.takt .widget-key {font:500 11px "IBM Plex Mono",monospace;color:@muted@;}
+
+.takt .launcher .tools-list button.keyrow {min-height:24px;padding:4px 10px;}

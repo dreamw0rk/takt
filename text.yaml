@@ -1,0 +1,13 @@
+format: ting.microapp/2
+name: Счётчик символов
+description: Посчитать знаки, включая пробелы
+input: none
+params:
+  - name: text
+    type: text
+    prompt: Текст
+    required: true
+command: printf '%s' "$TING_TEXT" | wc -m
+output:
+  to: [panel]
+  as: text

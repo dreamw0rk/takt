@@ -1,0 +1,11 @@
+[Unit]
+Description=Такт · локальная модель Qwen
+
+[Service]
+WorkingDirectory=%h/.local/share/takt/llama
+Environment=LD_LIBRARY_PATH=%h/.local/share/takt/llama
+Environment=GGML_BACKEND_PATH=%h/.local/share/takt/llama/libggml-cpu.so
+ExecStart=%h/.local/share/takt/llama/llama-server --host 127.0.0.1 --port 17867 -m %h/.local/share/takt/models/qwen2.5-1.5b-instruct-q4_k_m.gguf --api-key-file %h/.local/share/takt/local.token --ctx-size 4096 --threads 4 --n-gpu-layers 0 --parallel 1 --log-disable
+RuntimeMaxSec=30min
+NoNewPrivileges=yes
+UMask=0077

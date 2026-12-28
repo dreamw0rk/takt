@@ -1,0 +1,8 @@
+format: ting.microapp/2
+name: Дата и время
+description: Показать текущее время UTC в формате ISO 8601
+input: none
+command: date -u +%FT%TZ
+output:
+  to: [panel]
+  as: text
