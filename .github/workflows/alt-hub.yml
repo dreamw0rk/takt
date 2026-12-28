@@ -1,0 +1,58 @@
+name: ALT Hub x86_64
+on:
+  push:
+    branches: [flatpak]
+    paths:
+      - packaging/flatpak/io.github.dreamw0rk.Takt.yml
+      - .github/workflows/alt-hub.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      BUILDER: altlinux.space/alt-hub/sisyphus/flatpak-builder@sha256:60053c95963458c6ee9b9fe52bdb14ceab41c81b5138e387ed74f42dccae0d44
+      APP_ID: io.github.dreamw0rk.Takt
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install the ALT GNOME platform and SDK in an ephemeral container
+        run: |
+          set -eu
+          # Flatpak creates nested namespaces and installs its own seccomp filter.
+          # No host directories, credentials or Docker socket are mounted.
+          docker run --name builder --detach --security-opt seccomp=unconfined \
+            --security-opt apparmor=unconfined --security-opt systempaths=unconfined \
+            "$BUILDER" sleep infinity
+          docker exec builder flatpak remotes
+          docker exec builder dbus-run-session -- flatpak install --system --noninteractive \
+            --no-related -y alt-hub-community org.altlinux.GNOME.Platform//20261209 org.altlinux.GNOME.Sdk//20261209
+      - name: Build with hub-tools as the unprivileged user
+        run: |
+          set -eu
+          docker exec -u node builder mkdir -m 700 /home/node/input /home/node/run
+          docker cp "packaging/flatpak/$APP_ID.yml" "builder:/home/node/input/$APP_ID.yml"
+          docker exec -u node -e HOME=/home/node -e XDG_RUNTIME_DIR=/home/node/run \
+            -w /home/node/input builder dbus-run-session -- hub build --ostree --with-bundle \
+            -o /home/node/build "$APP_ID.yml"
+          docker cp builder:/home/node/build/bundle ./bundle
+          ls -lh bundle
+      - name: Check restricted mode
+        run: |
+          docker exec -u node -e HOME=/home/node -e XDG_RUNTIME_DIR=/home/node/run \
+            -e APP_ID="$APP_ID" builder dbus-run-session -- bash -ec '
+              flatpak install --user --no-deps --no-related --noninteractive --bundle "/home/node/build/bundle/$APP_ID.flatpak"
+              flatpak --user info --show-permissions "$APP_ID"
+              flatpak --user run "$APP_ID" --version
+              test "$(flatpak --user run "$APP_ID" check-mode)" = limited
+              test "$(flatpak --user run --env=TAKT_HOST=1 "$APP_ID" check-mode)" = limited
+            '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: takt-alt-hub-x86_64
+          path: bundle/*.flatpak
+          if-no-files-found: error
+          retention-days: 7
