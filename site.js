@@ -22,16 +22,17 @@ const products = {
     rollback: 'После пробного запуска достаточно закрыть окно. Для удаления установленной версии выполните python3 ~/.local/share/takt/install.py --remove. Данные пользователя, ключи и загруженная модель останутся в профиле.'
   },
   okolitsa: {
+    niti: 'В настройках Niri откройте «Расширения → Добавить плагин по ссылке». Вставьте адрес и сверьте отпечаток. После установки нажмите кнопку с тремя ползунками и выберите оформление.',
     name: 'Околица', repo: 'okolitsa-shell', version: '6.0.1', sizes: ['19,8','19,4'],
     lead: 'Плагин Niti для ALT Atomic Niri. Панель, командное меню, избранное и значки в едином стиле. «Околица» работает отдельно от «Такта».',
     shortcuts: [[['Super','Alt','Space'],'Команды'],[['Super','G'],'Сетка']],
     images: [['menu','Командное меню','#829ab0'], ['grid','Приложения и избранное','#2d353b']],
     install: 'Сначала проверьте совместимость Niti. Первая установка сохранит штатное окно настроек. После подтверждения панель и сетка приложений могут перезапуститься.',
-    remove: 'Команда загрузит проверенный комплект и предложит удалить плагин. Панель перезапустится. Отдельно установленная галерея и обои останутся.',
+    remove: 'Команда удалит оформление из профиля. Панель перезапустится. Сам виджет отключите и удалите через «Расширения» в Niri. Галерея останется.',
     tests: ['Откройте меню через Super + Alt + Пробел и найдите «Настройки».','Нажмите Super + G. Проверьте подписи приложений и работу избранного по Ctrl + D.','Смените светлое оформление на тёмное и проверьте значки. Верните свою тему.'],
     needs: 'Сборка рассчитана на NitiVala 7d88b11 и NiriSettings b391763 с пакетами ALT Sisyphus от 26.12.2026. Нужны запущенная панель Niti, NitiPluginReg, libpeas 2, Dart Sass, PyGObject и GTK 4. Проверка зависимостей не гарантирует совместимость с другой версией Niti.',
     changes: 'При первой установке помощник запускает manage.py install --styles-only. В профиль добавятся стили, значки, сочетание клавиш, кнопка меню и пользовательские библиотеки Niti. При обновлении сохраняется выбранный режим. Порядок установки галереи с 19 темами и 76 обоями описан в инструкции.',
-    rollback: 'Для временного отключения выполните ~/.local/bin/okolitsa-shell off. Включить обратно можно через ~/.local/bin/okolitsa-shell on. Для удаления используйте вкладку «Удалить» или python3 manage.py uninstall в каталоге распакованного релиза.'
+    rollback: 'Для временного отключения выполните ~/.local/bin/okolitsa-shell off. Включить обратно можно через ~/.local/bin/okolitsa-shell on. В виджете нажмите «Удалить оформление», затем отключите и удалите сам виджет в разделе «Расширения». Для установки через терминал используйте команду удаления ниже.'
   }
 };
 const helperHash = '5bca342816705cb43302d7b855ceb24ab08a347162fb108866c3d4df96c85c45';
@@ -68,9 +69,16 @@ function selectMode(mode) {
     ? 'Команда проверит архитектуру, сеанс и основные зависимости обоих проектов. Программы не устанавливаются. Проверка не гарантирует совместимость всех версий Niti.'
     : p[mode];
   for (const button of modes) {
-    button.hidden = button.dataset.mode === 'try' && current !== 'takt';
+    button.hidden = (button.dataset.mode === 'try' && current !== 'takt')
+      || (button.dataset.mode === 'niti' && current !== 'okolitsa');
+    if (button.dataset.mode === 'install') button.textContent = current === 'takt' ? 'Установить' : 'Терминал';
     button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
   }
+  const catalog = mode === 'niti';
+  $('catalog').hidden = !catalog;
+  $('terminal').hidden = catalog;
+  $('requirements').hidden = catalog;
+  if (catalog) expand(false);
   $('snippet').textContent = [
     '(', '  set -e', '  f=$(mktemp)', '  trap \'rm -f -- "$f"\' EXIT',
     '  curl -qfsSL --proto "=https" --proto-redir "=https" https://dreamw0rk.github.io/takt/get.py -o "$f"',
@@ -95,6 +103,11 @@ function render(project) {
   $('flatpak').hidden = project !== 'takt';
   $('release').textContent = 'v' + p.version;
   $('release').href = root + '/releases/tag/v' + p.version;
+  $('manual-heading').textContent = project === 'okolitsa' ? 'Комплект 6.0.1 вручную' : 'Скачать вручную';
+  if (project === 'okolitsa') {
+    $('release').textContent = 'v6.1.0';
+    $('release').href = $('source').textContent + '/releases/tag/v6.1.0';
+  }
   $('repo').href = root;
   $('manual').href = root + '/blob/v' + p.version + '/README.md';
   $('hash').href = download + 'SHA256SUMS';
@@ -103,8 +116,8 @@ function render(project) {
     $(arch).querySelector('span').textContent = p.sizes[i] + ' МиБ';
   }
   $('report').href = root + '/issues/new?' + new URLSearchParams({
-    title: '[' + p.version + '] ',
-    body: ['Версия ' + p.name + ' ' + p.version,'Версия ALT и Niri','Архитектура (uname -m)','Способ установки','Шаги для повторения','Ожидаемый результат','Что произошло'].join('\n\n')
+    title: '[' + (project === 'okolitsa' ? 'Niti' : p.version) + '] ',
+    body: ['Версия ' + p.name + ' ' + (project === 'okolitsa' ? '(6.1.0 или 6.0.1)' : p.version),'Версия ALT и Niri','Архитектура (uname -m)','Способ установки','Шаги для повторения','Ожидаемый результат','Что произошло'].join('\n\n')
   });
   for (const id of ['lead','needs','changes','rollback']) $(id).textContent = p[id];
   $('keys').replaceChildren();
@@ -123,7 +136,7 @@ function render(project) {
     const li = document.createElement('li');li.textContent=t;return li;
   }));
   expand(false);
-  selectMode(current === 'takt' ? 'try' : 'check');
+  selectMode(current === 'takt' ? 'try' : 'niti');
   imageAt(0);
 }
 function route() {
@@ -160,6 +173,21 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') imageAt(index-1);
   if (e.key === 'ArrowRight') imageAt(index+1);
 });
+$('copyrepo').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('source').textContent);
+    $('status').textContent = 'Ссылка скопирована. Вставьте её в настройках Niri.';
+    clearTimeout(timer);
+    timer = setTimeout(() => { $('status').textContent = ''; }, 4000);
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents($('source'));
+    const selection = getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    $('status').textContent = 'Скопируйте выделенный адрес вручную.';
+  }
+};
 $('copycmd').onclick = async () => {
   const value = $('snippet').textContent;
   try {

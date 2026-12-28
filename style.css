@@ -49,3 +49,9 @@ dialog::backdrop{background:#091515d9}dialog div{padding:4px 8px 4px 16px}dialog
 #flatpak svg{width:17px}
 #flatpak p{margin:0;font-size:14px}
 #flatpak p a{text-decoration:underline;text-underline-offset:3px;color:var(--accent)}
+
+#catalog code {display:block;overflow-wrap:anywhere;user-select:all}
+#source {padding:11px 12px;margin-bottom:16px;border:1px solid var(--line);border-radius:6px;background:var(--code)}
+#catalog a {color:var(--accent);font-size:14px;min-height:44px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:4px}
+#fingerprint {font-size:11px;margin-top:5px;color:var(--muted)}
+@media(max-width:500px){#catalog .cmdline{justify-content:center}#source{font-size:12px}}

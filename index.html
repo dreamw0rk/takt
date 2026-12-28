@@ -50,12 +50,22 @@
   <div class="installer" id="install">
     <div class="modes" role="group" aria-label="Выберите действие">
       <button data-mode="try" aria-pressed="true">Попробовать</button>
+      <button data-mode="niti" aria-pressed="false" hidden>Через Niti</button>
       <button data-mode="install" aria-pressed="false">Установить</button>
       <button data-mode="check" aria-pressed="false">Проверить</button>
       <button data-mode="remove" aria-pressed="false">Удалить</button>
     </div>
     <p id="description" aria-live="polite">Вставьте команду в терминал внутри Niri. Приложение запустится из временной папки. Для выхода нажмите Esc.</p>
-    <div class="cmdline">
+    <div id="catalog" hidden>
+      <code id="source">https://altlinux.space/mindw0rk/okolitsa-shell</code>
+      <div class="cmdline">
+        <button class="primary" id="copyrepo"><svg aria-hidden="true"><use href="#copy"/></svg>Скопировать ссылку</button>
+        <a href="https://github.com/dreamw0rk/okolitsa-shell/tree/niti-6.1.0/packaging/niti">Инструкция и ключ</a>
+      </div>
+      <p class="meta">Издатель mindw0rk · Minisign Ed25519</p>
+      <code id="fingerprint">SHA256:8c1e9da940fd0b74832d51766ee22bce2c3d379128b771a1d310625c1a541150</code>
+    </div>
+    <div id="terminal" class="cmdline">
       <button id="copycmd" class="primary"><svg aria-hidden="true"><use href="#copy"/></svg><span>Скопировать команду</span></button>
       <button id="show" aria-expanded="false" aria-controls="command">Показать команду</button>
     </div>
@@ -68,7 +78,7 @@
 </section>
 <noscript><p>Включите JavaScript для выбора проекта и команды или откройте инструкции на GitHub — <a href="https://github.com/dreamw0rk/takt#readme">Такт</a> и <a href="https://github.com/dreamw0rk/okolitsa-shell#readme">Околица</a>.</p></noscript>
 <section class="downloads ruled" id="downloads">
-  <div><h2>Скачать вручную</h2><p>Узнать архитектуру можно командой <code>uname -m</code>.</p>
+  <div><h2 id="manual-heading">Скачать вручную</h2><p>Узнать архитектуру можно командой <code>uname -m</code>.</p>
     <div id="flatpak">
       <a class="fp-link" href="https://github.com/dreamw0rk/takt/releases/tag/v0.6.3-flatpak.2">Тестовая версия Flatpak <svg aria-hidden="true"><use href="#arrow"/></svg></a>
       <p>Для ARM64 и x86_64. По умолчанию запуск команд хоста отключён. <a href="https://github.com/dreamw0rk/takt/blob/v0.6.3-flatpak.2/packaging/flatpak/README.md">Как установить и включить интеграцию</a></p>
