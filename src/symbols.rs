@@ -214,7 +214,7 @@ impl Ui {
         let search = entry("Найти по названию, эмодзи или коду Unicode", "");
         search.set_icon_from_icon_name(
             g::EntryIconPosition::Primary,
-            Some("system-search-symbolic"),
+            Some("takt-search-symbolic"),
         );
         search.add_css_class("search");
         search.update_property(&[g::accessible::Property::Label("Поиск символов")]);
@@ -255,8 +255,8 @@ impl Ui {
         let pages = label("", "sym-pages");
         pages.set_hexpand(true);
         pagination.append(&pages);
-        let prev = g::Button::from_icon_name("go-previous-symbolic");
-        let next = g::Button::from_icon_name("go-next-symbolic");
+        let prev = g::Button::from_icon_name("takt-left-symbolic");
+        let next = g::Button::from_icon_name("takt-right-symbolic");
         for (b, hint) in [(&prev, "Назад · Page Up"), (&next, "Далее · Page Down")] {
             b.set_tooltip_text(Some(hint));
             b.add_css_class("icon-button");
@@ -351,7 +351,7 @@ impl Ui {
         search.connect_changed(move |e| {
             e.set_icon_from_icon_name(
                 g::EntryIconPosition::Secondary,
-                (!e.text().is_empty()).then_some("edit-clear-symbolic"),
+                (!e.text().is_empty()).then_some("takt-close-symbolic"),
             );
             if let Some(p) = weak.upgrade() {
                 p.refresh()

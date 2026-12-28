@@ -25,7 +25,7 @@ def check_elf(data, name):
 
 tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().split("\0")
 files = {p: root / p for p in tracked if p}
-project = "takt-0.6.2"
+project = "takt-0.6.3"
 for name in ["takt", "wtype"]:
     files[name] = artifacts / name
     check_elf(files[name].read_bytes(), name)

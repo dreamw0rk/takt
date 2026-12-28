@@ -22,18 +22,18 @@ fn turn(user: bool, s: &str) -> g::Box {
     );
     author.set_hexpand(true);
     heading.append(&author);
-    let copy = g::Button::from_icon_name("edit-copy-symbolic");
+    let copy = g::Button::from_icon_name("takt-copy-symbolic");
     copy.set_tooltip_text(Some("Скопировать текст"));
     copy.set_cursor_from_name(Some("pointer"));
     copy.add_css_class("copy");
     let value = s.to_owned();
     copy.connect_clicked(move |b| {
         if run("wl-copy", &[], Some(value.as_bytes())).is_some() {
-            b.set_icon_name("object-select-symbolic");
+            b.set_icon_name("takt-check-symbolic");
             let w = b.downgrade();
             after(1200, move || {
                 if let Some(b) = w.upgrade() {
-                    b.set_icon_name("edit-copy-symbolic")
+                    b.set_icon_name("takt-copy-symbolic")
                 }
             })
         }
@@ -56,17 +56,17 @@ fn greeting(view: &g::TextView) -> g::Box {
     for (title, symbol, template) in [
         (
             "Объяснить команду",
-            "utilities-terminal-symbolic",
+            "takt-terminal-symbolic",
             "Объясни, что делает эта команда и какие у неё параметры.\n\n",
         ),
         (
             "Сократить текст",
-            "format-justify-left-symbolic",
+            "takt-text-symbolic",
             "Сократи текст, сохранив основные мысли и факты.\n\n",
         ),
         (
             "Составить план",
-            "view-list-symbolic",
+            "takt-list-symbolic",
             "Разбей задачу на шаги и предложи, с чего начать.\n\n",
         ),
     ] {
@@ -84,11 +84,11 @@ fn greeting(view: &g::TextView) -> g::Box {
             }
         });
         let row = line(12);
-        row.append(&icon(symbol, 17));
+        row.append(&icons::tile(symbol, 20));
         let l = label(title, "");
         l.set_hexpand(true);
         row.append(&l);
-        row.append(&icon("go-next-symbolic", 13));
+        row.append(&icon("takt-right-symbolic", 13));
         b.set_child(Some(&row));
         actions.append(&b)
     }
@@ -109,7 +109,7 @@ impl Ui {
     }
     fn past_chats(self: &App) -> g::MenuButton {
         let history = g::MenuButton::builder()
-            .icon_name("document-open-recent-symbolic")
+            .icon_name("takt-history-symbolic")
             .tooltip_text("История бесед · Ctrl S")
             .has_frame(false)
             .build();
@@ -266,7 +266,7 @@ impl Ui {
                 header.append(&self.past_chats())
             }
             let new = self.action("", "new", "icon-button");
-            new.set_icon_name("list-add-symbolic");
+            new.set_icon_name("takt-plus-symbolic");
             new.set_tooltip_text(Some("Новая беседа · Ctrl N"));
             header.append(&new);
         }
@@ -312,9 +312,9 @@ impl Ui {
         let info = line(6);
         info.append(&icon(
             if config.remote {
-                "network-server-symbolic"
+                "takt-server-symbolic"
             } else {
-                "computer-symbolic"
+                "takt-display-symbolic"
             },
             15,
         ));

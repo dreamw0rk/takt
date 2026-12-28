@@ -399,8 +399,8 @@ fn rows(parent: &g::Box, state: &Rc<RefCell<Layout>>, refresh: &Rc<dyn Fn()>) {
             render()
         });
         for (icon, title, down) in [
-            ("go-up-symbolic", "Поднять блок", false),
-            ("go-down-symbolic", "Опустить блок", true),
+            ("takt-up-symbolic", "Поднять блок", false),
+            ("takt-down-symbolic", "Опустить блок", true),
         ] {
             let b = g::Button::from_icon_name(icon);
             b.add_css_class("order-button");

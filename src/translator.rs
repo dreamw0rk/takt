@@ -178,9 +178,9 @@ impl Ui {
         let info = line(7);
         info.append(&icon(
             if cfg.remote {
-                "network-server-symbolic"
+                "takt-server-symbolic"
             } else {
-                "computer-symbolic"
+                "takt-display-symbolic"
             },
             15,
         ));
@@ -196,7 +196,7 @@ impl Ui {
         model.set_child(Some(&info));
         model.set_tooltip_text(Some("Настройки модели · Ctrl ,"));
         head.append(&model);
-        let book = lang_button("accessories-dictionary-symbolic", "Словарь · Ctrl D");
+        let book = lang_button("takt-book-symbolic", "Словарь · Ctrl D");
         head.append(&book);
         self.body.append(&head);
         self.body.append(&g::Separator::new(H));
@@ -219,7 +219,7 @@ impl Ui {
             b.set_tooltip_text(Some(title))
         }
         let reverse = lang_button(
-            "object-flip-horizontal-symbolic",
+            "takt-switch-symbolic",
             "Поменять языки и текст местами · Ctrl R",
         );
         let additional = g::MenuButton::builder()
@@ -230,7 +230,7 @@ impl Ui {
         additional.add_css_class("extra-languages");
         let spacer = line(0);
         spacer.set_hexpand(true);
-        let wipe = lang_button("edit-clear-symbolic", "Очистить поле");
+        let wipe = lang_button("takt-close-symbolic", "Очистить поле");
         nav.append(&source);
         nav.append(&reverse);
         nav.append(&primary);

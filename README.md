@@ -8,16 +8,18 @@
 
 Значок метронома в меню и заголовках следует активной теме значков GTK. Для автоматической смены светлого и тёмного варианта используйте «Околицу» 6.0.1 или новее с включённым разделом «Значки Околицы». Для других тем предусмотрен запасной значок hicolor. Видимые программы зависят от избранного Niti.
 
-## Установка и обновление · 0.6.2
+Встроенные значки инструментов используют палитру и контуры «Околицы». Одни и те же действия легко узнать в меню, поиске и настройках. Для них не требуется дополнительный набор значков. [Снимки экранов и меню Ctrl + K](docs/guide.md#изменения-063)
+
+## Установка и обновление · 0.6.3
 
 Нужны ALT Atomic Niri с пользовательским сеансом systemd и Wayland, GTK 4.16 или новее, gtk4-layer-shell, Fontconfig, Python 3 и свободная комбинация Super + P. Установщик ожидает блок `binds` в `~/.config/niri/binds.kdl` и проверяет конфигурацию через `niri validate`.
 
-[Intel и AMD · x86_64](https://github.com/dreamw0rk/takt/releases/download/v0.6.2/takt-0.6.2-linux-x86_64.tar.gz) · [ARM64 · aarch64](https://github.com/dreamw0rk/takt/releases/download/v0.6.2/takt-0.6.2-linux-aarch64.tar.gz) · [SHA256SUMS](https://github.com/dreamw0rk/takt/releases/download/v0.6.2/SHA256SUMS)
+[Intel и AMD · x86_64](https://github.com/dreamw0rk/takt/releases/download/v0.6.3/takt-0.6.3-linux-x86_64.tar.gz) · [ARM64 · aarch64](https://github.com/dreamw0rk/takt/releases/download/v0.6.3/takt-0.6.3-linux-aarch64.tar.gz) · [SHA256SUMS](https://github.com/dreamw0rk/takt/releases/download/v0.6.3/SHA256SUMS)
 
 Выберите архив по выводу `uname -m`. Скачайте его и файл `SHA256SUMS` в одну папку. В сеансе Niri выполните без `sudo`
 
 ```sh
-archive="takt-0.6.2-linux-$(uname -m).tar.gz"
+archive="takt-0.6.3-linux-$(uname -m).tar.gz"
 grep -F "  $archive" SHA256SUMS | sha256sum -c - &&
   tar -xzf "$archive" &&
   cd "${archive%.tar.gz}" &&
@@ -49,7 +51,9 @@ grep -F "  $archive" SHA256SUMS | sha256sum -c - &&
 
 В чистом клоне выполните `bash packaging/build.sh x86_64` или `bash packaging/build.sh aarch64`. Нужны Git, Python 3, Bash и Docker с поддержкой выбранной архитектуры. Скрипт собирает зафиксированную версию из HEAD в ALT Sisyphus со срезом пакетов за 26.12.2026. Архив и контрольные суммы появятся в `dist/`.
 
-Для работы с Rust на ALT нужны Cargo, gcc, pkg-config, libgtk4-devel, libgtk4-layer-shell-devel и fontconfig-devel. Используйте `cargo test --release --locked` и `cargo build --release --locked`. В распакованном релизе `python3 verify.py` проверяет установку и удаление во временном профиле с отключённым управлением службами. Команда `python3 test-api.py` проверяет протокол на локальном имитаторе без реального ключа.
+Для работы с Rust на ALT нужны Cargo, gcc, pkg-config, glib-compile-resources, libgtk4-devel, libgtk4-layer-shell-devel и fontconfig-devel. Используйте `cargo test --release --locked` и `cargo build --release --locked`. В распакованном релизе `python3 verify.py` проверяет установку и удаление во временном профиле с отключённым управлением службами. Команда `python3 test-api.py` проверяет протокол на локальном имитаторе без реального ключа.
+
+Для проверки встроенной графики выполните `./takt check-icons` в сеансе Wayland. [Как обновить рисунки и палитры](icons/README.md).
 
 ## Происхождение
 

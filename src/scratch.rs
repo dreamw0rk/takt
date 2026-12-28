@@ -166,13 +166,13 @@ impl Ui {
         status.set_tooltip_text(Some("~/.config/takt/scratchpad.md"));
         status.set_hexpand(true);
         head.append(&status);
-        let minus = button("list-remove-symbolic", "Уменьшить текст · Ctrl −");
-        let plus = button("list-add-symbolic", "Увеличить текст · Ctrl +");
+        let minus = button("takt-minus-symbolic", "Уменьшить текст · Ctrl −");
+        let plus = button("takt-plus-symbolic", "Увеличить текст · Ctrl +");
         let zoom = g::Button::with_label("17");
         zoom.add_css_class("note-size");
         zoom.set_tooltip_text(Some("Вернуть исходный размер · Ctrl 0"));
-        let copy = button("edit-copy-symbolic", "Скопировать весь текст");
-        let lookup = button("edit-find-symbolic", "Поиск · Ctrl F");
+        let copy = button("takt-copy-symbolic", "Скопировать весь текст");
+        let lookup = button("takt-search-symbolic", "Поиск · Ctrl F");
         for b in [&minus, &zoom, &plus, &lookup, &copy] {
             head.append(b)
         }
@@ -184,9 +184,9 @@ impl Ui {
         let query = entry("Найти в черновике", "");
         query.update_property(&[g::accessible::Property::Label("Найти в черновике")]);
         let results = label("", "note-count");
-        let prev = button("go-up-symbolic", "Предыдущее совпадение · Shift Enter");
-        let next = button("go-down-symbolic", "Следующее совпадение · Enter");
-        let dismiss = button("window-close-symbolic", "Закрыть поиск · Esc");
+        let prev = button("takt-up-symbolic", "Предыдущее совпадение · Shift Enter");
+        let next = button("takt-down-symbolic", "Следующее совпадение · Enter");
+        let dismiss = button("takt-close-symbolic", "Закрыть поиск · Esc");
         bar.append(&query);
         bar.append(&results);
         bar.append(&prev);

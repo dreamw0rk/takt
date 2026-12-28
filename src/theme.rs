@@ -96,9 +96,11 @@ fn roles(map: &Colors, dark: bool) -> Colors {
     .map(|(k, v)| (k.into(), hex(v)))
     .collect()
 }
-fn render(s: &str, dark: bool) -> String {
+fn render(s: &str, dark: bool, theme_name: Option<&str>) -> String {
     let colors = roles(&parse(s), dark);
     let mut css = include_str!("style.css").to_owned();
+    let dark_panel = lum(rgb(&colors["panel"]).unwrap()) < 0.18;
+    css.push_str(icons::palette(theme_name, dark_panel));
     for (k, v) in colors {
         css = css.replace(&format!("@{k}@"), &v)
     }
@@ -115,11 +117,16 @@ fn reload(provider: &g::CssProvider) {
     } else {
         false
     };
-    provider.load_from_string(&render(&text, dark))
+    let icon_theme = g::Settings::default().and_then(|s| s.gtk_icon_theme_name());
+    provider.load_from_string(&render(&text, dark, icon_theme.as_deref()))
 }
 pub fn install() {
     let p = g::CssProvider::new();
     reload(&p);
+    if let Some(settings) = g::Settings::default() {
+        let css = p.clone();
+        settings.connect_gtk_icon_theme_name_notify(move |_| reload(&css));
+    }
     g::style_context_add_provider_for_display(&gdk::Display::default().unwrap(), &p, 860);
     // Watch the directory, not the inode. Yantar atomically replaces colors.scss.
     let dir = gio::File::for_path(home().join(".config/niti-vala"));
@@ -183,7 +190,7 @@ fn themes() {
     ] {
         let c = roles(&parse(s), false);
         assert!(contrast(rgb(&c["keyink"]).unwrap(), rgb(&c["keycap"]).unwrap()) >= 4.5);
-        assert!(!render(s, false).contains('@'));
+        assert!(!render(s, false, None).contains('@'));
         assert_eq!(c["panel"], parse(s)["surface"])
     }
     assert!(parse("$primary: red; }").is_empty())

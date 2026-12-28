@@ -117,7 +117,7 @@ pub fn micros() -> Vec<Item> {
     definitions()
         .iter()
         .map(|(a, m)| {
-            Item::new(&m.name, "utilities-terminal-symbolic", a, "Мини-приложение")
+            Item::new(&m.name, "takt-terminal-symbolic", a, "Мини-приложение")
                 .tags(&m.description)
         })
         .collect()

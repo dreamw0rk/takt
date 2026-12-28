@@ -214,9 +214,9 @@ impl Ui {
         let hide = self.cal_btn(
             "h",
             if c.hide {
-                "view-conceal-symbolic"
+                "takt-hidden-symbolic"
             } else {
-                "view-reveal-symbolic"
+                "takt-eye-symbolic"
             },
             if c.hide {
                 "Показать названия событий · H"
@@ -228,12 +228,12 @@ impl Ui {
             hide.add_css_class("active")
         }
         header.append(&hide);
-        header.append(&self.cal_btn("r", "view-refresh-symbolic", "Обновить события · Ctrl R"));
+        header.append(&self.cal_btn("r", "takt-update-symbolic", "Обновить события · Ctrl R"));
         self.body.append(&header);
         self.body.append(&g::Separator::new(H));
         let nav = line(3);
         nav.add_css_class("cal-nav");
-        nav.append(&self.cal_btn("prev", "go-previous-symbolic", "Предыдущий период"));
+        nav.append(&self.cal_btn("prev", "takt-left-symbolic", "Предыдущий период"));
         let caption = match view {
             "y" => d.year().to_string(),
             "d" if self.day_count.get() == 1 => date_name(d),
@@ -251,10 +251,10 @@ impl Ui {
         let l = label(&caption, "cal-period");
         l.set_xalign(0.5);
         nav.append(&l);
-        nav.append(&self.cal_btn("next", "go-next-symbolic", "Следующий период"));
+        nav.append(&self.cal_btn("next", "takt-right-symbolic", "Следующий период"));
         if view == "d" {
-            let less = self.cal_btn("minus", "list-remove-symbolic", "Убрать день · −");
-            let more = self.cal_btn("plus", "list-add-symbolic", "Добавить день · +");
+            let less = self.cal_btn("minus", "takt-minus-symbolic", "Убрать день · −");
+            let more = self.cal_btn("plus", "takt-plus-symbolic", "Добавить день · +");
             less.set_sensitive(self.day_count.get() > 1);
             more.set_sensitive(self.day_count.get() < 5);
             nav.append(&less);

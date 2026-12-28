@@ -89,9 +89,9 @@ pub fn header_action(ui: &App, p: &str) {
     }
     let content = line(6);
     let (name, image, key) = if nested {
-        ("Назад", "go-previous-symbolic", "⌫")
+        ("Назад", "takt-left-symbolic", "⌫")
     } else {
-        ("Поиск", "system-search-symbolic", "/")
+        ("Поиск", "takt-search-symbolic", "/")
     };
     content.append(&icon(image, 15));
     content.append(&label(name, "jump-name"));

@@ -52,6 +52,13 @@ window.takt { background:transparent; color:@ink@; font:13px Inter, sans-serif; 
 .takt checkbutton check:checked {background:@keycap@;border-color:@keycap@;}
 .takt popover > contents {background:@panel@;color:@ink@;border:1px solid @line@;border-radius:9px;}
 .takt popover > arrow {background:@panel@;}
+.takt .footer popover button.menu-action {
+  padding:4px 8px; min-height:22px; min-width:188px; color:@ink@;
+}
+.takt .footer popover button.menu-action label {font:400 13px "Golos Text",sans-serif;}
+.takt .footer popover button.menu-action label.hint {font:500 11px "IBM Plex Mono",monospace; color:@muted@;}
+.takt .footer popover button.menu-action:hover {background:@hover@;}
+.takt .footer popover button.menu-action:focus-visible {background:@selected@;}
 .takt .availability {padding:12px;background:@elevated@;border:1px solid @line@;border-radius:8px;}
 .takt .success {color:@success@;}
 .takt .side {padding:10px 8px;background:@elevated@;border-radius:7px;}
@@ -59,7 +66,10 @@ window.takt { background:transparent; color:@ink@; font:13px Inter, sans-serif; 
 .takt .side button {padding:5px 8px;}
 .takt .side button label {font-size:13px;}
 .takt .side button:checked {background:@selected@;color:@ink@;}
-.takt .side button:checked image {color:@accent@;}
+.takt image.takt-tile {
+  margin:1px; padding:1px; border:1px solid transparent; border-radius:4px;
+  -gtk-icon-shadow:none;
+}
 .takt .side button:checked label {font-weight:500;}
 .takt .form entry.keyfield {font:600 12px "Fira Code",monospace; background:@keycap@;color:@keyink@;border-radius:5px;min-height:22px;padding:2px 6px;}
 .takt .form entry.keyfield:focus-within {outline:2px solid @rule@;}
@@ -194,8 +204,6 @@ window.takt { background:transparent; color:@ink@; font:13px Inter, sans-serif; 
 .takt .desk .clip-row .clip-label {font:400 14px "Golos Text",sans-serif;}
 .takt .desk .clip-row .clip-kind {color:@muted@;font-size:12px;}
 .takt .desk .clip-row.chosen .clip-kind {color:@detail@;}
-.takt .desk .clip-glyph {color:@accent@;}
-.takt .desk .clip-row.chosen .clip-glyph {color:@detail@;}
 .takt .desk .clip-type {font:500 15px "Golos Text",sans-serif;}
 .takt .desk .clip-detail {font:500 12px "IBM Plex Mono",monospace;color:@muted@;}
 .takt .desk .clip-content {font:400 15px "Golos Text",sans-serif;line-height:1.45;}

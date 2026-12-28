@@ -431,9 +431,9 @@ pub fn files(query: &str) -> Vec<Item> {
                 list.push(Item::new(
                     &name,
                     if t.is_dir() {
-                        "folder-symbolic"
+                        "takt-folder-symbolic"
                     } else {
-                        "text-x-generic-symbolic"
+                        "takt-file-symbolic"
                     },
                     &format!("url:{link}"),
                     &format!("~/{location}"),

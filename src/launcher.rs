@@ -3,99 +3,119 @@ const TOOLS: &[(&str, &str, &str, &str)] = &[
     (
         "apps",
         "Приложения",
-        "view-app-grid",
+        "takt-apps-symbolic",
         "applications программы",
     ),
     (
         "windows",
         "Открытые окна",
-        "focus-windows",
+        "takt-windows-symbolic",
         "switch window окна niri",
     ),
     (
         "calendar",
         "Расписание",
-        "x-office-calendar",
+        "takt-calendar-symbolic",
         "my schedule события agenda календарь calendar встречи",
     ),
     (
         "chat",
         "Беседа",
-        "dialog-information",
+        "takt-chat-symbolic",
         "ии ai chatta чат ассистент помощник chat",
     ),
     (
         "notes",
         "Черновик",
-        "accessories-text-editor",
+        "takt-notes-symbolic",
         "scratchpad notes блокнот заметки текст запись",
     ),
     (
         "clipboard",
         "Буфер",
-        "edit-paste",
+        "takt-clipboard-symbolic",
         "clipbawd clipboard история буфер обмена копирование вставить",
     ),
     (
         "emoji",
         "Символы",
-        "face-smile",
+        "takt-smile-symbolic",
         "эмодзи смайлы знаки юникод emojja emoji стрелки symbols",
     ),
     (
         "translate",
         "Переводчик",
-        "preferences-desktop-locale",
+        "takt-translate-symbolic",
         "lingva translator перевод языки словарь",
     ),
-    ("more", "Инструменты", "applications-utilities", "tools"),
-    ("links", "Быстрые ссылки", "web-browser", "quicklinks"),
-    ("layout", "Управление окнами", "view-grid", "windows layout"),
-    ("files", "Файлы и папки", "folder", "files поиск"),
+    ("more", "Инструменты", "takt-tools-symbolic", "tools"),
+    (
+        "links",
+        "Быстрые ссылки",
+        "takt-link-symbolic",
+        "quicklinks",
+    ),
+    (
+        "layout",
+        "Управление окнами",
+        "takt-layout-symbolic",
+        "windows layout",
+    ),
+    (
+        "files",
+        "Файлы и папки",
+        "takt-folder-symbolic",
+        "files поиск",
+    ),
     (
         "micro",
         "Мини-приложения",
-        "utilities-terminal",
+        "takt-terminal-symbolic",
         "micro-apps",
     ),
     (
         "private",
         "Беседа без истории",
-        "changes-prevent",
+        "takt-lock-symbolic",
         "chatta private",
     ),
     (
         "history",
         "История бесед",
-        "document-open-recent",
+        "takt-history-symbolic",
         "chat history",
     ),
     (
         "confetti",
         "Салют",
-        "starred",
+        "takt-salute-symbolic",
         "poppa confetti конфетти праздник фейерверк запустить",
     ),
     (
         "salute",
         "Настроить салют",
-        "preferences-color",
+        "takt-palette-symbolic",
         "праздник анимация палитра движение",
     ),
     (
         "widgets",
         "Сводка",
-        "preferences-desktop-display",
+        "takt-widgets-symbolic",
         "виджеты часы календарь загрузка память рабочий стол widga widget",
     ),
     (
         "settings",
         "Настройки Такта",
-        "preferences-system",
+        "takt-settings-symbolic",
         "settings параметры",
     ),
-    ("search", "Поиск", "system-search", "launcha калькулятор"),
-    ("home", "Главное меню", "go-home", "selecta"),
+    (
+        "search",
+        "Поиск",
+        "takt-search-symbolic",
+        "launcha калькулятор",
+    ),
+    ("home", "Главное меню", "takt-home-symbolic", "selecta"),
 ];
 pub fn title(a: &str) -> &'static str {
     TOOLS.iter().find(|x| x.0 == a).map_or(
@@ -110,9 +130,21 @@ pub fn title(a: &str) -> &'static str {
 pub fn allowed(a: &str) -> bool {
     TOOLS.iter().any(|t| t.0 == a)
 }
+pub fn action_icon(action: &str) -> &'static str {
+    if action == "new" {
+        "takt-plus-symbolic"
+    } else {
+        TOOLS
+            .iter()
+            .find(|t| t.0 == action)
+            .expect("known menu action")
+            .2
+    }
+}
+
 fn tool(a: &str) -> Item {
     let t = TOOLS.iter().find(|x| x.0 == a).unwrap();
-    Item::new(t.1, &format!("{}-symbolic", t.2), a, "›").tags(t.3)
+    Item::new(t.1, t.2, a, "›").tags(t.3)
 }
 fn action_items(c: &Config) -> Vec<Item> {
     c.links
@@ -121,7 +153,7 @@ fn action_items(c: &Config) -> Vec<Item> {
         .map(|(i, x)| {
             Item::new(
                 &x.name,
-                "web-browser-symbolic",
+                "takt-link-symbolic",
                 &format!("link:{i}"),
                 &x.alias,
             )
@@ -136,7 +168,7 @@ fn wins() -> Vec<Item> {
             let app = w["app_id"].as_str().unwrap_or("Niri");
             Item::new(
                 w["title"].as_str().unwrap_or(app),
-                "focus-windows-symbolic",
+                "takt-windows-symbolic",
                 &format!("win:{}", w["id"]),
                 app.rsplit('.').next().unwrap_or(app),
             )
@@ -155,7 +187,7 @@ fn kind(x: &Item) -> &'static str {
     } else if x.action.starts_with("win:") {
         "Окно"
     } else if x.action.starts_with("url:file:") {
-        if x.icon == "folder-symbolic" {
+        if x.icon == "takt-folder-symbolic" {
             "Папка"
         } else {
             "Файл"
@@ -308,17 +340,37 @@ impl Ui {
                 rows.push(tool(a).key(k))
             }
         } else {
-            for (k, n, a) in [
-                ("1", "Треть экрана", "set-column-width 33%"),
-                ("2", "Половина", "set-column-width 50%"),
-                ("3", "Две трети", "set-column-width 67%"),
-                ("F", "Развернуть", "maximize-column"),
-                ("C", "По центру", "center-window"),
-                ("N", "На другой монитор", "move-window-to-monitor-next"),
-                ("S", "Запомнить раскладку", "save"),
-                ("R", "Вернуть раскладку", "restore"),
+            for (k, n, a, symbol) in [
+                (
+                    "1",
+                    "Треть экрана",
+                    "set-column-width 33%",
+                    "takt-third-symbolic",
+                ),
+                (
+                    "2",
+                    "Половина",
+                    "set-column-width 50%",
+                    "takt-half-symbolic",
+                ),
+                (
+                    "3",
+                    "Две трети",
+                    "set-column-width 67%",
+                    "takt-two-thirds-symbolic",
+                ),
+                ("F", "Развернуть", "maximize-column", "takt-expand-symbolic"),
+                ("C", "По центру", "center-window", "takt-center-symbolic"),
+                (
+                    "N",
+                    "На другой монитор",
+                    "move-window-to-monitor-next",
+                    "takt-send-window-symbolic",
+                ),
+                ("S", "Запомнить раскладку", "save", "takt-save-symbolic"),
+                ("R", "Вернуть раскладку", "restore", "takt-restore-symbolic"),
             ] {
-                rows.push(Item::new(n, "view-grid-symbolic", &format!("niri:{a}"), "").key(k))
+                rows.push(Item::new(n, symbol, &format!("niri:{a}"), "").key(k))
             }
         }
         let v = col(1);
@@ -360,20 +412,17 @@ impl Ui {
             let page = self.here();
             let finding = matches!(page.as_str(), "search" | "apps" | "files");
             let size = if group { 20 } else { 22 };
-            if let Some(i) = glyph(&x.action, size) {
-                if !group {
-                    i.add_css_class("mark");
-                }
-                l.append(&i)
+            if x.action.starts_with("app:") {
+                l.append(&icon(&x.icon, size));
             } else {
-                l.append(&icon(&x.icon, size))
+                l.append(&icons::tile(&x.icon, size));
             }
             let title = wrap(&x.name, "caption", if group { 24 } else { 35 });
             title.set_hexpand(true);
             l.append(&title);
             if group {
                 if matches!(x.action.as_str(), "more" | "layout") {
-                    let arrow = icon("go-next-symbolic", 13);
+                    let arrow = icon("takt-right-symbolic", 13);
                     arrow.add_css_class("muted");
                     l.append(&arrow)
                 }
@@ -390,7 +439,7 @@ impl Ui {
                     emphasize(&title, &x.name, &q)
                 }
                 if x.hint == "★" && !q.is_empty() {
-                    let star = icon("starred-symbolic", 14);
+                    let star = icon("takt-star-symbolic", 14);
                     star.add_css_class("mark");
                     star.set_tooltip_text(Some("В избранном"));
                     l.append(&star)
@@ -406,7 +455,7 @@ impl Ui {
                     tag.set_ellipsize(g::pango::EllipsizeMode::Middle);
                     l.append(&tag)
                 }
-                let enter = icon("go-next-symbolic", 16);
+                let enter = icon("takt-right-symbolic", 16);
                 enter.add_css_class("enter");
                 l.append(&enter);
             } else {
@@ -494,7 +543,7 @@ impl Ui {
                 base = action_items(&config);
                 base.push(Item::new(
                     "Добавить ссылку",
-                    "list-add-symbolic",
+                    "takt-plus-symbolic",
                     "link",
                     "+",
                 ));
@@ -512,7 +561,7 @@ impl Ui {
                     base.push(
                         Item::new(
                             &x.title,
-                            "document-open-recent-symbolic",
+                            "takt-history-symbolic",
                             &format!("chat:{}", x.id),
                             "",
                         )
@@ -540,7 +589,7 @@ impl Ui {
         let search = line(10);
         search.add_css_class("searchline");
         if matches!(p, "apps" | "search" | "files") {
-            search.append(&icon("system-search-symbolic", 20));
+            search.append(&icon("takt-search-symbolic", 20));
 
             e.connect_icon_release(|e, pos| {
                 if pos == g::EntryIconPosition::Secondary {
@@ -551,7 +600,7 @@ impl Ui {
             e.connect_changed(|e| {
                 e.set_icon_from_icon_name(
                     g::EntryIconPosition::Secondary,
-                    (!e.text().is_empty()).then_some("edit-clear-symbolic"),
+                    (!e.text().is_empty()).then_some("takt-close-symbolic"),
                 );
                 e.set_icon_tooltip_text(g::EntryIconPosition::Secondary, Some("Очистить запрос"));
             });
@@ -578,7 +627,7 @@ impl Ui {
         {
             rows.push(Item::new(
                 &s,
-                "accessories-calculator-symbolic",
+                "takt-calculator-symbolic",
                 &format!("copy:{s}"),
                 "Скопировать",
             ))
@@ -880,52 +929,4 @@ impl Ui {
             self.say("Не удалось выполнить действие")
         }
     }
-}
-fn glyph(action: &str, size: i32) -> Option<g::DrawingArea> {
-    let path = match action {
-        "apps" => "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
-        "windows" => "M9 8V4h12v12h-4M3 9h13v11H3zM3 12h13",
-        "calendar" => {
-            "M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2M7 3v4m10-4v4M3 10h18M7 14h2m3 0h2m-7 3h2"
-        }
-        "chat" | "private" => {
-            "M17 4H6a3 3 0 0 0-3 3v9a3 3 0 0 0 3 3h1v3l5-3h6a3 3 0 0 0 3-3V9M8 10h3m-3 4h7M17 1q0 5 5 5-5 0-5 5 0-5-5-5 5 0 5-5Z"
-        }
-        "notes" => "M5 3h14v18H5zM3 8h4m-4 4h4m-4 4h4M11 8h5m-5 4h5m-5 4h3",
-        "clipboard" => {
-            "M9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M9 3h6v4H9zM8 12h8m-8 4h5"
-        }
-        "emoji" => "M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0M8 14q4 5 8 0M9 9v1m6-1v1",
-        "translate" => "M2 6h12m-6-3v3m4 0Q11 14 3 17M5 9q2 4 6 6m1 6 5-12 5 12m-8-4h6",
-        "more" => {
-            "M4 4h6v6H4zM14 7a3 3 0 1 1 6 0 3 3 0 1 1-6 0M4 17a3 3 0 1 1 6 0 3 3 0 1 1-6 0m10 0h6m-3-3v6"
-        }
-        "layout" => "M3 4h18v16H3zM12 4v16m0-8h9",
-        "confetti" => "M4 20l4-13 9 9zM14 7l1-4m2 7 4-2M7 12l5 5M20 3h1m0 11h1",
-        "links" => {
-            "M8 14L6 16a3 3 0 0 0 4 4l5-5a3 3 0 0 0 0-4M16 10l2-2a3 3 0 0 0-4-4l-5 5a3 3 0 0 0 0 4"
-        }
-        _ => return None,
-    };
-    let svg = format!(
-        r##"<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24"><path d="{path}" fill="none" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>"##
-    );
-    let loader = g::gdk_pixbuf::PixbufLoader::with_type("svg").ok()?;
-    loader.write(svg.as_bytes()).ok()?;
-    loader.close().ok()?;
-    let buf = loader.pixbuf()?;
-    let v = g::DrawingArea::new();
-    v.set_valign(Align::Center);
-    v.set_content_width(size);
-    v.set_content_height(size);
-    v.add_css_class("muted");
-    v.set_draw_func(move |v, cr, _, _| {
-        let c = v.color();
-        cr.scale(size as f64 / 48., size as f64 / 48.);
-        cr.set_source_pixbuf(&buf, 0., 0.);
-        let mask = cr.source();
-        cr.set_source_rgba(c.red() as f64, c.green() as f64, c.blue() as f64, 1.);
-        let _ = cr.mask(&mask);
-    });
-    Some(v)
 }

@@ -7,6 +7,7 @@ home=Path.home()
 catalog=home/".local/share/okolitsa-themes/catalog.json"
 if os.environ.get("WAYLAND_DISPLAY"):
     subprocess.run([root/"takt","check-fonts"],check=True)
+    subprocess.run([root/"takt","check-icons"],check=True)
 if catalog.is_file():
     for name,item in json.loads(catalog.read_bytes()).items():
         css="".join(f"${k}: {v};\n" for k,v in item["palette"].items())

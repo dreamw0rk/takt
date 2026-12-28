@@ -26,12 +26,12 @@ impl Kind {
     }
     fn symbol(self) -> &'static str {
         match self {
-            Self::Text => "format-justify-left-symbolic",
-            Self::Link => "web-browser-symbolic",
-            Self::Color => "applications-graphics-symbolic",
-            Self::File => "text-x-generic-symbolic",
-            Self::Image => "image-x-generic-symbolic",
-            Self::Binary => "application-x-generic-symbolic",
+            Self::Text => "takt-text-symbolic",
+            Self::Link => "takt-link-symbolic",
+            Self::Color => "takt-palette-symbolic",
+            Self::File => "takt-file-symbolic",
+            Self::Image => "takt-image-symbolic",
+            Self::Binary => "takt-package-symbolic",
         }
     }
 }
@@ -244,13 +244,13 @@ impl Ui {
             chrome::key_hints(&self.footer, "Ctrl ,  Настройки     Esc  Закрыть");
             return;
         }
-        let refresh = g::Button::from_icon_name("view-refresh-symbolic");
+        let refresh = g::Button::from_icon_name("takt-update-symbolic");
         refresh.add_css_class("icon-button");
         refresh.set_tooltip_text(Some("Обновить историю · Ctrl R"));
         header.append(&refresh);
         let bar = line(10);
         bar.add_css_class("clip-find");
-        bar.append(&icon("system-search-symbolic", 18));
+        bar.append(&icon("takt-search-symbolic", 18));
         let search = entry("Поиск в буфере", "");
         search.add_css_class("search");
         search.update_property(&[g::accessible::Property::Label("Поиск в буфере")]);
@@ -285,7 +285,7 @@ impl Ui {
         let heading = label("", "clip-type");
         heading.set_hexpand(true);
         context.append(&heading);
-        let remove = g::Button::from_icon_name("user-trash-symbolic");
+        let remove = g::Button::from_icon_name("takt-trash-symbolic");
         remove.add_css_class("icon-button");
         remove.set_tooltip_text(Some("Удалить эту запись · Ctrl Shift Backspace"));
         context.append(&remove);
@@ -377,7 +377,7 @@ impl Ui {
         search.connect_changed(move |e| {
             e.set_icon_from_icon_name(
                 g::EntryIconPosition::Secondary,
-                (!e.text().is_empty()).then_some("edit-clear-symbolic"),
+                (!e.text().is_empty()).then_some("takt-close-symbolic"),
             );
             if let Some(p) = w.upgrade() {
                 p.filter_rows(None)
@@ -478,9 +478,7 @@ impl Panel {
             if let Some(col) = color(&x.title) {
                 row.append(&swatch(col, true))
             } else {
-                let img = icon(x.kind.symbol(), 19);
-                img.add_css_class("clip-glyph");
-                row.append(&img)
+                row.append(&icons::tile(x.kind.symbol(), 20))
             }
             let body = col(2);
             body.set_hexpand(true);

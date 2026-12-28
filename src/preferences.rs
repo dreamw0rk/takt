@@ -11,7 +11,7 @@ pub fn sidebar(
     for (name, icon_name, caption, view) in pages {
         let b = g::ToggleButton::new();
         let line = line(10);
-        line.append(&icon(icon_name, 16));
+        line.append(&icons::tile(icon_name, 20));
         line.append(&label(caption, ""));
         b.set_child(Some(&line));
         nav.append(&b);

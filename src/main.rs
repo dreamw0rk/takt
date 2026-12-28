@@ -5,6 +5,7 @@ mod clipboard;
 mod conversation;
 mod data;
 mod fonts;
+mod icons;
 mod launcher;
 mod panels;
 mod preferences;
@@ -111,8 +112,12 @@ fn app_icon() -> g::Image {
         return image;
     }
     // A portable bundle may be running before its hicolor fallback is installed.
-    let local = std::env::current_exe().ok().map(|p| p.with_file_name("takt.svg"));
-    let file = local.filter(|p| p.is_file()).unwrap_or_else(|| data("takt.svg"));
+    let local = std::env::current_exe()
+        .ok()
+        .map(|p| p.with_file_name("takt.svg"));
+    let file = local
+        .filter(|p| p.is_file())
+        .unwrap_or_else(|| data("takt.svg"));
     icon(&file.to_string_lossy(), 24)
 }
 fn icon(s: &str, size: i32) -> g::Image {
@@ -214,7 +219,7 @@ impl Ui {
         footer.set_hexpand(true);
         bottom.append(&footer);
         let menu = g::MenuButton::builder()
-            .icon_name("emblem-system-symbolic")
+            .icon_name("takt-settings-symbolic")
             .has_frame(false)
             .tooltip_text("Действия · Ctrl K")
             .build();
@@ -274,17 +279,43 @@ impl Ui {
             ("Буфер", "clipboard"),
             ("Черновик", "notes"),
             ("Инструменты", "more"),
-            ("Настройки   Ctrl ,", "settings"),
+            ("Настройки", "settings"),
         ] {
             let x = u.clone();
             let p = pop.downgrade();
-            boxx.append(&btn(s, "", move || {
+            let action = btn("", "menu-action", move || {
                 if let Some(p) = p.upgrade() {
                     p.popdown()
                 }
                 x.act(a)
-            }))
+            });
+            let row = line(10);
+            row.append(&icons::tile(launcher::action_icon(a), 20));
+            let title = label(s, "");
+            title.set_hexpand(true);
+            row.append(&title);
+            if a == "settings" {
+                row.append(&label("Ctrl ,", "hint"));
+            }
+            action.set_child(Some(&row));
+            action.update_property(&[g::accessible::Property::Label(s)]);
+            boxx.append(&action);
         }
+        // On Wayland the popover may receive the shortcut on its own surface.
+        let shortcuts = g::EventControllerKey::new();
+        shortcuts.set_propagation_phase(g::PropagationPhase::Capture);
+        let open = pop.downgrade();
+        shortcuts.connect_key_pressed(move |_, k, code, mods| {
+            if mods.contains(gdk::ModifierType::CONTROL_MASK)
+                && (matches!(k, gdk::Key::k | gdk::Key::K) || key(code) == "k")
+                && let Some(pop) = open.upgrade()
+            {
+                pop.popdown();
+                return glib::Propagation::Stop;
+            }
+            glib::Propagation::Proceed
+        });
+        pop.add_controller(shortcuts);
         pop.set_child(Some(&boxx));
         u.menu.set_popover(Some(&pop));
         let x = u.clone();
@@ -756,6 +787,9 @@ fn main() -> glib::ExitCode {
             }
         };
     }
+    if p == "check-icons" {
+        return if icons::check() { 0.into() } else { 1.into() };
+    }
     fonts::register();
     match p {
         "widget" => return summary::run(),
@@ -765,10 +799,7 @@ fn main() -> glib::ExitCode {
     if p == "check-fonts" {
         return if fonts::check() { 0.into() } else { 1.into() };
     }
-    let app = g::Application::new(
-        Some(APP_ID),
-        gio::ApplicationFlags::HANDLES_COMMAND_LINE,
-    );
+    let app = g::Application::new(Some(APP_ID), gio::ApplicationFlags::HANDLES_COMMAND_LINE);
     let ui: Rc<RefCell<Option<App>>> = Default::default();
     app.connect_command_line(move |app, line| {
         let args = line.arguments();
@@ -794,6 +825,7 @@ fn main() -> glib::ExitCode {
             }
             return 0.into();
         }
+        icons::install();
         stylesheet();
         let u = Ui::start(app);
         u.show(p);
