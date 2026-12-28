@@ -146,7 +146,11 @@ impl Ui {
             Err(_) => {
                 self.body
                     .append(&label("Не удалось прочитать черновик", "title"));
-                self.body.append(&wrap("Проверьте права и кодировку UTF-8 файла ~/.config/takt/scratchpad.md. Содержимое не изменено.","muted",60));
+                self.body.append(&wrap(
+                    "Проверьте права на файл черновика и кодировку UTF-8. Содержимое не изменено.",
+                    "muted",
+                    60,
+                ));
                 self.body.append(&self.action("Повторить", "notes", ""));
                 return;
             }
@@ -163,7 +167,7 @@ impl Ui {
             },
             "note-status",
         );
-        status.set_tooltip_text(Some("~/.config/takt/scratchpad.md"));
+        status.set_tooltip_text(Some(&cfg("scratchpad.md").to_string_lossy()));
         status.set_hexpand(true);
         head.append(&status);
         let minus = button("takt-minus-symbolic", "Уменьшить текст · Ctrl −");
@@ -231,7 +235,7 @@ impl Ui {
         let file = label("scratchpad.md", "note-count");
         file.set_hexpand(true);
         file.set_xalign(1.);
-        file.set_tooltip_text(Some("~/.config/takt/scratchpad.md"));
+        file.set_tooltip_text(Some(&cfg("scratchpad.md").to_string_lossy()));
         local_footer.append(&file);
         self.body.append(&local_footer);
         let pad = Rc::new(Pad {
@@ -377,13 +381,13 @@ impl Pad {
                 self.path.replace(backup);
                 self.filename.set_text(&name);
                 self.filename
-                    .set_tooltip_text(Some(&format!("~/.config/takt/{name}")));
+                    .set_tooltip_text(Some(&cfg(&name).to_string_lossy()));
                 self.status
-                    .set_tooltip_text(Some(&format!("~/.config/takt/{name}")));
+                    .set_tooltip_text(Some(&cfg(&name).to_string_lossy()));
                 self.status.set_text("Сохранена копия");
                 if let Some(u) = self.ui.upgrade() {
                     u.say(&format!(
-                        "Файл изменён в другом окне. Ваши правки сохранены в ~/.config/takt/{name}."
+                        "Файл изменён в другом окне. Ваши правки сохранены в файле {name}."
                     ))
                 }
                 page

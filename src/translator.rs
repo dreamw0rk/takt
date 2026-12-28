@@ -425,7 +425,7 @@ impl Ui {
         if DICT.get().is_none() {
             background(
                 || {
-                    DICT.get_or_init(|| Lexicon::load(&data("lexicon")));
+                    DICT.get_or_init(|| Lexicon::load(&crate::platform::asset("lexicon")));
                 },
                 move |_| {
                     if let Some(p) = weak.upgrade() {

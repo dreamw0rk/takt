@@ -531,7 +531,7 @@ fn play(app: &g::Application, style: &Style, skin: u8) {
 }
 pub fn run() -> glib::ExitCode {
     let app = g::Application::new(
-        Some("org.okolitsa.Takt.Confetti"),
+        Some(&format!("{}.Confetti", crate::platform::id())),
         gio::ApplicationFlags::HANDLES_COMMAND_LINE,
     );
     app.connect_startup(|_| stylesheet());

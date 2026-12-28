@@ -318,7 +318,7 @@ fn place(win: &g::ApplicationWindow, config: &Layout) {
 }
 pub fn run() -> glib::ExitCode {
     let app = g::Application::new(
-        Some("org.okolitsa.Takt.Widget"),
+        Some(&format!("{}.Widget", crate::platform::id())),
         gio::ApplicationFlags::empty(),
     );
     app.connect_activate(|app| {

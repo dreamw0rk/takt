@@ -183,15 +183,28 @@ async fn request(
         );
         (base, key, c.model.as_str())
     } else {
+        let boxed = crate::platform::sandbox();
+        if boxed && !data("local.token").is_file() {
+            return Err(
+                "Сначала выполните flatpak run --command=takt-model io.github.dreamw0rk.Takt"
+                    .into(),
+            );
+        }
         let key = fs::read_to_string(data("local.token"))
             .map_err(|_| "Сначала установите локальную модель")?;
-        if run("systemctl", &["--user", "start", "takt-ai.service"], None).is_none() {
+        if boxed {
+            crate::platform::start_model()?;
+        } else if run("systemctl", &["--user", "start", "takt-ai.service"], None).is_none() {
             return Err("Не удалось запустить takt-ai.service".into());
         }
         let mut ready = false;
         for _ in 0..100 {
             if client
-                .get("http://127.0.0.1:17867/health")
+                .get(if boxed {
+                    "http://127.0.0.1:17869/health"
+                } else {
+                    "http://127.0.0.1:17867/health"
+                })
                 .timeout(Duration::from_secs(1))
                 .send()
                 .await
@@ -205,7 +218,16 @@ async fn request(
         if !ready {
             return Err("Локальная модель не запустилась. Проверьте установку файла GGUF.".into());
         }
-        (LOCAL.into(), key.trim().to_owned(), "qwen2.5")
+        (
+            if boxed {
+                "http://127.0.0.1:17869/v1"
+            } else {
+                LOCAL
+            }
+            .into(),
+            key.trim().to_owned(),
+            "qwen2.5",
+        )
     };
     let instruction = match lang {
         Some(_) => {

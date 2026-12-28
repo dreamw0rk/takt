@@ -1,0 +1,39 @@
+#!/usr/bin/python3
+"""Download the optional model inside the application's own data directory."""
+from pathlib import Path
+import hashlib
+import os
+import secrets
+import tempfile
+import urllib.request
+import shutil
+import ssl
+
+os.umask(0o077)
+base=Path(os.environ["XDG_DATA_HOME"])/"takt"
+folder=base/"models"
+folder.mkdir(parents=True,exist_ok=True)
+name="qwen2.5-1.5b-instruct-q4_k_m.gguf"
+digest="6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
+url="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/"+name
+
+def verified(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f,"sha256").hexdigest()==digest
+
+if not (folder/name).is_file() or not verified(folder/name):
+    print("Загрузка Qwen2.5 1.5B, 1,12 ГБ…",flush=True)
+    with tempfile.TemporaryDirectory(dir=folder) as tmp:
+        part=Path(tmp)/name
+        with urllib.request.urlopen(url,timeout=120,context=ssl.create_default_context()) as response:
+            if not response.url.startswith("https://"):
+                raise SystemExit("Требуется HTTPS")
+            with part.open("wb") as out:
+                shutil.copyfileobj(response,out,1024**2)
+        if not verified(part):
+            raise SystemExit("Не совпала контрольная сумма модели.")
+        part.replace(folder/name)
+if not (base/"local.token").exists():
+    with (base/"local.token").open("x") as f:
+        print(secrets.token_urlsafe(40),file=f)
+print("Готово. Модель проверена и сохранена в профиле Flatpak.")

@@ -669,7 +669,7 @@ pub fn transfer(text: &str, ui: &App, paste: bool, stay: bool) -> bool {
         if stay {
             ui.win.set_keyboard_mode(KeyboardMode::None)
         }
-        if Command::new(data("wtype"))
+        if Command::new(crate::platform::asset("wtype"))
             .args(["-s", "150", "-M", "ctrl", "v", "-m", "ctrl"])
             .spawn()
             .is_err()

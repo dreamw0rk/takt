@@ -1,0 +1,33 @@
+[Desktop Entry]
+Type=Application
+Name=Takt
+Name[ru]=Такт
+Comment=Search, write notes and translate from the keyboard
+Comment[ru]=Поиск, заметки и перевод с клавиатуры
+Icon=io.github.dreamw0rk.Takt
+Exec=takt
+Terminal=false
+Categories=Utility;GTK;
+Keywords=Launcher;Search;Notes;Translate;Niri;
+Keywords[ru]=Лаунчер;Поиск;Заметки;Перевод;Нири;
+Actions=Search;Notes;Symbols;Settings;
+
+[Desktop Action Search]
+Name=Search
+Name[ru]=Поиск
+Exec=takt search
+
+[Desktop Action Notes]
+Name=Scratchpad
+Name[ru]=Черновик
+Exec=takt notes
+
+[Desktop Action Symbols]
+Name=Symbols
+Name[ru]=Символы
+Exec=takt emoji
+
+[Desktop Action Settings]
+Name=Settings
+Name[ru]=Настройки
+Exec=takt settings

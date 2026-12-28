@@ -41,7 +41,11 @@ impl Ui {
             },
         ));
         let info = wrap(
-            "Запросы обрабатываются в виртуальной машине. Модель запускается при первом обращении и выгружается через 30 минут.",
+            if platform::sandbox() {
+                "Для загрузки модели выполните flatpak run --command=takt-model io.github.dreamw0rk.Takt. Модель работает до закрытия окна."
+            } else {
+                "Модель запускается при первом обращении и выгружается через 30 минут."
+            },
             "muted",
             74,
         );
@@ -89,19 +93,59 @@ impl Ui {
         symbols.append(&self.action("Открыть символы", "emoji", ""));
 
         let windows = col(9);
+        if platform::sandbox() {
+            general.append(&label(
+                if platform::host() {
+                    "FLATPAK · ИНТЕГРАЦИЯ"
+                } else {
+                    "FLATPAK · ОГРАНИЧЕННЫЙ РЕЖИМ"
+                },
+                "eyebrow",
+            ));
+            general.append(&wrap(if platform::host() {
+                "Вы разрешили команды хоста на этот запуск. Буфер и виджет работают до конца сеанса или ручного отключения."
+            } else {
+                "Приложения, окна, события Niti и фоновые службы требуют доступа к командам хоста. Для разового включения закройте Такт и запустите команду ниже. Разрешение даёт полный доступ к командам пользователя."
+            }, "muted", 71));
+            if platform::limited() {
+                let command = wrap(
+                    "flatpak run --talk-name=org.freedesktop.Flatpak --env=TAKT_HOST=1 io.github.dreamw0rk.Takt",
+                    "micro",
+                    72,
+                );
+                command.set_selectable(true);
+                general.append(&command);
+            }
+        }
         general.append(&label("ВНЕШНИЙ ВИД", "eyebrow"));
         general.append(&label("Тема системы", "title"));
         general.append(&wrap("Палитра и акцент обновляются вслед за Niti. Смена темы доступна в разделе «Оформление» системных настроек.","muted",72));
-        general.append(&self.action(
-            "Открыть настройки системы ↗",
-            "app:org.plafon.NitiSettings",
-            "",
-        ));
+        if !platform::limited() {
+            general.append(&self.action(
+                "Открыть настройки системы ↗",
+                "app:org.plafon.NitiSettings",
+                "",
+            ));
+        }
         general.append(&g::Separator::new(H));
         general.append(&label("КЛАВИШИ И ЗАПУСК", "eyebrow"));
         for (k, t) in [
-            ("Super P", "Selecta"),
-            ("Super P × 2", "Launcha"),
+            (
+                if platform::sandbox() {
+                    "Меню приложений"
+                } else {
+                    "Super P"
+                },
+                "Selecta",
+            ),
+            (
+                if platform::sandbox() {
+                    "/"
+                } else {
+                    "Super P × 2"
+                },
+                "Launcha",
+            ),
             ("Ctrl ,", "Настройки"),
             ("Ctrl K", "Действия"),
         ] {
@@ -136,6 +180,13 @@ impl Ui {
         calendar.append(&self.action("Открыть расписание", "calendar", ""));
         let burst = salute::editor(&party, &c);
         let dashboard = summary::editor(&widgets, &c);
+        if platform::limited() {
+            clip.set_sensitive(false);
+            dashboard.enabled.set_sensitive(false);
+            for page in [&clipboard, &widgets, &windows, &calendar] {
+                page.prepend(&wrap(platform::LIMITED, "muted", 70));
+            }
+        }
         links.append(&self.action("Добавить ссылку", "link", ""));
         links.append(&self.action("Все ссылки", "links", ""));
         for (i, link) in c.links.iter().enumerate() {
@@ -145,7 +196,7 @@ impl Ui {
             tools.append(&self.action(&item.name, &item.action, ""))
         }
         notes.append(&label("Автосохранение в локальный файл", "title"));
-        notes.append(&label("~/.config/takt/scratchpad.md", "micro"));
+        notes.append(&wrap(&cfg("scratchpad.md").to_string_lossy(), "micro", 65));
         notes.append(&wrap("Изменения в другом редакторе появятся в черновике автоматически. Ctrl + F открывает поиск, Ctrl + плюс и Ctrl + минус меняют размер текста.", "muted",68));
         notes.append(&self.action("Открыть черновик", "notes", ""));
         windows.append(&self.action("Переключение окон", "windows", ""));
@@ -158,12 +209,7 @@ impl Ui {
             &stack,
             &query,
             &[
-                (
-                    "general",
-                    "takt-sliders-symbolic",
-                    "Основные",
-                    &general,
-                ),
+                ("general", "takt-sliders-symbolic", "Основные", &general),
                 ("home", "takt-keys-symbolic", "Назначения", &bind),
                 ("links", "takt-link-symbolic", "Быстрые ссылки", &links),
                 ("windows", "takt-windows-symbolic", "Окна", &windows),
@@ -175,31 +221,11 @@ impl Ui {
                 ),
                 ("clipboard", "takt-clipboard-symbolic", "Буфер", &clipboard),
                 ("emoji", "takt-smile-symbolic", "Символы", &symbols),
-                (
-                    "chat",
-                    "takt-chat-symbolic",
-                    "Беседа и переводчик",
-                    &body,
-                ),
-                (
-                    "notes",
-                    "takt-notes-symbolic",
-                    "Черновик",
-                    &notes,
-                ),
-                (
-                    "micro",
-                    "takt-terminal-symbolic",
-                    "Мини-приложения",
-                    &tools,
-                ),
+                ("chat", "takt-chat-symbolic", "Беседа и переводчик", &body),
+                ("notes", "takt-notes-symbolic", "Черновик", &notes),
+                ("micro", "takt-terminal-symbolic", "Мини-приложения", &tools),
                 ("salute", "takt-salute-symbolic", "Салют", &party),
-                (
-                    "widgets",
-                    "takt-widgets-symbolic",
-                    "Сводка",
-                    &widgets,
-                ),
+                ("widgets", "takt-widgets-symbolic", "Сводка", &widgets),
             ],
             match if matches!(requested, "salute" | "widgets") {
                 requested
@@ -319,36 +345,12 @@ impl Ui {
                         x.chat.replace(ai::Chat::new(&c));
                         x.draft.borrow_mut().clear();
                     }
-                    if old_clip != c.clipboard
-                        && run(
-                            "systemctl",
-                            &[
-                                "--user",
-                                if c.clipboard { "enable" } else { "disable" },
-                                "--now",
-                                "takt-clipboard.service",
-                            ],
-                            None,
-                        )
-                        .is_none()
-                    {
+                    if old_clip != c.clipboard && !platform::service(c.clipboard, "clipboard") {
                         x.update(|config| config.clipboard = old_clip);
                         x.say("Проверьте службу takt-clipboard");
                         return;
                     }
-                    if old_widget != c.widget
-                        && run(
-                            "systemctl",
-                            &[
-                                "--user",
-                                if c.widget { "enable" } else { "disable" },
-                                "--now",
-                                "takt-widget.service",
-                            ],
-                            None,
-                        )
-                        .is_none()
-                    {
+                    if old_widget != c.widget && !platform::service(c.widget, "widget") {
                         x.update(|cfg| {
                             cfg.widget = old_widget;
                             cfg.summary = previous_layout;

@@ -20,7 +20,7 @@ pub fn register() {
     {
         root.join("fonts")
     } else {
-        data("fonts")
+        crate::platform::asset("fonts")
     };
     for file in FACES {
         let Ok(path) = CString::new(dir.join(file).as_os_str().as_bytes()) else {

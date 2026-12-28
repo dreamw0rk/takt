@@ -9,16 +9,16 @@ use std::{
     io::Write,
     os::unix::fs::OpenOptionsExt,
     path::{Path, PathBuf},
-    process::{Command, Stdio},
+    process::Stdio,
 };
 pub fn home() -> PathBuf {
     std::env::var_os("HOME").unwrap().into()
 }
 pub fn cfg(f: &str) -> PathBuf {
-    home().join(".config/takt").join(f)
+    crate::platform::dir("XDG_CONFIG_HOME", ".config/takt").join(f)
 }
 pub fn data(f: &str) -> PathBuf {
-    home().join(".local/share/takt").join(f)
+    crate::platform::dir("XDG_DATA_HOME", ".local/share/takt").join(f)
 }
 pub fn read<T: DeserializeOwned + Default>(f: &Path) -> T {
     fs::read(f)
@@ -49,7 +49,7 @@ pub fn write(f: &Path, s: &[u8]) -> std::io::Result<()> {
     r
 }
 pub fn run(cmd: &str, args: &[&str], stdin: Option<&[u8]>) -> Option<Vec<u8>> {
-    let mut child = Command::new(cmd)
+    let mut child = crate::platform::command(cmd, args)?
         .args(args)
         .stdin(if stdin.is_some() {
             Stdio::piped()
@@ -137,6 +137,9 @@ impl Item {
     }
 }
 pub fn apps() -> Vec<Item> {
+    if crate::platform::sandbox() {
+        return crate::platform::applications();
+    }
     let list = pins();
     let mut rows = Vec::new();
     let mut seen = HashSet::new();
@@ -151,7 +154,12 @@ pub fn apps() -> Vec<Item> {
     });
     for a in all {
         let Some(id) = a.id() else { continue };
-        if !a.should_show() || id == "org.okolitsa.Takt.desktop" {
+        if !a.should_show()
+            || matches!(
+                id.as_str(),
+                "org.okolitsa.Takt.desktop" | "io.github.dreamw0rk.Takt.desktop"
+            )
+        {
             continue;
         }
         let base = id.trim_end_matches(".desktop");

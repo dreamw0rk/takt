@@ -127,6 +127,14 @@ pub fn title(a: &str) -> &'static str {
         |x| x.1,
     )
 }
+pub fn available(a: &str) -> bool {
+    !(platform::limited()
+        && matches!(
+            a,
+            "apps" | "windows" | "layout" | "files" | "clipboard" | "micro"
+        ))
+}
+
 pub fn allowed(a: &str) -> bool {
     TOOLS.iter().any(|t| t.0 == a)
 }
@@ -337,7 +345,9 @@ impl Ui {
                 ("D", "widgets"),
                 ("S", "settings"),
             ] {
-                rows.push(tool(a).key(k))
+                if available(a) {
+                    rows.push(tool(a).key(k))
+                }
             }
         } else {
             for (k, n, a, symbol) in [
@@ -531,6 +541,7 @@ impl Ui {
                     TOOLS
                         .iter()
                         .take_while(|x| x.0 != "search")
+                        .filter(|x| available(x.0))
                         .map(|x| tool(x.0)),
                 );
                 base.extend(action_items(&config));
@@ -862,8 +873,12 @@ impl Ui {
                     )
                     .is_some()
                 } else {
-                    gio_unix::DesktopAppInfo::new(&format!("{id}.desktop"))
-                        .is_some_and(|d| d.launch(&[], None::<&gdk::AppLaunchContext>).is_ok())
+                    if platform::sandbox() {
+                        platform::launch(id)
+                    } else {
+                        gio_unix::DesktopAppInfo::new(&format!("{id}.desktop"))
+                            .is_some_and(|d| d.launch(&[], None::<&gdk::AppLaunchContext>).is_ok())
+                    }
                 };
                 if ok {
                     self.update(|c| {

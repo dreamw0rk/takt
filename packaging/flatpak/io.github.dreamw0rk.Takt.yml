@@ -1,0 +1,25 @@
+id: io.github.dreamw0rk.Takt
+runtime: org.altlinux.GNOME.Platform
+runtime-version: '20261209'
+sdk: org.altlinux.GNOME.Sdk
+branch: stable
+command: takt
+finish-args:
+  - --socket=wayland
+  - --device=dri
+  - --share=network
+  - --filesystem=xdg-config/niti-vala:ro
+  - --filesystem=xdg-config/niti/launcher-pinned.json:ro
+alt-hub:
+  only-arch:
+    - x86_64
+modules:
+  - name: takt
+    buildsystem: simple
+    build-commands:
+      - cp -a bin lib share /app/
+    sources:
+      - type: archive
+        only-arches: [x86_64]
+        url: https://github.com/dreamw0rk/takt/releases/download/v0.6.3-flatpak.1/takt-0.6.3-alt-root-x86_64.tar.gz
+        sha256: f63edd9badb91e6bb7b9c1c1dac03bed1a8eeab4dd050c4e771b75a8afe8573d

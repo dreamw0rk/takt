@@ -721,7 +721,7 @@ impl Panel {
                 }
                 ui.close();
                 if cmd != "copy" {
-                    let _ = Command::new(data("wtype"))
+                    let _ = Command::new(crate::platform::asset("wtype"))
                         .args(["-s", "150", "-M", "ctrl", "v", "-m", "ctrl"])
                         .spawn();
                 }

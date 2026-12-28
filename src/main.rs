@@ -8,6 +8,7 @@ mod fonts;
 mod icons;
 mod launcher;
 mod panels;
+mod platform;
 mod preferences;
 mod salute;
 mod scratch;
@@ -117,7 +118,7 @@ fn app_icon() -> g::Image {
         .map(|p| p.with_file_name("takt.svg"));
     let file = local
         .filter(|p| p.is_file())
-        .unwrap_or_else(|| data("takt.svg"));
+        .unwrap_or_else(|| crate::platform::asset("takt.svg"));
     icon(&file.to_string_lossy(), 24)
 }
 fn icon(s: &str, size: i32) -> g::Image {
@@ -230,7 +231,11 @@ impl Ui {
         win.set_child(Some(&panel));
         let results = col(0);
         let scroll = scroller(&results, 384);
-        let cfg: Config = read(&cfg("config.json"));
+        let mut cfg: Config = read(&cfg("config.json"));
+        if platform::sandbox() {
+            cfg.clipboard = platform::service_active("clipboard");
+            cfg.widget = platform::service_active("widget");
+        }
         let chat = ai::Chat::new(&cfg);
         let u = Rc::new(Self {
             win,
@@ -281,6 +286,9 @@ impl Ui {
             ("Инструменты", "more"),
             ("Настройки", "settings"),
         ] {
+            if !launcher::available(a) {
+                continue;
+            }
             let x = u.clone();
             let p = pop.downgrade();
             let action = btn("", "menu-action", move || {
@@ -407,6 +415,11 @@ impl Ui {
         self.composer.take();
         self.history_panel.take();
         self.next();
+        let p = if !launcher::available(p) {
+            "settings"
+        } else {
+            p
+        };
         let requested = p;
         let p = if matches!(p, "salute" | "widgets") {
             "settings"
@@ -532,6 +545,10 @@ impl Ui {
             "edit-link" => {}
             _ if p.starts_with("micro:") => self.micro_panel(),
             _ => self.search(p),
+        }
+        if platform::limited() && p == "home" {
+            self.footer
+                .set_text("Flatpak · Ограниченный режим   Ctrl + ,");
         }
         if !chrome::is_launcher(p) && !workspace {
             self.footer
@@ -757,6 +774,40 @@ fn stylesheet() {
 fn main() -> glib::ExitCode {
     let args: Vec<_> = std::env::args().collect();
     let p = args.get(1).map_or("home", String::as_str);
+    if p == "--version" {
+        println!("Такт {}", env!("CARGO_PKG_VERSION"));
+        return 0.into();
+    }
+    if p == "check-mode" {
+        println!(
+            "{}",
+            if !platform::sandbox() {
+                "native"
+            } else if platform::host() {
+                "integrated"
+            } else {
+                "limited"
+            }
+        );
+        return 0.into();
+    }
+    if p == "check-desktop" {
+        let mode = if platform::limited() {
+            "limited"
+        } else if platform::sandbox() {
+            "integrated"
+        } else {
+            "native"
+        };
+        println!(
+            "{} apps={} windows={} pins={}",
+            mode,
+            apps().len(),
+            windows().len(),
+            pins().len()
+        );
+        return 0.into();
+    }
     if p == "check-theme" {
         return if theme::check() { 0.into() } else { 1.into() };
     }
@@ -771,12 +822,14 @@ fn main() -> glib::ExitCode {
         } else {
             Config::default()
         };
-        return match ai::ask(
+        let result = ai::ask(
             &c,
             &ai::Chat::new(&c),
             "Сколько минут в двух часах? Ответь только числом.",
             None,
-        ) {
+        );
+        platform::stop_model();
+        return match result {
             Ok(s) => {
                 println!("{s}");
                 0.into()
@@ -799,7 +852,10 @@ fn main() -> glib::ExitCode {
     if p == "check-fonts" {
         return if fonts::check() { 0.into() } else { 1.into() };
     }
-    let app = g::Application::new(Some(APP_ID), gio::ApplicationFlags::HANDLES_COMMAND_LINE);
+    let app = g::Application::new(
+        Some(platform::id()),
+        gio::ApplicationFlags::HANDLES_COMMAND_LINE,
+    );
     let ui: Rc<RefCell<Option<App>>> = Default::default();
     app.connect_command_line(move |app, line| {
         let args = line.arguments();
@@ -846,5 +902,7 @@ fn main() -> glib::ExitCode {
         ui.replace(Some(u));
         0.into()
     });
-    app.run()
+    let result = app.run();
+    platform::stop_model();
+    result
 }

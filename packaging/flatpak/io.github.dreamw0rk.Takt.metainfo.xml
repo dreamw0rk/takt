@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.dreamw0rk.Takt</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>0BSD</project_license>
+  <name>Takt</name>
+  <name xml:lang="ru">Такт</name>
+  <summary>Find tools, take notes and translate on Wayland</summary>
+  <summary xml:lang="ru">Поиск, заметки и перевод с клавиатуры в Wayland</summary>
+  <developer id="io.github.dreamw0rk"><name>dreamw0rk</name></developer>
+  <description>
+    <p>Takt is a keyboard launcher for Niri and Wayland desktops supporting layer shell. The interface is in Russian.</p>
+    <p xml:lang="ru">Такт — лаунчер для Niri и композиторов Wayland с поддержкой layer shell. Интерфейс на русском языке.</p>
+    <p>Search tools, do calculations, keep a scratchpad, browse symbols or use local dictionaries. Chat supports a separately downloaded local model and user-configured APIs.</p>
+    <p xml:lang="ru">Ищите инструменты, выполняйте вычисления, ведите заметки, выбирайте символы и пользуйтесь словарями. Для беседы можно отдельно загрузить локальную модель или подключить свой API.</p>
+    <p>By default Takt cannot run host commands. Launching installed applications, Niri window actions and desktop services require explicit opt-in to host access.</p>
+    <p xml:lang="ru">В обычном режиме команды хоста недоступны. Запуск других приложений, управление окнами Niri и фоновые службы требуют отдельного разрешения на доступ к хосту.</p>
+  </description>
+  <launchable type="desktop-id">io.github.dreamw0rk.Takt.desktop</launchable>
+  <url type="homepage">https://dreamw0rk.github.io/takt/</url>
+  <url type="bugtracker">https://github.com/dreamw0rk/takt/issues</url>
+  <url type="vcs-browser">https://github.com/dreamw0rk/takt</url>
+  <categories><category>Utility</category></categories>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/dreamw0rk/takt/v0.6.3/docs/symbols.png</image>
+      <caption>Find and copy a symbol</caption>
+      <caption xml:lang="ru">Поиск и копирование символа</caption>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="0.6.3" date="2026-12-28">
+      <description><p>First Flatpak preview with separate settings and optional desktop integration.</p></description>
+    </release>
+  </releases>
+  <content_rating type="oars-1.1"/>
+</component>

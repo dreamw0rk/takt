@@ -28,6 +28,7 @@ fn month(d: NaiveDate) -> &'static str {
     MONTHS[d.month0() as usize]
 }
 fn events(first: NaiveDate, last: NaiveDate) -> Option<Vec<Event>> {
+    if platform::limited() { return Some(Vec::new()); }
     let bytes = run(
         "python3",
         &[
@@ -204,6 +205,9 @@ impl Ui {
         let header = line(8);
         header.add_css_class("schedule-top");
         header.append(&app_icon());
+        if platform::limited() {
+            header.append(&label("Без событий Niti", "muted"));
+        }
         let title = label("Расписание", "desk-title");
         title.set_hexpand(true);
         header.append(&title);
