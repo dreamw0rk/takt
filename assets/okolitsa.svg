@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <title>Околица</title>
+  <rect x="1" y="1" width="46" height="46" rx="10" fill="#ffe9c7" stroke="#7d441d" stroke-opacity=".4"/>
+  <path d="M7 35 24 9l17 26H31l-7-11-7 11Z" fill="none" stroke="#81461e" stroke-width="3.4" stroke-linejoin="round"/>
+</svg>

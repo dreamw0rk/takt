@@ -1,111 +1,180 @@
-<!DOCTYPE html>
-<html lang="ru">
+<!doctype html>
+<html lang="ru" data-project="takt">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Такт и Околица для ALT Atomic Niri. Попробуйте лаунчер без установки или добавьте плагин Niti. Сборки для Intel, AMD и ARM64.">
-<meta name="theme-color" content="#f6f7f2">
-<meta property="og:title" content="Такт и Околица для ALT Atomic Niri">
-<meta property="og:description" content="Тестовые сборки для x86_64 и ARM64. Пробный запуск, установка и обратная связь.">
-<meta property="og:image" content="https://dreamw0rk.github.io/takt/assets/actions.png">
-<title>Такт и Околица · ALT Atomic Niri</title>
-<link rel="icon" href="assets/takt.svg" type="image/svg+xml">
-<link rel="preload" href="assets/GolosText-Medium.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css">
-<script src="site.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Такт и Околица для ALT Atomic Niri. Посмотрите интерфейс, запустите лаунчер без установки или подключите расширение Niti. Сборки для x86_64 и ARM64.">
+  <meta name="theme-color" content="#101b2b">
+  <meta property="og:title" content="Такт и Околица для ALT Atomic Niri">
+  <meta property="og:description" content="Лаунчер и оформление рабочего стола. Снимки экрана, пробный запуск и установка.">
+  <meta property="og:image" content="https://dreamw0rk.github.io/takt/assets/actions.png">
+  <title>Такт и Околица · ALT Atomic Niri</title>
+  <link rel="icon" href="assets/takt.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/GolosText-Medium.ttf" as="font" type="font/ttf" crossorigin>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      try {
+        const theme = localStorage.getItem('takt-theme');
+        if (['dark','light'].includes(theme)) root.dataset.theme = theme;
+      } catch {}
+      root.dataset.appearance = root.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      if (location.hash === '#okolitsa' || (location.hash !== '#takt' && new URLSearchParams(location.search).get('project') === 'okolitsa')) root.dataset.project = 'okolitsa';
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script src="site.js?v=3" defer></script>
 </head>
 <body>
 <svg aria-hidden="true" class="library" xmlns="http://www.w3.org/2000/svg">
-<symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
-<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-1-2V5q0-2 2-2h9a2 2 0 0 1 2 1"/></symbol>
-<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
-<symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+  <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-1-2V5q0-2 2-2h9a2 2 0 0 1 2 1"/></symbol>
+  <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  <symbol id="zoom" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 14A9.3 9.3 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></symbol>
+  <symbol id="chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
 </svg>
-<a href="#main" class="skip">К содержанию</a>
-<header><div class="wrap head">
-  <nav aria-label="Проекты">
-    <a class="project" id="takt" href="./#takt" aria-current="page"><img alt="" width="27" height="27" src="assets/takt.svg">Такт</a>
-    <a class="project" id="okolitsa" href="?project=okolitsa#okolitsa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18.5 12 3.5l9.5 15H16l-4-6.5-4 6.5Z"/></svg>Околица</a>
-  </nav>
-  <nav class="links" aria-label="Разделы"><a href="#downloads">Сборки</a><a href="#help">Как проверить</a><a id="repo" href="https://github.com/dreamw0rk/takt">GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a></nav>
-</div></header>
+<a class="skip" href="#main">К содержанию</a>
+<header>
+  <div class="wrap head">
+    <nav aria-label="Проекты" class="projects">
+      <a class="project" id="takt" href="./#takt" aria-current="page"><img alt="" width="26" height="26" src="assets/takt.svg">Такт</a>
+      <a class="project" id="okolitsa" href="?project=okolitsa#okolitsa"><img alt="" width="26" height="26" src="assets/okolitsa.svg">Околица</a>
+    </nav>
+    <nav class="links" aria-label="Разделы">
+      <a href="#install">Установка</a>
+      <a href="#gallery">Галерея</a>
+      <a href="#downloads">Сборки</a>
+      <a href="#help">Справка</a>
+      <a id="repo" href="https://github.com/dreamw0rk/takt">GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </nav>
+    <button id="theme" class="icon" aria-label="Переключить тему"><svg aria-hidden="true"><use href="#sun"/></svg></button>
+    <button id="menu" class="icon" aria-controls="mobile-links" aria-expanded="false" aria-label="Открыть навигацию"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  </div>
+  <nav class="wrap" id="mobile-links" aria-label="Навигация" hidden></nav>
+</header>
 <main id="main" class="wrap">
-<section class="hero" aria-labelledby="title">
-  <div class="intro">
-    <div class="eyebrow"><span class="dot"></span>Открытый тест <span class="slash">/</span> ALT Atomic Niri</div>
-    <div class="title-row"><h1 id="title">Такт</h1><a id="release" href="https://github.com/dreamw0rk/takt/releases/tag/v0.6.3">v0.6.3</a></div>
-    <p id="lead">Лаунчер для управления с клавиатуры. Поиск приложений, расписание, чат, переводчик и заметки в одном окне.</p>
-    <div class="shortcuts" id="keys" aria-label="Клавиши после установки"><span><kbd>Super</kbd> + <kbd>P</kbd> Меню</span><span><kbd>M</kbd> Инструменты</span></div>
-  </div>
-  <figure class="gallery">
-    <button class="stage" id="enlarge" aria-label="Увеличить снимок экрана">
-      <img id="screen" src="assets/selecta-dark.png" alt="Главное меню Такта в теме Everforest" width="896" height="980" fetchpriority="high">
-      <svg class="zoom" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg>
-    </button>
-    <figcaption>
-      <span aria-live="polite" aria-atomic="true"><span id="position">01 / 06</span> <span id="caption">Главное меню</span></span>
-      <span class="arrows"><button id="prev" aria-label="Предыдущий снимок"><svg aria-hidden="true"><use href="#back"/></svg></button><button id="next" aria-label="Следующий снимок"><svg aria-hidden="true"><use href="#back"/></svg></button></span>
-    </figcaption>
-  </figure>
-  <div class="installer" id="install">
-    <div class="modes" role="group" aria-label="Выберите действие">
-      <button data-mode="try" aria-pressed="true">Попробовать</button>
-      <button data-mode="niti" aria-pressed="false" hidden>Через Niti</button>
-      <button data-mode="install" aria-pressed="false">Установить</button>
-      <button data-mode="check" aria-pressed="false">Проверить</button>
-      <button data-mode="remove" aria-pressed="false">Удалить</button>
-    </div>
-    <p id="description" aria-live="polite">Вставьте команду в терминал внутри Niri. Приложение запустится из временной папки. Для выхода нажмите Esc.</p>
-    <div id="catalog" hidden>
-      <code id="source">https://altlinux.space/mindw0rk/okolitsa-shell</code>
-      <div class="cmdline">
-        <button class="primary" id="copyrepo"><svg aria-hidden="true"><use href="#copy"/></svg>Скопировать ссылку</button>
-        <a href="https://github.com/dreamw0rk/okolitsa-shell/tree/niti-6.1.0/packaging/niti">Инструкция и ключ</a>
+  <h1 class="banner">
+    <span id="title" class="sr">Такт</span>
+    <span id="subtitle" class="sr">Лаунчер для ALT Atomic Niri</span>
+    <img class="art-takt" width="1500" height="380" alt="" src="assets/takt-cover.svg" fetchpriority="high">
+    <img class="art-okolitsa" width="1500" height="380" alt="" src="assets/okolitsa-cover.svg">
+  </h1>
+  <noscript><p>Для интерактивной галереи и копирования команд включите JavaScript. Инструкции на GitHub — <a href="https://github.com/dreamw0rk/takt#readme">Такт</a> и <a href="https://github.com/dreamw0rk/okolitsa-shell#readme">Околица</a>.</p></noscript>
+  <section class="intro" id="install" aria-labelledby="tagline">
+    <div class="setup">
+      <div class="meta"><a id="release" href="https://github.com/dreamw0rk/takt/releases/tag/v0.6.3">v0.6.3</a><span>x86_64</span><span>ARM64</span></div>
+      <h2 id="tagline">Поиск и быстрые команды</h2>
+      <p id="lead"></p>
+      <div class="shortcuts" id="keys" aria-label="Горячие клавиши после установки"></div>
+      <div class="installer">
+        <div class="modes" role="group" aria-label="Действие">
+          <button data-mode="try" aria-pressed="true">Попробовать</button>
+          <button data-mode="niti" aria-pressed="false" hidden>Через Niti</button>
+          <button data-mode="install" aria-pressed="false">Установить</button>
+          <button data-mode="check" aria-pressed="false">Проверить</button>
+          <button data-mode="remove" aria-pressed="false">Удалить</button>
+        </div>
+        <p id="description" aria-live="polite"></p>
+        <div id="catalog" hidden>
+          <code id="source">https://altlinux.space/mindw0rk/okolitsa-shell</code>
+          <div class="cmdline">
+            <button class="primary" id="copyrepo"><svg aria-hidden="true"><use href="#copy"/></svg><span>Скопировать ссылку</span></button>
+            <a href="https://github.com/dreamw0rk/okolitsa-shell/tree/niti-6.1.0/packaging/niti">Инструкция и ключ <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          </div>
+          <details class="publisher" open><summary>Ключ издателя mindw0rk · Minisign</summary>
+            <code id="fingerprint">SHA256:8c1e9da940fd0b74832d51766ee22bce2c3d379128b771a1d310625c1a541150</code>
+          </details>
+        </div>
+        <div id="terminal" class="cmdline">
+          <button id="copycmd" class="primary"><svg aria-hidden="true"><use href="#copy"/></svg><span>Скопировать команду</span></button>
+          <button id="show" aria-expanded="false" aria-controls="command"><span>Показать команду</span><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+        </div>
+        <div id="command" hidden>
+          <pre tabindex="0"><code id="snippet"></code></pre>
+          <p>Перед запуском команда сверяет SHA-256 помощника. <a href="get.py">Исходный код</a></p>
+        </div>
+        <div role="status" id="status"></div>
+        <p id="requirements">Linux · Wayland · Python 3.12+ · curl · без sudo</p>
       </div>
-      <p class="meta">Издатель mindw0rk · Minisign Ed25519</p>
-      <code id="fingerprint">SHA256:8c1e9da940fd0b74832d51766ee22bce2c3d379128b771a1d310625c1a541150</code>
     </div>
-    <div id="terminal" class="cmdline">
-      <button id="copycmd" class="primary"><svg aria-hidden="true"><use href="#copy"/></svg><span>Скопировать команду</span></button>
-      <button id="show" aria-expanded="false" aria-controls="command">Показать команду</button>
+    <figure class="showcase">
+      <button class="stage" id="enlarge" aria-label="Увеличить снимок экрана">
+        <img id="screen" alt="" fetchpriority="high">
+        <svg class="zoom" aria-hidden="true"><use href="#zoom"/></svg>
+      </button>
+      <figcaption>
+        <div class="counter" aria-live="polite" aria-atomic="true"><span id="position"></span><span id="caption"></span></div>
+        <div class="arrows">
+          <button id="prev" class="icon" aria-label="Предыдущий снимок"><svg aria-hidden="true"><use href="#back"/></svg></button>
+          <button id="next" class="icon forward" aria-label="Следующий снимок"><svg aria-hidden="true"><use href="#back"/></svg></button>
+        </div>
+      </figcaption>
+    </figure>
+  </section>
+  <section class="section" id="gallery" aria-labelledby="gallery-title">
+    <div class="section-top"><h2 id="gallery-title">Снимки экрана</h2>
+      <button id="all" class="text-action" aria-expanded="false" aria-controls="shots"><span></span><svg aria-hidden="true"><use href="#chevron"/></svg></button>
     </div>
-    <div id="command" hidden><pre tabindex="0"><code id="snippet"></code></pre>
-      <p>Команда проверяет SHA-256 помощника и запускает его через Python. <a href="get.py">Посмотреть код</a></p>
+    <div id="shots"></div>
+  </section>
+  <section class="section split" id="downloads">
+    <div>
+      <h2 id="manual-heading">Скачать вручную</h2>
+      <p>Узнать архитектуру можно командой <code>uname -m</code>.</p>
+      <p class="install-info" id="bundle-note"></p>
     </div>
-    <div class="status" role="status" id="status"></div>
-    <p class="meta" id="requirements">Linux · Wayland · Python 3.12+ · curl · без sudo</p>
-  </div>
-</section>
-<noscript><p>Включите JavaScript для выбора проекта и команды или откройте инструкции на GitHub — <a href="https://github.com/dreamw0rk/takt#readme">Такт</a> и <a href="https://github.com/dreamw0rk/okolitsa-shell#readme">Околица</a>.</p></noscript>
-<section class="downloads ruled" id="downloads">
-  <div><h2 id="manual-heading">Скачать вручную</h2><p>Узнать архитектуру можно командой <code>uname -m</code>.</p>
-    <div id="flatpak">
-      <a class="fp-link" href="https://github.com/dreamw0rk/takt/releases/tag/v0.6.3-flatpak.2">Тестовая версия Flatpak <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-      <p>Для ARM64 и x86_64. По умолчанию запуск команд хоста отключён. <a href="https://github.com/dreamw0rk/takt/blob/v0.6.3-flatpak.2/packaging/flatpak/README.md">Как установить и включить интеграцию</a></p>
+    <div>
+      <a id="x86_64" class="download" href="https://github.com/dreamw0rk/takt/releases/download/v0.6.3/takt-0.6.3-linux-x86_64.tar.gz"><strong>Intel / AMD</strong><code>x86_64</code><span>20,6 МиБ</span><svg aria-hidden="true"><use href="#down"/></svg></a>
+      <a id="aarch64" class="download" href="https://github.com/dreamw0rk/takt/releases/download/v0.6.3/takt-0.6.3-linux-aarch64.tar.gz"><strong>ARM64</strong><code>aarch64</code><span>14,2 МиБ</span><svg aria-hidden="true"><use href="#down"/></svg></a>
+      <div class="manual"><a id="manual" href="https://github.com/dreamw0rk/takt#readme">Инструкция</a><a id="hash" href="https://github.com/dreamw0rk/takt/releases/download/v0.6.3/SHA256SUMS">SHA256SUMS</a><a href="get.py" download="get.py">Скачать помощник</a></div>
+      <div class="alternative" id="flatpak">
+        <a class="text-action" href="https://github.com/dreamw0rk/takt/releases/tag/v0.6.3-flatpak.2">Flatpak · тестовый выпуск <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <p>Команды хоста отключены по умолчанию. <a href="https://github.com/dreamw0rk/takt/blob/v0.6.3-flatpak.2/packaging/flatpak/README.md">Установка и разрешения</a></p>
+      </div>
+      <div class="alternative" id="themes" hidden>
+        <a class="text-action" href="https://github.com/dreamw0rk/okolitsa-shell/blob/main/themes/README.md">Галерея Omarchy <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <p>19 тем и 76 обоев. Устанавливаются отдельно с сохранением исходных цветов и фона.</p>
+      </div>
     </div>
-  </div>
-  <div>
-    <a id="x86_64" class="download" href="https://github.com/dreamw0rk/takt/releases/download/v0.6.3/takt-0.6.3-linux-x86_64.tar.gz"><strong>Intel / AMD</strong><code>x86_64</code><span>20,6 МиБ</span><svg aria-hidden="true"><use href="#down"/></svg></a>
-    <a id="aarch64" class="download" href="https://github.com/dreamw0rk/takt/releases/download/v0.6.3/takt-0.6.3-linux-aarch64.tar.gz"><strong>ARM64</strong><code>aarch64</code><span>14,2 МиБ</span><svg aria-hidden="true"><use href="#down"/></svg></a>
-    <div class="manual"><a id="manual" href="https://github.com/dreamw0rk/takt#readme">Инструкция</a><a id="hash" href="https://github.com/dreamw0rk/takt/releases/download/v0.6.3/SHA256SUMS">SHA256SUMS</a><a href="get.py" download="get.py">Скачать помощник</a></div>
-  </div>
-</section>
-<section class="ruled" id="help">
-  <div><h2>Как проверить</h2><p id="test-note">После запуска попробуйте три действия.</p></div>
-  <div><ol id="tests"></ol><details open><summary>Что нужно для работы</summary><p id="needs"></p></details>
-    <details><summary>Что меняется в профиле</summary><p id="changes"></p></details>
-    <details><summary>Как откатить изменения</summary><p id="rollback"></p><a href="#install" id="go-remove">К команде удаления</a></details></div>
-</section>
-<section class="ruled feedback" id="feedback">
-  <div><h2>Что получилось?</h2></div>
-  <div><p>Укажите версию ALT, архитектуру и шаги, на которых возникла проблема. Перед отправкой скройте личные данные на снимках и в журналах.</p>
-  <a class="primary" id="report" href="https://github.com/dreamw0rk/takt/issues/new">Оставить отзыв на GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
-</section>
+  </section>
+  <section class="section split" id="help">
+    <div><h2>Как проверить</h2><ol id="tests"></ol></div>
+    <div class="questions">
+      <details open><summary>Что нужно для работы</summary><p id="needs"></p></details>
+      <details><summary>Что меняется в профиле</summary><p id="changes"></p></details>
+      <details><summary>Как откатить изменения</summary><p id="rollback"></p><a href="#install" id="go-remove">К команде удаления</a></details>
+      <a class="text-action" id="guide" href="https://github.com/dreamw0rk/takt/blob/main/docs/guide.md">Руководство на GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+  </section>
+  <section class="section split" id="feedback">
+    <div><h2>Оставить отзыв</h2>
+      <p>Укажите версию ALT, архитектуру и шаги, на которых возникла проблема. Скройте личные данные на снимках и в журналах.</p>
+      <a class="primary" id="report" href="https://github.com/dreamw0rk/takt/issues/new">Написать на GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </div>
+    <a class="other" id="other" href="?project=okolitsa#okolitsa"><img width="1500" height="380" src="assets/okolitsa-cover.svg" alt=""><span><span id="sibling"></span><svg aria-hidden="true"><use href="#arrow"/></svg></span></a>
+  </section>
 </main>
-<footer><div class="wrap foot"><span>Независимые проекты для ALT Atomic Niri</span><a href="https://github.com/dreamw0rk">dreamw0rk <svg aria-hidden="true"><use href="#arrow"/></svg></a></div></footer>
+<footer><div class="wrap foot">
+  <span>Независимые проекты для ALT Atomic Niri</span>
+  <div><a id="license" href="https://github.com/dreamw0rk/takt/blob/main/LICENSE">0BSD</a><a href="https://github.com/dreamw0rk">dreamw0rk <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
+</div></footer>
 <dialog id="viewer" aria-labelledby="viewer-title">
-<div><strong id="viewer-title">Снимок экрана</strong><button type="button" aria-label="Закрыть" id="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button></div>
-<img id="big" alt="">
+  <div class="viewer-top">
+    <div class="counter"><span id="viewer-index"></span><strong id="viewer-title" aria-live="polite">Снимок экрана</strong></div>
+    <button type="button" class="icon" aria-label="Закрыть" id="close" autofocus><svg aria-hidden="true"><use href="#cross"/></svg></button>
+  </div>
+  <div id="canvas"><img id="big" alt=""></div>
+  <div class="viewer-nav">
+    <button class="icon" id="previous-image" aria-label="Предыдущий снимок"><svg aria-hidden="true"><use href="#back"/></svg></button>
+    <a id="original" href="assets/selecta-dark.png" target="_blank" rel="noopener">Открыть оригинал <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    <button class="icon forward" id="next-image" aria-label="Следующий снимок"><svg aria-hidden="true"><use href="#back"/></svg></button>
+  </div>
 </dialog>
 </body>
 </html>
