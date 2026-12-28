@@ -196,7 +196,7 @@ impl Ui {
         let c = self.config.borrow().clone();
         let header = line(8);
         header.add_css_class("schedule-top");
-        header.append(&icon(&data("takt.svg").to_string_lossy(), 24));
+        header.append(&app_icon());
         let title = label("Символы", "desk-title");
         title.set_hexpand(true);
         header.append(&title);

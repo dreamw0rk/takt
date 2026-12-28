@@ -153,7 +153,7 @@ impl Ui {
         };
         let head = line(6);
         head.add_css_class("schedule-top");
-        head.append(&icon(&data("takt.svg").to_string_lossy(), 24));
+        head.append(&app_icon());
         head.append(&label("Черновик", "desk-title"));
         let status = label(
             if original.etag.is_some() {

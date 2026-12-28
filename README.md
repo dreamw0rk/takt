@@ -4,20 +4,20 @@
 
 [Околица](https://github.com/dreamw0rk/okolitsa-shell) добавляет пункт запуска в командное меню. «Такт» работает и без этого плагина.
 
-<img src="docs/selecta.png" width="390" alt="Главное меню Такта со светлой палитрой и пятью избранными приложениями"> <img src="docs/tools.png" width="278" alt="Инструменты в теме Everforest">
+<img src="docs/selecta.png" width="46%" alt="Главное меню Такта в светлой теме"> <img src="docs/selecta-dark.png" width="46%" alt="Главное меню в тёмной теме Everforest">
 
-Слева показано главное меню 0.6.1 в тестовом профиле с пятью ярлыками. Видимые программы зависят от избранного Niti.
+Значок метронома в меню и заголовках следует активной теме значков GTK. Для автоматической смены светлого и тёмного варианта используйте «Околицу» 6.0.1 или новее с включённым разделом «Значки Околицы». Для других тем предусмотрен запасной значок hicolor. Видимые программы зависят от избранного Niti.
 
-## Установка и обновление · 0.6.1
+## Установка и обновление · 0.6.2
 
 Нужны ALT Atomic Niri с пользовательским сеансом systemd и Wayland, GTK 4.16 или новее, gtk4-layer-shell, Fontconfig, Python 3 и свободная комбинация Super + P. Установщик ожидает блок `binds` в `~/.config/niri/binds.kdl` и проверяет конфигурацию через `niri validate`.
 
-[Intel и AMD · x86_64](https://github.com/dreamw0rk/takt/releases/download/v0.6.1/takt-0.6.1-linux-x86_64.tar.gz) · [ARM64 · aarch64](https://github.com/dreamw0rk/takt/releases/download/v0.6.1/takt-0.6.1-linux-aarch64.tar.gz) · [SHA256SUMS](https://github.com/dreamw0rk/takt/releases/download/v0.6.1/SHA256SUMS)
+[Intel и AMD · x86_64](https://github.com/dreamw0rk/takt/releases/download/v0.6.2/takt-0.6.2-linux-x86_64.tar.gz) · [ARM64 · aarch64](https://github.com/dreamw0rk/takt/releases/download/v0.6.2/takt-0.6.2-linux-aarch64.tar.gz) · [SHA256SUMS](https://github.com/dreamw0rk/takt/releases/download/v0.6.2/SHA256SUMS)
 
 Выберите архив по выводу `uname -m`. Скачайте его и файл `SHA256SUMS` в одну папку. В сеансе Niri выполните без `sudo`
 
 ```sh
-archive="takt-0.6.1-linux-$(uname -m).tar.gz"
+archive="takt-0.6.2-linux-$(uname -m).tar.gz"
 grep -F "  $archive" SHA256SUMS | sha256sum -c - &&
   tar -xzf "$archive" &&
   cd "${archive%.tar.gz}" &&

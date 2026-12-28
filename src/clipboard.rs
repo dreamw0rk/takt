@@ -224,7 +224,7 @@ impl Ui {
     pub fn clipboard_panel(self: &App) {
         let header = line(8);
         header.add_css_class("schedule-top");
-        header.append(&icon(&data("takt.svg").to_string_lossy(), 24));
+        header.append(&app_icon());
         header.append(&label("Буфер", "desk-title"));
         let indicator = label("", "result-type");
         indicator.set_hexpand(true);

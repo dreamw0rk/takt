@@ -170,7 +170,7 @@ impl Ui {
         let cfg = self.config.borrow().clone();
         let head = line(8);
         head.add_css_class("schedule-top");
-        head.append(&icon(&data("takt.svg").to_string_lossy(), 24));
+        head.append(&app_icon());
         let heading = label("Переводчик", "desk-title");
         heading.set_hexpand(true);
         head.append(&heading);

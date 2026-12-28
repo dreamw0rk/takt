@@ -31,6 +31,7 @@ use std::{
     rc::Rc,
     time::Duration,
 };
+const APP_ID: &str = "org.okolitsa.Takt";
 type App = Rc<Ui>;
 struct Ui {
     win: g::ApplicationWindow,
@@ -100,6 +101,19 @@ fn clear(b: &g::Box) {
     while let Some(x) = b.first_child() {
         b.remove(&x)
     }
+}
+fn app_icon() -> g::Image {
+    // Keep the name on GtkImage so GTK can re-resolve it on theme changes.
+    let theme = g::IconTheme::for_display(&gdk::Display::default().unwrap());
+    if theme.has_icon(APP_ID) {
+        let image = g::Image::from_icon_name(APP_ID);
+        image.set_pixel_size(24);
+        return image;
+    }
+    // A portable bundle may be running before its hicolor fallback is installed.
+    let local = std::env::current_exe().ok().map(|p| p.with_file_name("takt.svg"));
+    let file = local.filter(|p| p.is_file()).unwrap_or_else(|| data("takt.svg"));
+    icon(&file.to_string_lossy(), 24)
 }
 fn icon(s: &str, size: i32) -> g::Image {
     let img = if let Ok(i) = gio::Icon::for_string(s) {
@@ -182,7 +196,7 @@ impl Ui {
         head.set_hexpand(true);
         let header = line(8);
         header.add_css_class("head");
-        let logo = icon(&data("takt.svg").to_string_lossy(), 24);
+        let logo = app_icon();
         header.append(&logo);
         header.append(&head);
         let back = g::Button::new();
@@ -752,7 +766,7 @@ fn main() -> glib::ExitCode {
         return if fonts::check() { 0.into() } else { 1.into() };
     }
     let app = g::Application::new(
-        Some("org.okolitsa.Takt"),
+        Some(APP_ID),
         gio::ApplicationFlags::HANDLES_COMMAND_LINE,
     );
     let ui: Rc<RefCell<Option<App>>> = Default::default();

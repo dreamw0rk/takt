@@ -251,7 +251,7 @@ impl Ui {
         let header = line(8);
         header.add_css_class("conversation-top");
         {
-            header.append(&icon(&data("takt.svg").to_string_lossy(), 24));
+            header.append(&app_icon());
             let heading = label(
                 if private {
                     "Беседа без истории"

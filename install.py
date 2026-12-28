@@ -12,7 +12,9 @@ units=home/".config/systemd/user"
 config=home/".config/takt"
 niri=home/".config/niri"
 bindings=niri/"binds.kdl"
-desktop=home/".local/share/applications/org.okolitsa.Takt.desktop"
+app_id="org.okolitsa.Takt"
+desktop=home/".local/share/applications"/(app_id+".desktop")
+fallback=home/".local/share/icons/hicolor/scalable/apps"/(app_id+".svg")
 services=["takt-ai.service","takt-clipboard.service","takt-widget.service"]
 line=f'    Mod+P repeat=false hotkey-overlay-title="Такт" {{ spawn "{app}"; }} // takt-launcher\n'
 
@@ -75,13 +77,14 @@ Type=Application
 Name=Такт
 Comment=Быстрый запуск, расписание, беседа, буфер и черновик
 Exec="{app}"
-Icon={base}/takt.svg
+Icon={app_id}
 Terminal=false
 Categories=Utility;
 Keywords=Takt;Ting;Launcher;
 """.encode()}
         for name in ["takt.svg","wtype","model.sh","install.py"]:
             items[base/name]=(folder/name).read_bytes()
+        items[fallback]=items[base/"takt.svg"]
         for name in ["GolosText-Regular.ttf","GolosText-Medium.ttf","IBMPlexMono-Medium.otf",
                      "Golos-OFL.txt","IBM-Plex-LICENSE.txt"]:
             items[base/"fonts"/name]=(folder/"fonts"/name).read_bytes()

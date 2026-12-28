@@ -31,13 +31,15 @@ with tempfile.TemporaryDirectory() as d:
     assert path.read_text().count("Mod+P")==1
     artwork = mod.base/"takt.svg"
     assert artwork.read_bytes() == (root/"takt.svg").read_bytes()
-    assert f"Icon={artwork}" in mod.desktop.read_text().splitlines()
+    assert "Icon=org.okolitsa.Takt" in mod.desktop.read_text().splitlines()
+    fallback=user/".local/share/icons/hicolor/scalable/apps/org.okolitsa.Takt.svg"
+    assert fallback.read_bytes() == artwork.read_bytes()
     u=user/".config/takt/scratchpad.md"
     u.write_text("Example")
     mod.apply(False)
     assert artwork.read_bytes() == (root/"takt.svg").read_bytes()
     mod.apply(True)
-    assert not artwork.exists() and not mod.desktop.exists()
+    assert not any(p.exists() for p in (artwork, fallback, mod.desktop))
     assert path.read_text()==original and u.read_text()=="Example"
     assert not list((mod.base/"fonts").glob("*"))
     assert not (user/".local/bin/takt").exists()
