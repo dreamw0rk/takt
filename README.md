@@ -1,64 +1,77 @@
-# Такт
+<p align="center">
+  <img src="docs/cover.svg" width="100%" alt="Такт — лаунчер для ALT Atomic Niri">
+</p>
 
-[Попробовать без установки или установить](https://dreamw0rk.github.io/takt/) · [Оставить отзыв](https://github.com/dreamw0rk/takt/issues/new)
+<p align="center">
+  <a href="https://dreamw0rk.github.io/takt/"><strong>Попробовать без установки</strong></a> ·
+  <a href="https://github.com/dreamw0rk/takt/releases/tag/v0.6.3">Выпуск 0.6.3</a> ·
+  <a href="docs/gallery.md">Галерея</a> ·
+  <a href="docs/guide.md">Руководство</a> ·
+  <a href="#лицензия">Лицензия</a> ·
+  <a href="docs/quickstart.en.md">English</a>
+</p>
 
-Приложение для ALT Atomic Niri на Rust, GTK 4 и gtk4-layer-shell. Открывается по **Super + P**, подхватывает цвета рабочего стола и избранное Niti. В одном окне можно найти приложение, посмотреть расписание, задать вопрос модели, достать запись из буфера или набросать заметку.
+**Такт** — клавиатурный лаунчер для ALT Atomic Niri на Rust и GTK 4. Нажмите <kbd>Super</kbd> + <kbd>P</kbd>, чтобы открыть избранное, найти окно, проверить расписание или записать мысль. Всё это доступно в одном окне, которое подхватывает цвета рабочего стола.
 
-[Околица](https://github.com/dreamw0rk/okolitsa-shell) добавляет пункт запуска в командное меню. «Такт» работает и без этого плагина.
+<p align="center">
+  <a href="docs/selecta.png"><img src="docs/selecta.png" width="49%" alt="Главное меню Такта в светлой теме"></a>
+  <a href="docs/selecta-dark.png"><img src="docs/selecta-dark.png" width="49%" alt="Главное меню Такта в тёмной теме Everforest"></a>
+</p>
 
-<img src="docs/selecta.png" width="46%" alt="Главное меню Такта в светлой теме"> <img src="docs/selecta-dark.png" width="46%" alt="Главное меню в тёмной теме Everforest">
+## Быстрый старт
 
-Значок метронома в меню и заголовках следует активной теме значков GTK. Для автоматической смены светлого и тёмного варианта используйте «Околицу» 6.0.1 или новее с включённым разделом «Значки Околицы». Для других тем предусмотрен запасной значок hicolor. Видимые программы зависят от избранного Niti.
+Откройте [страницу установки](https://dreamw0rk.github.io/takt/), выберите **Попробовать** и скопируйте команду в терминал внутри Niri. Помощник выберет архитектуру, проверит SHA-256 и запустит «Такт» из временной папки. Для выхода нажмите <kbd>Esc</kbd>.
 
-Встроенные значки инструментов используют палитру и контуры «Околицы». Одни и те же действия легко узнать в меню, поиске и настройках. Для них не требуется дополнительный набор значков. [Снимки экранов и меню Ctrl + K](docs/guide.md#изменения-063)
+Чтобы проверить калькулятор, нажмите <kbd>/</kbd>, введите `12,5 * 24` и нажмите <kbd>Enter</kbd>. При наличии wl-clipboard в буфере обмена окажется **300**.
 
-## Установка и обновление · 0.6.3
+## Установка
 
-Нужны ALT Atomic Niri с пользовательским сеансом systemd и Wayland, GTK 4.16 или новее, gtk4-layer-shell, Fontconfig, Python 3 и свободная комбинация Super + P. Установщик ожидает блок `binds` в `~/.config/niri/binds.kdl` и проверяет конфигурацию через `niri validate`.
-
-[Intel и AMD · x86_64](https://github.com/dreamw0rk/takt/releases/download/v0.6.3/takt-0.6.3-linux-x86_64.tar.gz) · [ARM64 · aarch64](https://github.com/dreamw0rk/takt/releases/download/v0.6.3/takt-0.6.3-linux-aarch64.tar.gz) · [SHA256SUMS](https://github.com/dreamw0rk/takt/releases/download/v0.6.3/SHA256SUMS)
-
-Выберите архив по выводу `uname -m`. Скачайте его и файл `SHA256SUMS` в одну папку. В сеансе Niri выполните без `sudo`
-
-```sh
-archive="takt-0.6.3-linux-$(uname -m).tar.gz"
-grep -F "  $archive" SHA256SUMS | sha256sum -c - &&
-  tar -xzf "$archive" &&
-  cd "${archive%.tar.gz}" &&
-  sha256sum -c SHA256SUMS --quiet &&
-  python3 install.py
-```
-
-Для локальной «Беседы» и перевода нужны curl, libgomp, OpenSSL 3 и libstdc++. Выполните `bash ~/.local/share/takt/model.sh`. Скрипт скачает [Qwen2.5 1.5B Instruct Q4_K_M](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/tree/91cad51170dc346986eccefdc2dd33a9da36ead9) объёмом 1,12 ГБ, проверит SHA-256 и сохранит модель в профиле. Для режима API модель скачивать не нужно. Переключение в **Ctrl + , → Беседа и переводчик**.
-
-Для расписания нужны NitiEds и PyGObject, для истории буфера — wl-clipboard и cliphist, для хранения ключа API — secret-tool и служба секретов, для мини-приложений — bubblewrap. Запись истории буфера и чатов по умолчанию выключена.
-
-Для удаления выполните `python3 ~/.local/share/takt/install.py --remove`. Сохранённые заметки, настройки, ключи и модель останутся в профиле.
-
-## Быстрые действия
-
-| После Super + P | Действие |
+| Вариант | Когда выбрать |
 | --- | --- |
-| `/` или ещё раз `Super + P` | Поиск приложений, окон и файлов, вычисления |
-| `T`, `F`, `S`, `P`, `G` | Первые пять приложений из избранного Niti |
-| `C` или `I` | Расписание или беседа |
-| `M → V`, `M → N` | Буфер или черновик |
-| `M → E`, `M → L` | Символы или переводчик |
-| `M → B`, `M → D` | Салют или сводка |
-| `Ctrl + K`, `Ctrl + ,` | Действия или настройки |
+| [Нативная версия 0.6.3](docs/install.md#нативная-версия-063) | Для ежедневной работы с Niri, запуска приложений, управления окнами и общего избранного с Niti. Устанавливается в профиль пользователя без `sudo`. |
+| [Flatpak · тест 2](docs/install.md#flatpak) | Для отдельного профиля. По умолчанию команды хоста отключены. Интеграцию с Niri и запуск установленных программ можно разрешить на один запуск. |
 
-[Руководство по экранам, сочетаниям и данным](docs/guide.md)
+**Нативные архивы** · [Intel и AMD · x86_64](https://github.com/dreamw0rk/takt/releases/download/v0.6.3/takt-0.6.3-linux-x86_64.tar.gz) · [ARM64 · aarch64](https://github.com/dreamw0rk/takt/releases/download/v0.6.3/takt-0.6.3-linux-aarch64.tar.gz) · [SHA256SUMS](https://github.com/dreamw0rk/takt/releases/download/v0.6.3/SHA256SUMS)
 
-## Сборка и проверка
+[Требования, обновление и удаление](docs/install.md) · [Все сборки Flatpak](https://github.com/dreamw0rk/takt/releases/tag/v0.6.3-flatpak.2)
 
-В чистом клоне выполните `bash packaging/build.sh x86_64` или `bash packaging/build.sh aarch64`. Нужны Git, Python 3, Bash и Docker с поддержкой выбранной архитектуры. Скрипт собирает зафиксированную версию из HEAD в ALT Sisyphus со срезом пакетов за 26.12.2026. Архив и контрольные суммы появятся в `dist/`.
+## Что попробовать
 
-Для работы с Rust на ALT нужны Cargo, gcc, pkg-config, glib-compile-resources, libgtk4-devel, libgtk4-layer-shell-devel и fontconfig-devel. Используйте `cargo test --release --locked` и `cargo build --release --locked`. В распакованном релизе `python3 verify.py` проверяет установку и удаление во временном профиле с отключённым управлением службами. Команда `python3 test-api.py` проверяет протокол на локальном имитаторе без реального ключа.
+В нативной версии нажмите <kbd>Super</kbd> + <kbd>P</kbd>, отпустите клавиши и выберите действие. Стрелка в таблице означает последовательное нажатие.
 
-Для проверки встроенной графики выполните `./takt check-icons` в сеансе Wayland. [Как обновить рисунки и палитры](icons/README.md).
+| Клавиши | Действие |
+| --- | --- |
+| <kbd>/</kbd> | Поиск по приложениям, окнам и файлам, вычисления и перевод единиц |
+| <kbd>C</kbd> | Расписание на день, неделю, месяц или год |
+| <kbd>I</kbd> | Беседа с локальной моделью или через API |
+| <kbd>M</kbd> → <kbd>N</kbd> | Черновик с автосохранением |
+| <kbd>M</kbd> → <kbd>V</kbd> | История буфера обмена |
+| <kbd>M</kbd> → <kbd>E</kbd> | Поиск эмодзи и символов |
+| <kbd>M</kbd> → <kbd>L</kbd> | Переводчик и русско-английский словарь |
+| <kbd>M</kbd> → <kbd>W</kbd> | Размеры и раскладки окон Niri |
+| <kbd>M</kbd> → <kbd>D</kbd> | Настройка сводки рабочего стола |
+| <kbd>M</kbd> → <kbd>B</kbd> | Запуск «Салюта» |
 
-## Происхождение
+[![Быстрые действия в Такте](docs/actions.png)](docs/gallery.md)
 
-Интерфейс и быстрые действия развивают идеи [Ting](https://github.com/bobuk-io/ting/tree/e01914d443997aecc558a913d8233546270b0c3c) и [BobukKit](https://github.com/bobuk-io/BobukKit/tree/4841f4389da48660a58cf40fdff7fd733e8bccb0). Код «Такта» распространяется по [0BSD](LICENSE). Оригинальные уведомления см. в [LICENSE-Ting](LICENSE-Ting) и [LICENSE-BobukKit](LICENSE-BobukKit).
+<kbd>Ctrl</kbd> + <kbd>K</kbd> открывает меню действий, <kbd>Ctrl</kbd> + <kbd>,</kbd> — настройки. Закрепить или открепить приложение в поиске можно через <kbd>Ctrl</kbd> + <kbd>D</kbd>.
 
-У шрифтов [Golos Text и IBM Plex Mono](fonts/), [словарей Slovnyk](lexicon/README.txt), [Unicode CLDR](LICENSE-Unicode), [llama.cpp](llama-LICENSE), [wtype](wtype-LICENSE) и [зависимостей Rust](packaging/third-party.txt) свои условия. Тексты лицензий Rust находятся в `packaging/rust-licenses.tar.gz`.
+## Модель и данные
+
+Для локальной беседы и перевода «Такт» использует Qwen2.5 1.5B через llama.cpp. Модель размером около 1,12 ГБ загружается [отдельно](docs/install.md#модель-и-дополнительные-функции). Для внешнего API скачивать её не нужно.
+
+Запись истории бесед и буфера по умолчанию выключена. При выборе внешнего API текст запроса и контекст диалога отправляются выбранному поставщику. [Где хранятся данные](docs/guide.md#данные).
+
+## Околица и системные темы
+
+«Такт» работает самостоятельно. [Околица](https://github.com/dreamw0rk/okolitsa-shell) добавляет нативный «Такт» в командное меню Niti и предоставляет светлый и тёмный варианты значка метронома. Для 55 встроенных значков дополнительный пакет не требуется.
+
+## Документация
+
+- [Галерея](docs/gallery.md) · [Клавиши и возможности](docs/guide.md)
+- [Сборка и проверка](docs/build.md) · [Исходники Flatpak](https://github.com/dreamw0rk/takt/tree/flatpak) · [Отрисовка значков](icons/README.md)
+- [История выпусков](CHANGELOG.md) · [Как помочь проекту](CONTRIBUTING.md) · [Сообщить об ошибке](https://github.com/dreamw0rk/takt/issues/new/choose)
+
+## Лицензия
+
+Код «Такта» распространяется по [0BSD](LICENSE). Интерфейс и быстрые действия развивают идеи [Ting](https://github.com/bobuk-io/ting/tree/e01914d443997aecc558a913d8233546270b0c3c) и [BobukKit](https://github.com/bobuk-io/BobukKit/tree/4841f4389da48660a58cf40fdff7fd733e8bccb0). [Лицензии и уведомления сторонних проектов](docs/third-party.md).

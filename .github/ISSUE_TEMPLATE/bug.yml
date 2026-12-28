@@ -1,0 +1,38 @@
+name: Ошибка
+description: Не работает команда, сочетание клавиш или экран приложения
+title: "[Ошибка] "
+body:
+  - type: dropdown
+    id: installation
+    attributes:
+      label: Способ запуска
+      options:
+        - Пробный запуск без установки
+        - Нативная установка
+        - Flatpak с ограниченным доступом
+        - Flatpak с интеграцией
+        - Сборка из исходников
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Версии и архитектура
+      description: Укажите версию Такта, систему, версию Niri и вывод uname -m.
+      placeholder: Такт 0.6.3, ALT Atomic Niri, Niri 26.04, x86_64
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Как повторить
+      description: С какого экрана начать и какие клавиши нажать? Для проблем с интерфейсом укажите тему, масштаб и раскладку.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Ожидаемый и фактический результат
+      description: Если добавляете снимок или журнал, скройте личные данные, ключи API, содержимое буфера и заметок.
+    validations:
+      required: true

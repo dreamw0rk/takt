@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Проверить совместимость и установить Такт
+    url: https://dreamw0rk.github.io/takt/
+    about: Пробный запуск, выбор сборки и удаление.
+  - name: Сообщить о проблеме в Околице
+    url: https://github.com/dreamw0rk/okolitsa-shell/issues/new/choose
+    about: Панель Niti, шторка, оформление меню приложений и темы рабочего стола.

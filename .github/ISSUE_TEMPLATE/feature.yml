@@ -1,0 +1,18 @@
+name: Предложение
+description: Улучшить существующий инструмент или добавить новый
+title: "[Идея] "
+body:
+  - type: textarea
+    id: task
+    attributes:
+      label: Что хочется сделать быстрее?
+      description: Опишите привычную задачу и то, как решаете её сейчас.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Как это должно работать в Такте?
+      description: Укажите экран, действия и подходящее сочетание клавиш, если оно есть.
+    validations:
+      required: true

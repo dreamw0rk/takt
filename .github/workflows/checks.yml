@@ -1,0 +1,33 @@
+name: Проверки
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Проверка структуры Cargo
+        run: cargo metadata --locked --offline --no-deps --format-version 1 > /dev/null
+      - name: Документация, скрипты и значки
+        run: python3 packaging/check.py
+  native-release:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Получить нативные архивы и SHA256SUMS
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download v0.6.3 --dir "$RUNNER_TEMP/takt-release"
+      - name: Контрольные суммы и архитектуры
+        run: python3 packaging/check.py --release "$RUNNER_TEMP/takt-release"
