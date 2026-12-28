@@ -1,63 +1,52 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const products = {
-  takt: {
-    name: 'Такт', repo: 'takt', version: '0.6.3', sizes: ['20,6', '14,2'],
-    tagline: 'Поиск и быстрые команды',
-    subtitle: 'Лаунчер для ALT Atomic Niri',
-    lead: 'Открывайте приложения, ищите окна, смотрите расписание и делайте заметки с клавиатуры.',
-    shortcuts: [[['Super','P'],'Меню'], [['/'],'Поиск'], [['Ctrl','K'],'Действия']],
-    images: [
-      ['selecta-dark','Главное меню · Everforest','#1c282c','Избранные приложения, расписание, беседа и инструменты'],
-      ['selecta','Главное меню · Светлая тема','#b7d8ef','Избранное и подсказки клавиш в светлой теме'],
-      ['tools','Инструменты · Everforest','#1c282c','Меню инструментов с цветными значками'],
-      ['tools-light','Инструменты · Светлая тема','#b7d8ef','Клавиши выбора инструмента в светлой теме'],
-      ['actions','Быстрые действия','#b7d8ef','Меню действий по Ctrl + K'],
-      ['actions-dark','Действия · Everforest','#1c282c','Тёмное меню действий поверх главного окна'],
-      ['results','Поиск команд','#b7d8ef','Результаты поиска по части слова'],
-      ['calc','Калькулятор','#1c282c','Вычисление 12,5 × 24 в строке поиска'],
-      ['draft','Черновик','#1c282c','Пример заметки с планом поездки'],
-      ['chat','Беседа','#1c282c','Подсказки для начала диалога с локальной моделью'],
-      ['translator','Переводчик','#1c282c','Выбор исходного языка и языка перевода'],
-      ['symbols','Символы','#1c282c','Поиск эмодзи, категории и код Unicode'],
-      ['layout','Управление окнами','#b7d8ef','Размеры колонок и сохранение раскладки окон Niri'],
-      ['widget','Сводка','#0b1422','Часы, неделя, загрузка процессора и памяти'],
-      ['settings','Настройки · Светлая тема','#b7d8ef','Назначения клавиш и настройки инструментов'],
-      ['settings-dark','Настройки · Everforest','#1c282c','Настройки приложения в тёмной теме']
+  "takt": {
+    "repo": "takt",
+    "version": "0.6.3",
+    "sizes": ["20.6", "14.2"],
+    "shortcuts": [
+      ["Super", "P"],
+      ["/"],
+      ["Ctrl", "K"]
     ],
-    highlights: ['actions', 'symbols', 'draft'],
-    bundle: 'Нативная версия 0.6.3 для ALT Atomic Niri. Скачайте архив и SHA256SUMS в одну папку, затем следуйте инструкции.',
-    try: 'Выполните команду в терминале Niri для запуска без установки. Нажмите Esc для выхода. Заметки и настройки могут сохраниться.',
-    install: 'Выполните команду в терминале и подтвердите установку или обновление. «Такт» добавит ярлык и сочетание Super + P. Модель ИИ загружается отдельно.',
-    remove: 'Запустите команду в терминале и подтвердите удаление. «Такт» уберёт ярлык, службы и сочетание Super + P. Заметки и настройки сохранятся.',
-    tests: ['В главном меню нажмите / и найдите приложение по имени.', 'Откройте «Инструменты» клавишей M, затем нажмите E для поиска эмодзи.', 'Откройте меню действий через Ctrl + K и закройте повторным нажатием.'],
-    needs: 'Для запуска нужны Wayland с поддержкой layer-shell, GTK 4.16 или новее и gtk4-layer-shell. Для установки нужны Niri, systemd пользователя и свободная комбинация Super + P. Проверьте, что в ~/.config/niri/binds.kdl есть блок binds.',
-    changes: 'Пробный запуск распаковывает приложение во временную папку. Он не создаёт привязок и служб. Для проверки чата, виджета и буфера установите приложение. Запись истории бесед и буфера по умолчанию отключена.',
-    rollback: 'После пробного запуска достаточно закрыть окно. Для удаления установленной версии выполните python3 ~/.local/share/takt/install.py --remove. Данные пользователя, ключи и загруженная модель останутся в профиле.'
+    "images": {
+      "selecta-dark": "#1c282c",
+      "selecta": "#b7d8ef",
+      "tools": "#1c282c",
+      "tools-light": "#b7d8ef",
+      "actions": "#b7d8ef",
+      "actions-dark": "#1c282c",
+      "results": "#b7d8ef",
+      "calc": "#1c282c",
+      "draft": "#1c282c",
+      "chat": "#1c282c",
+      "translator": "#1c282c",
+      "symbols": "#1c282c",
+      "layout": "#b7d8ef",
+      "widget": "#0b1422",
+      "settings": "#b7d8ef",
+      "settings-dark": "#1c282c"
+    },
+    "highlights": ["actions", "symbols", "draft"]
   },
-  okolitsa: {
-    niti: 'В настройках Niri выберите «Расширения → Добавить плагин по ссылке». Вставьте адрес и сверьте отпечаток ключа.',
-    name: 'Околица', repo: 'okolitsa-shell', version: '6.0.1', sizes: ['19,8','19,4'],
-    tagline: 'Панель, меню и избранное',
-    subtitle: 'Оформление для ALT Atomic Niri',
-    lead: 'Плагин для Niti. Настраивайте каждый из 14 компонентов отдельно и сохраняйте свою палитру.',
-    shortcuts: [[['Super','Alt','Space'],'Команды'],[['Super','G'],'Сетка']],
-    images: [
-      ['menu','Командное меню','#829ab0','Поиск команд и переход к разделам рабочего стола'],
-      ['grid','Сетка приложений','#2d353b','Закреплённые приложения и значки в теме Everforest'],
-      ['themes','Выбор темы','#241e33','Галерея палитр из дополнительного набора Omarchy'],
-      ['control','Управление оформлением','#94b4bc','Окно виджета с четырнадцатью переключателями'],
-      ['apps','Избранное','#829ab0','Избранные приложения и быстрые клавиши в командном меню'],
-      ['calendar','Календарь','#b7d8ef','События, почта и календарь месяца в светлой теме']
+  "okolitsa": {
+    "repo": "okolitsa-shell",
+    "version": "6.0.1",
+    "sizes": ["19.8", "19.4"],
+    "shortcuts": [
+      ["Super", "Alt", "Space"],
+      ["Super", "G"]
     ],
-    highlights: ['grid', 'control', 'themes'],
-    bundle: 'Комплект 6.0.1 для ручной установки без виджета управления. Если нужен подписанный виджет 6.1.0, выберите «Через Niti» выше.',
-    install: 'Помощник установит профиль 6.0.1 или обновит его без смены режима. При первой установке сохраняется штатное окно настроек. Панель и сетка могут перезапуститься.',
-    remove: 'Команда удалит оформление из профиля. Панель перезапустится. Сам виджет отключите и удалите через «Расширения» в Niri. Галерея останется.',
-    tests: ['Откройте меню через Super + Alt + Пробел и найдите «Настройки».','Нажмите Super + G. Проверьте подписи приложений и работу избранного по Ctrl + D.','Смените светлое оформление на тёмное и проверьте значки. Верните свою тему.'],
-    needs: 'Сборка рассчитана на NitiVala 7d88b11 и NiriSettings b391763 с пакетами ALT Sisyphus от 26.12.2026. Нужны запущенная панель Niti, NitiPluginReg, libpeas 2, Dart Sass, PyGObject и GTK 4. Проверка зависимостей не гарантирует совместимость с другой версией Niti.',
-    changes: 'После установки нажмите кнопку с тремя ползунками на панели. Виджет 6.1.0 открывает командное меню сразу. Подключение оформления требует отдельного подтверждения. Виджет запрашивает доступ к файлам профиля, сеансовой шине D-Bus и запуску команд. Через терминал устанавливается профиль 6.0.1 со штатным окном настроек Niti.',
-    rollback: 'Для временного отключения выполните ~/.local/bin/okolitsa-shell off. Включить обратно можно через ~/.local/bin/okolitsa-shell on. В виджете нажмите «Удалить оформление», затем отключите и удалите сам виджет в разделе «Расширения». Для установки через терминал используйте команду удаления ниже.'
+    "images": {
+      "menu": "#829ab0",
+      "grid": "#2d353b",
+      "themes": "#241e33",
+      "control": "#94b4bc",
+      "apps": "#829ab0",
+      "calendar": "#b7d8ef"
+    },
+    "highlights": ["grid", "control", "themes"]
   }
 };
 const helperHash = '5bca342816705cb43302d7b855ceb24ab08a347162fb108866c3d4df96c85c45';
@@ -67,7 +56,36 @@ const modes = [...document.querySelectorAll('[data-mode]')];
 const viewer = $('viewer');
 const pad = n => String(n).padStart(2,'0');
 const releaseRoot = 'https://github.com/dreamw0rk/';
-let current, slides, index, timer;
+let current, slides, index, timer, strings;
+
+const languageButtons = document.querySelectorAll('[data-lang]');
+const coverPath = id => 'assets/' + id + (root.lang === 'en' ? '-cover.en.svg' : '-cover.svg');
+
+function translatePage(language) {
+  root.lang = language;
+  strings = messages[language];
+  for (const node of document.querySelectorAll('[data-i18n]')) {
+    node.textContent = strings[node.dataset.i18n];
+  }
+  for (const node of document.querySelectorAll('[data-label]')) {
+    node.setAttribute('aria-label', strings[node.dataset.label]);
+  }
+  for (const button of languageButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.lang === language));
+  }
+  for (const id of Object.keys(products)) $(id + '-name').textContent = strings[id].name;
+  $('language-note').hidden = language !== 'en';
+  closeMenu();
+}
+
+for (const button of languageButtons) button.onclick = () => {
+  const lang = button.dataset.lang;
+  try { localStorage.setItem('takt-lang', lang); } catch {}
+  const url = new URL(location.href);
+  url.searchParams.set('lang', lang);
+  history.replaceState(null, '', url);
+  route();
+};
 
 function darkAppearance() {
   return root.dataset.theme ? root.dataset.theme === 'dark' : system.matches;
@@ -76,7 +94,7 @@ function darkAppearance() {
 function updateTheme() {
   const dark = darkAppearance();
   root.dataset.appearance = dark ? 'dark' : 'light';
-  const label = dark ? 'Включить светлую тему' : 'Включить тёмную тему';
+  const label = dark ? strings.lightTheme : strings.darkTheme;
   $('theme').querySelector('use').setAttribute('href',dark ? '#sun' : '#moon');
   $('theme').setAttribute('aria-label',label);
   $('theme').title = label;
@@ -105,7 +123,7 @@ function imageAt(n) {
   $('screen').src = path;
   $('screen').alt = alt;
   $('enlarge').style.backgroundColor = bg;
-  $('enlarge').setAttribute('aria-label','Увеличить снимок. ' + alt);
+  $('enlarge').setAttribute('aria-label',strings.enlarge + ' ' + alt);
   $('enlarge').dataset.file = file;
   $('caption').textContent = title;
   $('position').textContent = pad(index+1) + ' / ' + pad(images.length);
@@ -125,10 +143,10 @@ function toggleGallery(more) {
   const items = $('shots').children;
   const num = items.length;
   $('all').setAttribute('aria-expanded',String(more));
-  $('all').querySelector('span').textContent = more ? 'Свернуть' : 'Все снимки (' + num + ')';
+  $('all').querySelector('span').textContent = more ? strings.collapse : strings.all + ' (' + num + ')';
   for (const el of items) el.hidden = !more && !products[current].highlights.includes(el.dataset.file);
 }
-function buildGallery() {
+function buildGallery(expanded) {
   const buttons = slides.map(([file,title,bg,alt],n) => {
     const button = document.createElement('button');
     button.className = 'shot';
@@ -150,7 +168,7 @@ function buildGallery() {
     return button;
   });
   $('shots').replaceChildren(...buttons);
-  toggleGallery(false);
+  toggleGallery(expanded);
 }
 $('all').onclick = () => toggleGallery($('all').getAttribute('aria-expanded') !== 'true');
 $('enlarge').onclick = () => openImage(index);
@@ -189,25 +207,25 @@ for (const frame of [$('canvas'), $('enlarge')]) {
 function expand(open) {
   $('command').hidden = !open;
   $('show').setAttribute('aria-expanded',String(open));
-  $('show').querySelector('span').textContent = open ? 'Скрыть команду' : 'Показать команду';
+  $('show').querySelector('span').textContent = open ? strings.hideCommand : strings.showCommand;
 }
 function resetStatus() {
   clearTimeout(timer);
   $('status').textContent = '';
-  for (const [id, label] of [['copycmd','Скопировать команду'],['copyrepo','Скопировать ссылку']]) {
-    $(id).querySelector('span').textContent = label;
+  for (const id of ['copycmd','copyrepo']) {
+    $(id).querySelector('span').textContent = strings[id];
     $(id).querySelector('use').setAttribute('href','#copy');
   }
 }
-async function copyValue(button, element, text) {
+async function copyValue(button, element, message) {
   const value = element.textContent;
   resetStatus();
   try {
     await navigator.clipboard.writeText(value);
     if (element.textContent !== value || !button.offsetWidth) return;
-    button.querySelector('span').textContent = 'Скопировано';
+    button.querySelector('span').textContent = strings.copied;
     button.querySelector('use').setAttribute('href','#check');
-    $('status').textContent = text;
+    $('status').textContent = strings[message];
     timer = setTimeout(resetStatus,4000);
   } catch {
     if (element === $('snippet')) expand(true);
@@ -216,24 +234,22 @@ async function copyValue(button, element, text) {
     const selection = getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
-    $('status').textContent = 'Скопируйте выделенный текст вручную.';
+    $('status').textContent = strings.manualCopy;
   }
 }
-$('copycmd').onclick = () => copyValue($('copycmd'),$('snippet'),'Команда скопирована. Вставьте её в терминал внутри ALT.');
-$('copyrepo').onclick = () => copyValue($('copyrepo'),$('source'),'Ссылка скопирована. Вставьте её в настройках Niri.');
+$('copycmd').onclick = () => copyValue($('copycmd'),$('snippet'),'commandCopied');
+$('copyrepo').onclick = () => copyValue($('copyrepo'),$('source'),'urlCopied');
 $('show').onclick = () => expand($('command').hidden);
 
 function selectMode(mode) {
-  const p = products[current];
+  const p = strings[current];
   const action = current === 'okolitsa' ? ({install:'plugin',remove:'remove-plugin'}[mode] || mode) : mode;
   resetStatus();
-  $('description').textContent = mode === 'check'
-    ? 'Команда проверит архитектуру, сеанс и основные зависимости обоих проектов. Программы не устанавливаются. Проверка не гарантирует совместимость всех версий Niti.'
-    : p[mode];
+  $('description').textContent = mode === 'check' ? strings.check : p[mode];
   for (const button of modes) {
     button.hidden = (button.dataset.mode === 'try' && current !== 'takt')
       || (button.dataset.mode === 'niti' && current !== 'okolitsa');
-    if (button.dataset.mode === 'install') button.textContent = current === 'takt' ? 'Установить' : 'Терминал';
+    if (button.dataset.mode === 'install') button.textContent = current === 'takt' ? strings.installMode : strings.terminalMode;
     button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
   }
   const catalog = mode === 'niti';
@@ -254,41 +270,63 @@ $('go-remove').onclick = () => {
   modes.at(-1).focus({preventScroll: true});
 };
 function render(id) {
+  // A language change should keep the selected action, screenshot and expanded sections.
+  const sameProject = current === id;
+  const mode = sameProject ? modes.find(item => item.getAttribute('aria-pressed') === 'true').dataset.mode : null;
+  const expanded = sameProject && $('all').getAttribute('aria-expanded') === 'true';
+  const slideIndex = sameProject ? index : 0;
   current = id;
   root.dataset.project = id;
-  const p = products[id];
+  const p = strings[id];
+  const product = products[id];
+  const english = root.lang === 'en';
   const plugin = id === 'okolitsa';
-  const repo = releaseRoot + p.repo;
-  const release = repo + '/releases/download/v' + p.version + '/';
+  const repo = releaseRoot + product.repo;
+  const release = repo + '/releases/download/v' + product.version + '/';
   const other = plugin ? 'takt' : 'okolitsa';
   $(other).removeAttribute('aria-current');
   $(id).setAttribute('aria-current','page');
   document.title = p.name + ' · ALT Atomic Niri';
+  document.querySelector('meta[name=description]').content = p.subtitle + '. ' + p.lead;
+  document.querySelector('meta[property="og:title"]').content = document.title;
+  document.querySelector('meta[property="og:description"]').content = p.lead;
+  document.querySelector('meta[property="og:image"]').content = new URL('assets/' + (plugin ? 'menu' : 'actions') + '.png', location.href);
+  for (const link of document.querySelectorAll('link[hreflang]')) {
+    link.href = '?lang=' + link.hreflang + (plugin ? '&project=okolitsa' : '');
+  }
+  $('cover').src = coverPath(id);
   document.querySelector('link[rel=icon]').href = 'assets/' + id + '.svg';
   $('title').textContent = p.name;
-  $('release').textContent = 'v' + (plugin ? '6.1.0' : p.version);
-  $('release').href = plugin ? $('source').textContent + '/releases/tag/v6.1.0' : repo + '/releases/tag/v' + p.version;
-  $('release').setAttribute('aria-label', 'Выпуск ' + $('release').textContent);
+  $('release').textContent = 'v' + (plugin ? '6.1.0' : product.version);
+  $('release').href = plugin ? $('source').textContent + '/releases/tag/v6.1.0' : repo + '/releases/tag/v' + product.version;
+  $('release').setAttribute('aria-label', strings.release + ' ' + $('release').textContent);
   $('flatpak').hidden = plugin;
   $('themes').hidden = !plugin;
   $('bundle-note').textContent = p.bundle;
   $('repo').href = repo;
-  $('manual').href = repo + '/blob/main/docs/' + (plugin ? 'manual' : 'install') + '.md';
-  $('guide').href = repo + '/blob/main/docs/guide.md';
+  const docs = repo + '/blob/main/docs/';
+  const quickstart = docs + 'quickstart.en.md';
+  $('manual').href = english && !plugin ? quickstart + '#install-the-native-package' : docs + (plugin ? 'manual' : 'install') + '.md';
+  $('manual').textContent = english && plugin ? strings.manualRussian : strings.manual;
+  $('guide').href = english ? quickstart : docs + 'guide.md';
+  if (plugin) {
+    $('niti-guide').href = english ? quickstart + '#install-from-the-niti-catalog' : repo + '/tree/niti-6.1.0/packaging/niti';
+  }
   $('license').href = repo + '/blob/main/' + (plugin ? 'NOTICE' : 'LICENSE');
   $('license').textContent = plugin ? 'GPL-3.0-or-later' : '0BSD';
   $('hash').href = release + 'SHA256SUMS';
   for (const [i,arch] of ['x86_64','aarch64'].entries()) {
-    $(arch).href = release + p.repo + '-' + p.version + '-linux-' + arch + '.tar.gz';
-    $(arch).querySelector('span').textContent = p.sizes[i] + ' МиБ';
+    $(arch).href = release + product.repo + '-' + product.version + '-linux-' + arch + '.tar.gz';
+    const size = product.sizes[i];
+    $(arch).querySelector('span').textContent = (english ? size : size.replace('.',',')) + ' ' + strings.unit;
   }
   $('report').href = repo + '/issues/new?' + new URLSearchParams({
-    title: '[' + (plugin ? 'Niti' : p.version) + '] ',
-    body: ['Версия приложения или виджета — ' + p.name + ' ' + (plugin ? '(6.1.0 или 6.0.1)' : p.version),'Версия ALT и Niri','Архитектура (uname -m)','Способ установки','Шаги для повторения','Ожидаемый результат','Что произошло'].join('\n\n')
+    title: '[' + (plugin ? 'Niti' : product.version) + '] ',
+    body: [strings.version + ' — ' + p.name + ' ' + (plugin ? strings.pluginVersion : product.version), ...strings.report].join('\n\n')
   });
   for (const target of ['subtitle','tagline','lead','needs','changes','rollback']) $(target).textContent = p[target];
   $('keys').replaceChildren();
-  for (const [keys,name] of p.shortcuts) {
+  for (const [i,keys] of product.shortcuts.entries()) {
     const group = document.createElement('span');
     for (const key of keys) {
       if (group.children.length) group.append(' + ');
@@ -296,7 +334,7 @@ function render(id) {
       kbd.textContent = key;
       group.append(kbd);
     }
-    group.append(' ' + name);
+    group.append(' ' + p.shortcuts[i]);
     $('keys').append(group);
   }
   $('tests').replaceChildren(...p.tests.map(t => {
@@ -304,40 +342,42 @@ function render(id) {
     li.textContent = t;
     return li;
   }));
-  $('other').href = $(other).getAttribute('href');
-  $('other').querySelector('img').src = 'assets/' + other + '-cover.svg';
-  $('sibling').textContent = plugin ? 'Попробовать «Такт»' : 'Посмотреть «Околицу»';
+  $('other').querySelector('img').src = coverPath(other);
+  $('sibling').textContent = plugin ? strings.tryTakt : strings.seeOkolitsa;
   $('mobile-links').replaceChildren(...[...document.querySelectorAll('.links a')].map(link => {
     const copy = link.cloneNode(true);
     copy.removeAttribute('id');
     return copy;
   }));
-  expand(false);
-  selectMode(plugin ? 'niti' : 'try');
+  expand(sameProject && !$('command').hidden);
+  selectMode(mode || (plugin ? 'niti' : 'try'));
   updateTheme();
   const first = plugin ? 'menu' : darkAppearance() ? 'selecta-dark' : 'selecta';
-  const order = [first,...p.highlights];
-  slides = order.map(key => p.images.find(([f]) => f === key))
-    .concat(p.images.filter(([f]) => !order.includes(f)));
-  buildGallery();
-  imageAt(0);
+  const order = sameProject ? slides.map(([key]) => key) : [first, ...product.highlights];
+  const keys = [...new Set([...order, ...Object.keys(product.images)])];
+  slides = keys.map(file => {
+    const [title,alt] = p.images[file];
+    return [file,title,product.images[file],alt];
+  });
+  buildGallery(expanded);
+  imageAt(slideIndex);
 }
 
 function closeMenu() {
   $('mobile-links').hidden = true;
   $('menu').setAttribute('aria-expanded','false');
-  $('menu').setAttribute('aria-label','Открыть навигацию');
+  $('menu').setAttribute('aria-label',strings.openMenu);
 }
 $('menu').onclick = () => {
   if (!$('mobile-links').hidden) {closeMenu(); return;}
   $('mobile-links').hidden = false;
   $('menu').setAttribute('aria-expanded','true');
-  $('menu').setAttribute('aria-label','Закрыть навигацию');
+  $('menu').setAttribute('aria-label',strings.closeMenu);
 };
 document.addEventListener('click',e => {
   if (!e.target.closest('#menu')) closeMenu();
 });
-window.matchMedia('(min-width: 821px)').addEventListener('change',closeMenu);
+window.matchMedia('(min-width: 931px)').addEventListener('change',closeMenu);
 
 function route() {
   const url = new URL(location.href);
@@ -347,7 +387,19 @@ function route() {
   if (id === 'okolitsa') url.searchParams.set('project',id);
   else url.searchParams.delete('project');
   if (location.href !== url.href) history.replaceState(null,'',url);
-  if (id !== current) render(id);
+  const explicit = url.searchParams.get('lang');
+  const language = explicit === 'ru' || explicit === 'en' ? explicit : root.lang;
+  const changed = strings !== messages[language];
+  if (changed) translatePage(language);
+  for (const project of Object.keys(products)) {
+    const link = new URL(url);
+    link.hash = project;
+    if (project === 'okolitsa') link.searchParams.set('project', project);
+    else link.searchParams.delete('project');
+    $(project).href = link;
+  }
+  $('other').href = $(id === 'takt' ? 'okolitsa' : 'takt').href;
+  if (id !== current || changed) render(id);
   if (byHash) window.scrollTo(0,0);
 }
 function choose(id) {
