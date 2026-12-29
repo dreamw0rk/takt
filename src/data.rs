@@ -116,6 +116,7 @@ pub struct Item {
     pub action: String,
     pub hint: String,
     pub words: String,
+    pub colors: Vec<u32>,
     pub key: String,
 }
 impl Item {

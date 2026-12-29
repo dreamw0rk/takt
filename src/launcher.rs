@@ -159,7 +159,9 @@ pub fn allowed(a: &str) -> bool {
     TOOLS.iter().any(|t| t.0 == a)
 }
 pub fn action_icon(action: &str) -> &'static str {
-    if action == "new" {
+    if action == "commands" {
+        "takt-terminal-symbolic"
+    } else if action == "new" {
         "takt-plus-symbolic"
     } else {
         TOOLS
@@ -493,7 +495,11 @@ impl Ui {
                     .map(|e| e.text())
                     .unwrap_or_default();
                 if !q.is_empty() {
-                    emphasize(&title, &x.name, &q)
+                    emphasize(
+                        &title,
+                        &x.name,
+                        q.trim_start().trim_start_matches('>').trim(),
+                    )
                 }
                 if x.hint == "★" && !q.is_empty() {
                     let star = icon("takt-star-symbolic", 14);
@@ -501,8 +507,14 @@ impl Ui {
                     star.set_tooltip_text(Some(tr!("В избранном", "In favorites")));
                     l.append(&star)
                 }
+                if !x.colors.is_empty() {
+                    l.append(&commands::swatches(&x.colors));
+                }
                 if !q.is_empty() || page == "files" {
-                    let hint = if x.action.starts_with("url:file:") && x.hint.len() > 2 {
+                    let hint = if (x.action.starts_with("url:file:") && x.hint.len() > 2)
+                        || x.action.starts_with("desk:")
+                        || x.action.starts_with("selection:")
+                    {
                         &x.hint
                     } else {
                         kind(x)
@@ -555,9 +567,41 @@ impl Ui {
         self.cursor.set(i);
         if matches!(self.here().as_str(), "search" | "apps" | "files") {
             if let Some(item) = self.rows.borrow().get(i) {
+                let command_mode = self
+                    .input
+                    .borrow()
+                    .as_ref()
+                    .is_some_and(|e| e.text().trim_start().starts_with('>'));
                 chrome::key_hints(
                     &self.footer,
-                    if item.action.starts_with("copy:") {
+                    if item.action == "desk:timer/stop" {
+                        tr!(
+                            "Enter  Завершить     Esc  Назад",
+                            "Enter  End focus     Esc  Back"
+                        )
+                    } else if item.action.starts_with("desk:timer/") {
+                        tr!(
+                            "Enter  Начать     1–180  Минут",
+                            "Enter  Start     1–180  Minutes"
+                        )
+                    } else if item.action.starts_with("desk:theme/") {
+                        tr!(
+                            "Enter  Применить тему     Esc  Назад",
+                            "Enter  Apply theme     Esc  Back"
+                        )
+                    } else if item.action.starts_with("selection:") {
+                        tr!(
+                            "Enter  Вставить выделение без отправки",
+                            "Enter  Insert selection without sending"
+                        )
+                    } else if item.action.starts_with("desk:") {
+                        tr!(
+                            "Enter  Выполнить     Esc  Назад",
+                            "Enter  Run     Esc  Back"
+                        )
+                    } else if command_mode {
+                        tr!("Enter  Открыть     Esc  Назад", "Enter  Open     Esc  Back")
+                    } else if item.action.starts_with("copy:") {
                         tr!(
                             "Enter  Скопировать     Esc  Закрыть",
                             "Enter  Copy     Esc  Close"
@@ -606,6 +650,7 @@ impl Ui {
                         .filter(|x| available(x.0))
                         .map(|x| tool(x.0)),
                 );
+                base.extend(commands::builtin());
                 base.extend(action_items(&config));
                 base.extend(tools::micros());
                 base.extend(wins());
@@ -657,8 +702,8 @@ impl Ui {
                 "files" => tr!("Имя файла или папки", "File or folder name"),
                 "windows" => tr!("Название окна", "Window title"),
                 "search" => tr!(
-                    "Поиск приложений, команд и файлов",
-                    "Search apps, commands and files"
+                    "Поиск приложений и файлов · > команды",
+                    "Search apps and files · > commands"
                 ),
                 _ => tr!("Поиск", "Search"),
             },
@@ -696,16 +741,26 @@ impl Ui {
         let u = self.clone();
         e.connect_changed(move |e| u.filter(e.text().as_str()));
         e.grab_focus();
-        self.filter("")
+        self.filter("");
+        if p == "search" {
+            self.load_desktop(&e);
+        }
     }
-    fn filter(self: &App, q: &str) {
+    pub(crate) fn filter(self: &App, q: &str) {
         let ticket = self.next();
         let q = q.trim().to_lowercase().replace('ё', "е");
-        let alt = swap(&q);
         let p = self.here();
+        let commands_only = p == "search" && q.starts_with('>');
+        let q = if commands_only {
+            q[1..].trim().to_owned()
+        } else {
+            q
+        };
+        let alt = swap(&q);
         let cfg = self.config.borrow();
         let mut rows = vec![];
         if p == "search"
+            && !commands_only
             && let Some(s) = calc(&q)
         {
             rows.push(Item::new(
@@ -715,22 +770,71 @@ impl Ui {
                 tr!("Скопировать", "Copy"),
             ))
         }
-        let base = self.base.borrow();
-        if q.is_empty() {
+        let original = self.base.borrow();
+        let subset: Vec<Item>;
+        let base = if commands_only {
+            subset = original
+                .iter()
+                .filter(|x| commands::is_command(x))
+                .cloned()
+                .collect();
+            &subset
+        } else {
+            &*original
+        };
+        let duration = if p == "search" {
+            commands::duration(base, &q).or_else(|| commands::duration(base, &alt))
+        } else {
+            None
+        };
+        let is_timer = duration.is_some();
+        if let Some(timer) = duration {
+            rows = timer;
+        } else if q.is_empty() {
             rows.extend(base.iter().cloned())
         } else {
             rows.extend(matches_for(
-                &base,
+                base,
                 &q,
                 &alt,
                 &cfg,
                 matches!(p.as_str(), "search" | "apps"),
-            ))
+            ));
         }
-        let pending = p == "files" || p == "search" && q.chars().count() >= 2;
+        if commands_only && !is_timer {
+            commands::refine(&mut rows, &q, &alt);
+        }
+        let pending =
+            p == "files" || p == "search" && !commands_only && !is_timer && q.chars().count() >= 2;
         self.render(
             &rows,
-            if pending {
+            if commands_only
+                && matches!(
+                    q.split_whitespace().next(),
+                    Some("тема" | "темы" | "theme" | "themes")
+                )
+                && !base.iter().any(|x| x.action.starts_with("desk:theme/"))
+            {
+                tr!(
+                    "Нет тем Околицы · проверьте галерею",
+                    "No Okolitsa themes · check the gallery"
+                )
+            } else if is_timer && base.iter().any(|x| x.action == "desk:timer/stop") {
+                tr!(
+                    "Фокус уже включён · > фокус стоп",
+                    "Focus is active · > focus stop"
+                )
+            } else if is_timer && !base.iter().any(|x| x.action == "desk:timer/25") {
+                tr!(
+                    "Фокус недоступен · нужны Околица и Niti",
+                    "Focus requires Okolitsa and Niti"
+                )
+            } else if is_timer {
+                tr!(
+                    "Укажите от 1 до 180 минут",
+                    "Enter a duration from 1 to 180 minutes"
+                )
+            } else if pending {
                 tr!("Ищу файлы…", "Searching files…")
             } else if p == "history" {
                 tr!("История этой модели пуста", "No history for this model")
@@ -772,7 +876,19 @@ impl Ui {
         let height = (rows.len() as i32 * 40).clamp(40, 400);
         let page = self.here();
         let finding = matches!(page.as_str(), "search" | "apps" | "files");
-        self.viewport(if finding { 446 } else { height }, finding);
+        let floating = self.win.has_css_class("windowed");
+        let viewport = if finding && floating {
+            if rows.is_empty() {
+                126
+            } else {
+                (rows.len() as i32 * 42).clamp(44, 446)
+            }
+        } else if finding {
+            446
+        } else {
+            height
+        };
+        self.viewport(viewport, finding);
         if rows.is_empty() {
             if finding {
                 let area = col(5);
@@ -787,7 +903,19 @@ impl Ui {
                         "muted",
                     ))
                 }
-                chrome::key_hints(&self.footer, tr!("Esc  Закрыть", "Esc  Close"));
+                let command_mode = self
+                    .input
+                    .borrow()
+                    .as_ref()
+                    .is_some_and(|e| e.text().trim_start().starts_with('>'));
+                chrome::key_hints(
+                    &self.footer,
+                    if command_mode {
+                        tr!("Esc  Назад", "Esc  Back")
+                    } else {
+                        tr!("Esc  Закрыть", "Esc  Close")
+                    },
+                );
                 self.results.append(&area)
             } else {
                 self.results.append(&label(empty, "muted"))
@@ -806,6 +934,7 @@ impl Ui {
                     let part = match x.action.split(':').next().unwrap_or_default() {
                         "app" if x.hint == "★" => tr!("Избранное", "Favorites"),
                         "app" => tr!("Приложения", "Applications"),
+                        "desk" => tr!("Околица", "Okolitsa"),
                         "win" => tr!("Окна", "Windows"),
                         "link" => tr!("Ссылки", "Links"),
                         "micro" => tr!("Мини-приложения", "Mini apps"),
@@ -826,7 +955,12 @@ impl Ui {
                 .cloned()
                 .collect(),
         );
-        self.select(0)
+        self.select(0);
+        if finding && floating {
+            let width = self.panel.width_request();
+            let (_, natural, _, _) = self.panel.measure(V, width);
+            self.win.set_default_size(width, natural);
+        }
     }
     pub fn pin(self: &App) {
         let Some(x) = self.rows.borrow().get(self.cursor.get()).cloned() else {
@@ -929,6 +1063,28 @@ impl Ui {
 }
 impl Ui {
     pub fn act(self: &App, a: &str) {
+        if a == "commands" {
+            self.command_prompt("");
+            return;
+        }
+        if let Some(id) = a.strip_prefix("desk:") {
+            self.desktop_action(id);
+            return;
+        }
+        if let Some(target) = a.strip_prefix("selection:") {
+            self.selection_action(target);
+            return;
+        }
+        if matches!(a, "date:today" | "date:tomorrow") {
+            let today = Local::now().date_naive();
+            self.date.set(if a == "date:tomorrow" {
+                today.succ_opt().unwrap_or(today)
+            } else {
+                today
+            });
+            self.go("calendar");
+            return;
+        }
         let ok = match a {
             "new" => {
                 self.chat.replace(ai::Chat::new(&self.config.borrow()));
