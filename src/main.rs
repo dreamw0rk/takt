@@ -45,6 +45,8 @@ struct Ui {
     footer: g::Label,
     back: g::Button,
     menu: g::MenuButton,
+    settings_search: glib::WeakRef<g::Entry>,
+    settings_save: glib::WeakRef<g::Button>,
     config: RefCell<Config>,
     page: RefCell<String>,
     stack: RefCell<Vec<String>>,
@@ -240,6 +242,8 @@ impl Ui {
             back,
             status,
             menu,
+            settings_search: Default::default(),
+            settings_save: Default::default(),
             footer,
             scroll,
             results,
@@ -603,6 +607,30 @@ impl Ui {
             if let Some(pad) = pad
                 && pad.keypress(k, &ch, ctrl, shift)
             {
+                return true;
+            }
+        }
+        if p == "settings" && !self.menu.is_active() {
+            if let Some(search) = self.settings_search.upgrade() {
+                if ctrl && !shift && matches!(ch.as_str(), "f" | ",") {
+                    search.grab_focus();
+                    search.select_region(0, -1);
+                    return true;
+                }
+                if k == K::Escape && !search.text().is_empty() {
+                    search.set_text("");
+                    search.grab_focus();
+                    return true;
+                }
+            }
+            if ctrl
+                && !shift
+                && ch == "s"
+                && let Some(save) = self.settings_save.upgrade()
+            {
+                if save.is_sensitive() {
+                    save.emit_clicked();
+                }
                 return true;
             }
         }
