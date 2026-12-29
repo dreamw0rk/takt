@@ -37,6 +37,12 @@ const TOOLS: &[Tool] = &[
         "scratchpad notes блокнот заметки текст запись",
     ),
     (
+        "pocket",
+        ("Карман", "Pocket"),
+        "takt-pocket-symbolic",
+        "полка временная файлы перетащить shelf drag drop",
+    ),
+    (
         "clipboard",
         ("Буфер", "Clipboard"),
         "takt-clipboard-symbolic",
@@ -347,6 +353,7 @@ impl Ui {
                 ("O", "windows"),
                 ("N", "notes"),
                 ("V", "clipboard"),
+                ("K", "pocket"),
                 ("E", "emoji"),
                 ("L", "translate"),
                 ("Q", "links"),
@@ -1062,6 +1069,8 @@ impl Ui {
                 });
                 return;
             }
+            "pocket" => std::env::current_exe()
+                .is_ok_and(|path| Command::new(path).arg("pocket").spawn().is_ok()),
             "confetti" => Command::new(std::env::current_exe().unwrap())
                 .arg("confetti")
                 .spawn()

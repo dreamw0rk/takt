@@ -285,3 +285,35 @@ window.effect,window.effect > contents {background:transparent;box-shadow:none;b
 .takt .widget-key {font:500 11px "IBM Plex Mono",monospace;color:@muted@;}
 
 .takt .launcher .tools-list button.keyrow {min-height:24px;padding:4px 10px;}
+
+/* Pocket is a compact independent surface. All states use the session palette. */
+.takt .pocket {
+    background:@panel@; color:@ink@; border:1px solid @line@; border-radius:10px;
+    padding:11px; font:14px "Golos Text",sans-serif;
+}
+.takt .pocket.receiving {border-color:@accent@;background:@elevated@;}
+.takt .pocket-head {margin:0 0 0 4px;}
+.takt .pocket-title {font:500 16px "Golos Text",sans-serif;}
+.takt .pocket-count {font:500 12px "IBM Plex Mono",monospace; color:@accent@;}
+.takt .pocket button.pocket-action {
+    padding:0; min-height:30px; min-width:30px; border-radius:5px; color:@muted@;
+}
+.takt .pocket button.pocket-action:hover {background:@hover@;color:@ink@;}
+.takt .pocket-empty {padding:28px 10px 24px;margin:10px 2px 0;border:1px dashed @rule@;border-radius:6px;}
+.takt .pocket-empty image {margin-bottom:5px;}
+.takt .pocket-empty .muted {font:13px "Golos Text",sans-serif;}
+.takt .pocket-list {margin:8px 0 0;border-top:1px solid @line@;padding-top:5px;background:transparent;}
+.takt .pocket-list row {background:transparent;color:@ink@;border-radius:5px;min-height:47px;padding:4px 5px;}
+.takt .pocket-list row:hover {background:@hover@;}
+.takt .pocket-list row:selected {background:@selected@;}
+.takt .pocket-list row:focus-visible {outline:1px solid @accent@;outline-offset:-1px;}
+.takt .pocket-name {font:500 14px "Golos Text",sans-serif;}
+.takt .pocket-detail, .takt .pocket-hint {font:11px "IBM Plex Mono",monospace;color:@muted@;}
+.takt .pocket-list row:selected .pocket-detail {color:@detail@;}
+.takt .pocket-bottom {border-top:1px solid @line@;margin-top:5px;padding-top:10px;}
+.takt .pocket .pocket-batch {border:1px solid @rule@;color:@accent@;font:500 14px "Golos Text",sans-serif;padding:6px 10px;}
+.takt .pocket-hint {margin:10px 0 2px;}
+.takt .pocket-confirm {margin:8px 2px 4px;border-top:1px solid @line@;padding-top:12px;}
+.takt .pocket-confirm-action {color:@danger@;border-color:@line@;}
+.takt .pocket-status {font:13px "Golos Text",sans-serif;color:@accent@;margin:6px 4px 0;}
+.pocket-drag {background:@panel@;color:@ink@;border:1px solid @rule@;border-radius:6px;padding:8px 12px;}

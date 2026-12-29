@@ -202,6 +202,7 @@ pub fn bindings(
         "links",
         "translate",
         "clipboard",
+        "pocket",
         "private",
         "history",
         "settings",

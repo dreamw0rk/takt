@@ -11,6 +11,7 @@ mod fonts;
 mod icons;
 mod launcher;
 mod panels;
+mod pocket;
 mod preferences;
 mod salute;
 mod scratch;
@@ -314,6 +315,7 @@ impl Ui {
             (tr!("Символы", "Symbols"), "emoji"),
             (tr!("Переводчик", "Translator"), "translate"),
             (tr!("Буфер", "Clipboard"), "clipboard"),
+            (tr!("Карман", "Pocket"), "pocket"),
             (tr!("Черновик", "Scratchpad"), "notes"),
             (tr!("Инструменты", "Tools"), "more"),
             (tr!("Настройки", "Settings"), "settings"),
@@ -854,6 +856,7 @@ fn main() -> glib::ExitCode {
     }
     fonts::register();
     match p {
+        "pocket" => return pocket::run(),
         "widget" => return summary::run(),
         "confetti" => return salute::run(),
         _ => {}

@@ -4,6 +4,12 @@
 
 Takt is a keyboard launcher written in Rust and GTK 4. Search for an app or window, check your calendar, keep a scratchpad, or use a local model or an OpenAI-compatible API. Go to **Settings → General → Interface language** and select **Save**. The UI language is independent of the translator target. Choose System default, Русский or English. Unsupported locales fall back to English.
 
+## Preview · Pocket
+
+Press M then K in the launcher or run `takt pocket`. Drag items into the shelf, paste with Ctrl + V, or choose files with Ctrl + O. Drag a row or the group handle to another app. Ctrl + A selects all. Ctrl + C copies. Delete removes references from the shelf. Ctrl + M collapses it and Ctrl + W closes it.
+
+Original files stay in place. Images and text may need private temporary files for a mixed transfer. Finish copying before clearing or closing the shelf. A normal close removes these files. Pocket does not keep a clipboard history.
+
 ## Preview · Command search
 
 Type `>` in search to see commands. Try `> theme nord`, `> wallpaper`, `> focus 45`, `> focus stop` or `> updates`. Desktop actions require the updated Okolitsa profile and a Niti session. The focus timer preserves an existing Do Not Disturb setting. The theme gallery is optional.
