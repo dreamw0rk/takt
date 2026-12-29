@@ -17,6 +17,9 @@ except (ValueError, OSError):
     pins = []
 names = {"kitty":"Терминал", "org.plafon.NitiSettings":"Настройки",
          "org.plafon.Diski":"Диски Niti", "org.gnome.DiskUtility":"Диски GNOME"}
+if sys.argv[2:3] == ["en"]:
+    names = {"kitty": "Terminal", "org.plafon.NitiSettings": "Settings",
+             "org.plafon.Diski": "Niti Disks", "org.gnome.DiskUtility": "GNOME Disks"}
 rows = []
 seen = set()
 for app in Gio.AppInfo.get_all():

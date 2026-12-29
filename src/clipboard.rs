@@ -16,12 +16,12 @@ enum Kind {
 impl Kind {
     fn caption(self) -> &'static str {
         match self {
-            Self::Text => "Текст",
-            Self::Link => "Ссылка",
-            Self::Color => "Цвет",
-            Self::File => "Файл",
-            Self::Image => "Изображение",
-            Self::Binary => "Данные",
+            Self::Text => tr!("Текст", "Text"),
+            Self::Link => tr!("Ссылка", "Link"),
+            Self::Color => tr!("Цвет", "Color"),
+            Self::File => tr!("Файл", "File"),
+            Self::Image => tr!("Изображение", "Image"),
+            Self::Binary => tr!("Данные", "Data"),
         }
     }
     fn symbol(self) -> &'static str {
@@ -63,7 +63,7 @@ fn parse(line: &str) -> Option<Clip> {
                 format!("{}  {} × {}", cap[1].to_uppercase(), &cap[2], &cap[3]),
             )
         } else {
-            (Kind::Binary, "Двоичные данные".into())
+            (Kind::Binary, tr!("Двоичные данные", "Binary data").into())
         }
     } else if color(s).is_some() {
         (Kind::Color, s.to_string())
@@ -93,7 +93,7 @@ fn parse(line: &str) -> Option<Clip> {
         (
             Kind::Text,
             if s.is_empty() {
-                "Пробельные символы".into()
+                tr!("Пробельные символы", "Whitespace").into()
             } else {
                 s.chars().take(130).collect()
             },
@@ -130,8 +130,9 @@ fn history(op: &str, id: Option<u64>) -> Option<Vec<u8>> {
     )
 }
 fn count(s: &str) -> String {
-    format!(
+    tr_format!(
         "{} зн.   ·   {} сл.   ·   {} стр.",
+        "{} chars   ·   {} words   ·   {} lines",
         s.chars().count(),
         s.split_whitespace().count(),
         s.lines().count().max(1)
@@ -139,11 +140,11 @@ fn count(s: &str) -> String {
 }
 fn size(n: usize) -> String {
     if n < 1024 {
-        format!("{n} Б")
+        tr_format!("{n} Б", "{n} B")
     } else if n < 1024 * 1024 {
-        format!("{:.1} КБ", n as f64 / 1024.)
+        tr_format!("{:.1} КБ", "{:.1} KB", n as f64 / 1024.)
     } else {
-        format!("{:.1} МБ", n as f64 / 1048576.)
+        tr_format!("{:.1} МБ", "{:.1} MB", n as f64 / 1048576.)
     }
 }
 fn swatch(value: gdk::RGBA, small: bool) -> g::Box {
@@ -225,7 +226,7 @@ impl Ui {
         let header = line(8);
         header.add_css_class("schedule-top");
         header.append(&app_icon());
-        header.append(&label("Буфер", "desk-title"));
+        header.append(&label(tr!("Буфер", "Clipboard"), "desk-title"));
         let indicator = label("", "result-type");
         indicator.set_hexpand(true);
         header.append(&indicator);
@@ -234,38 +235,54 @@ impl Ui {
         if !self.config.borrow().clipboard {
             let state = col(8);
             state.add_css_class("buffer-off");
-            state.append(&label("История выключена", "title"));
-            state.append(&wrap("После включения «Такт» сохранит на этом компьютере до 150 последних копирований. В историю могут попасть пароли и другие личные данные.","explain",49));
-            let settings = self.action("Настроить историю", "settings", "primary");
+            state.append(&label(tr!("История выключена", "History is off"), "title"));
+            state.append(&wrap(tr!("После включения «Такт» сохранит на этом компьютере до 150 последних копирований. В историю могут попасть пароли и другие личные данные.", "When enabled, Takt saves up to 150 recent clipboard items on this computer. These may include passwords and other sensitive information."),"explain",49));
+            let settings = self.action(
+                tr!("Настроить историю", "Set up history"),
+                "settings",
+                "primary",
+            );
             settings.set_halign(Align::Start);
             settings.set_margin_top(7);
             state.append(&settings);
             self.body.append(&state);
-            chrome::key_hints(&self.footer, "Ctrl ,  Настройки     Esc  Закрыть");
+            chrome::key_hints(
+                &self.footer,
+                tr!(
+                    "Ctrl ,  Настройки     Esc  Закрыть",
+                    "Ctrl ,  Settings     Esc  Close"
+                ),
+            );
             return;
         }
         let refresh = g::Button::from_icon_name("takt-update-symbolic");
         refresh.add_css_class("icon-button");
-        refresh.set_tooltip_text(Some("Обновить историю · Ctrl R"));
+        refresh.set_tooltip_text(Some(tr!(
+            "Обновить историю · Ctrl R",
+            "Refresh history · Ctrl R"
+        )));
         header.append(&refresh);
         let bar = line(10);
         bar.add_css_class("clip-find");
         bar.append(&icon("takt-search-symbolic", 18));
-        let search = entry("Поиск в буфере", "");
+        let search = entry(tr!("Поиск в буфере", "Search clipboard"), "");
         search.add_css_class("search");
-        search.update_property(&[g::accessible::Property::Label("Поиск в буфере")]);
+        search.update_property(&[g::accessible::Property::Label(tr!(
+            "Поиск в буфере",
+            "Search clipboard"
+        ))]);
         bar.append(&search);
         let filter = g::DropDown::from_strings(&[
-            "Все типы",
-            "Текст",
-            "Ссылки",
-            "Цвета",
-            "Файлы",
-            "Изображения",
-            "Данные",
+            tr!("Все типы", "All types"),
+            tr!("Текст", "Text"),
+            tr!("Ссылки", "Links"),
+            tr!("Цвета", "Colors"),
+            tr!("Файлы", "Files"),
+            tr!("Изображения", "Images"),
+            tr!("Данные", "Data"),
         ]);
         filter.add_css_class("clip-filter");
-        filter.set_tooltip_text(Some("Тип записи"));
+        filter.set_tooltip_text(Some(tr!("Тип записи", "Item type")));
         bar.append(&filter);
         self.body.append(&bar);
         let layout = line(15);
@@ -287,7 +304,10 @@ impl Ui {
         context.append(&heading);
         let remove = g::Button::from_icon_name("takt-trash-symbolic");
         remove.add_css_class("icon-button");
-        remove.set_tooltip_text(Some("Удалить эту запись · Ctrl Shift Backspace"));
+        remove.set_tooltip_text(Some(tr!(
+            "Удалить эту запись · Ctrl Shift Backspace",
+            "Delete this item · Ctrl Shift Backspace"
+        )));
         context.append(&remove);
         right.append(&context);
         let preview = col(9);
@@ -296,10 +316,16 @@ impl Ui {
         let details = label("", "clip-detail");
         right.append(&details);
         let commands = line(8);
-        let copy = g::Button::with_label("Копировать");
-        let paste = g::Button::with_label("Вставить");
-        copy.set_tooltip_text(Some("Копировать и закрыть · Ctrl Enter"));
-        paste.set_tooltip_text(Some("Вставить в предыдущее окно · Enter"));
+        let copy = g::Button::with_label(tr!("Копировать", "Copy"));
+        let paste = g::Button::with_label(tr!("Вставить", "Paste"));
+        copy.set_tooltip_text(Some(tr!(
+            "Копировать и закрыть · Ctrl Enter",
+            "Copy and close · Ctrl Enter"
+        )));
+        paste.set_tooltip_text(Some(tr!(
+            "Вставить в предыдущее окно · Enter",
+            "Paste into the previous window · Enter"
+        )));
         paste.add_css_class("primary");
         let spacer = line(0);
         spacer.set_hexpand(true);
@@ -308,11 +334,11 @@ impl Ui {
         commands.append(&paste);
         let confirm = line(8);
         confirm.set_visible(false);
-        let prompt = label("Удалить запись?", "");
+        let prompt = label(tr!("Удалить запись?", "Delete this item?"), "");
         prompt.set_hexpand(true);
         confirm.append(&prompt);
-        let cancel = g::Button::with_label("Отмена");
-        let yes = g::Button::with_label("Удалить");
+        let cancel = g::Button::with_label(tr!("Отмена", "Cancel"));
+        let yes = g::Button::with_label(tr!("Удалить", "Delete"));
         for b in [&copy, &paste, &cancel, &yes, &remove, &refresh] {
             b.set_cursor_from_name(Some("pointer"))
         }
@@ -435,7 +461,10 @@ impl Panel {
                 let keep = p.current().map(|x| x.id);
                 let Some(items) = items else {
                     if let Some(u) = p.ui.upgrade() {
-                        u.say("Не удалось прочитать историю. Проверьте cliphist и обновите список.")
+                        u.say(tr!(
+                            "Не удалось прочитать историю. Проверьте cliphist и обновите список.",
+                            "Could not read history. Check cliphist and refresh the list."
+                        ))
                     }
                     return;
                 };
@@ -512,7 +541,7 @@ impl Panel {
         self.indicator.set_text(&if ids.len() == all.len() {
             format!("{} / 150", all.len())
         } else {
-            format!("{} из {}", ids.len(), all.len())
+            tr_format!("{} из {}", "{} of {}", ids.len(), all.len())
         });
         let empty = ids.is_empty();
         self.visible.replace(ids);
@@ -521,17 +550,23 @@ impl Panel {
             no.add_css_class("no-results");
             no.append(&label(
                 if all.is_empty() {
-                    "Пока нет записей"
+                    tr!("Пока нет записей", "No items yet")
                 } else {
-                    "Совпадений нет"
+                    tr!("Совпадений нет", "No matches")
                 },
                 "title",
             ));
             no.append(&wrap(
                 if all.is_empty() {
-                    "Здесь появятся следующие копирования."
+                    tr!(
+                        "Здесь появятся следующие копирования.",
+                        "Items you copy will appear here."
+                    )
                 } else {
-                    "Смените тип или измените запрос."
+                    tr!(
+                        "Смените тип или измените запрос.",
+                        "Try another type or search term."
+                    )
                 },
                 "muted",
                 27,
@@ -604,8 +639,10 @@ impl Panel {
     fn render(&self, bytes: Option<Vec<u8>>) {
         clear(&self.preview);
         let Some(bytes) = bytes else {
-            self.preview
-                .append(&label("Запись уже недоступна", "muted"));
+            self.preview.append(&label(
+                tr!("Запись уже недоступна", "This item is no longer available"),
+                "muted",
+            ));
             return;
         };
         if let Ok(text) = std::str::from_utf8(&bytes)
@@ -642,7 +679,10 @@ impl Panel {
                 content.append(&display);
                 if value.len() < text.len() {
                     content.append(&wrap(
-                        "В предпросмотре показано начало. Скопируется вся запись.",
+                        tr!(
+                            "В предпросмотре показано начало. Скопируется вся запись.",
+                            "Preview shows the beginning. Copying includes the entire item."
+                        ),
                         "muted",
                         38,
                     ))
@@ -667,7 +707,10 @@ impl Panel {
         } else {
             self.details.set_text(&size(bytes.len()));
             self.preview.append(&wrap(
-                "Для этого формата предпросмотр недоступен.",
+                tr!(
+                    "Для этого формата предпросмотр недоступен.",
+                    "No preview available for this format."
+                ),
                 "muted",
                 36,
             ))
@@ -688,21 +731,30 @@ impl Panel {
             "yes" => {
                 self.confirm.set_visible(false);
                 if history("delete", Some(row.id)).is_none() {
-                    ui.say("Не удалось удалить запись");
+                    ui.say(tr!(
+                        "Не удалось удалить запись",
+                        "Could not delete the item"
+                    ));
                     return;
                 }
                 self.reload()
             }
             _ => {
                 let Some(input) = history("decode", Some(row.id)) else {
-                    ui.say("Запись уже недоступна");
+                    ui.say(tr!(
+                        "Запись уже недоступна",
+                        "This item is no longer available"
+                    ));
                     self.reload();
                     return;
                 };
                 let mut args = Vec::new();
                 if cmd == "plain" {
                     if std::str::from_utf8(&input).is_err() || input.contains(&0) {
-                        ui.say("В этой записи нет обычного текста");
+                        ui.say(tr!(
+                            "В этой записи нет обычного текста",
+                            "This item contains no plain text"
+                        ));
                         return;
                     }
                     args.extend(["--type", "text/plain;charset=utf-8"]);
@@ -716,7 +768,10 @@ impl Panel {
                 )
                 .is_none()
                 {
-                    ui.say("Не удалось поместить запись в буфер");
+                    ui.say(tr!(
+                        "Не удалось поместить запись в буфер",
+                        "Could not copy the item to the clipboard"
+                    ));
                     return;
                 }
                 ui.close();
@@ -810,6 +865,12 @@ mod tests {
     }
     #[test]
     fn russian_metrics() {
-        assert_eq!(count("Тест\n№ 2"), "8 зн.   ·   3 сл.   ·   2 стр.")
+        assert_eq!(
+            count("Тест\n№ 2"),
+            tr!(
+                "8 зн.   ·   3 сл.   ·   2 стр.",
+                "8 chars   ·   3 words   ·   2 lines"
+            )
+        )
     }
 }

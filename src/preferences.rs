@@ -42,7 +42,15 @@ pub fn sidebar(
             _ => "",
         };
         buttons.push((
-            format!("{caption} {name} {terms}").to_lowercase(),
+            format!(
+                "{caption} {name} {terms} {}",
+                if *name == "general" {
+                    "language locale язык интерфейса"
+                } else {
+                    ""
+                }
+            )
+            .to_lowercase(),
             b.clone(),
         ));
         if *name == initial {
@@ -70,7 +78,7 @@ pub fn bindings(
     c: &Config,
     view: &g::Box,
 ) -> Vec<(g::Entry, g::DropDown, Vec<String>)> {
-    let mut choices = vec![("Автоматически".to_owned(), String::new())];
+    let mut choices = vec![(tr!("Автоматически", "Automatic").to_owned(), String::new())];
     choices.extend(apps.iter().map(|x| (x.name.clone(), x.action.clone())));
     for a in [
         "calendar",
@@ -116,8 +124,11 @@ pub fn bindings(
     }
     let mut rows = vec![];
     let header = line(14);
-    for (text, w) in [("Клавиша", 80), ("Название", 266), ("Действие", 120)]
-    {
+    for (text, w) in [
+        (tr!("Клавиша", "Key"), 80),
+        (tr!("Название", "Name"), 266),
+        (tr!("Действие", "Action"), 120),
+    ] {
         let l = label(text, "muted");
         l.set_size_request(w, -1);
         header.append(&l)
@@ -158,6 +169,6 @@ pub fn bindings(
         view.append(&line);
         rows.push((field, select, values))
     }
-    view.append(&wrap("В свободной строке выберите клавишу и действие. Автоматические назначения следуют за избранным Niti.","muted",75));
+    view.append(&wrap(tr!("В свободной строке выберите клавишу и действие. Автоматические назначения следуют за избранным Niti.", "Choose a key and an action in an empty row. Automatic bindings follow your Niti favorites."),"muted",75));
     rows
 }

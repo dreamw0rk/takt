@@ -8,7 +8,12 @@ use std::{
 };
 
 pub const ID: &str = "io.github.dreamw0rk.Takt";
-pub const LIMITED: &str = "Нужна интеграция с рабочим столом. Откройте настройки через Ctrl + ,.";
+pub fn limited_hint() -> &'static str {
+    tr!(
+        "Нужна интеграция с рабочим столом. Откройте настройки через Ctrl + ,.",
+        "Desktop integration required. Open settings with Ctrl + ,."
+    )
+}
 pub fn sandbox() -> bool {
     static INSIDE: LazyLock<bool> = LazyLock::new(|| Path::new("/.flatpak-info").is_file());
     *INSIDE
@@ -76,6 +81,7 @@ fn catalog(option: &str) -> Option<Vec<u8>> {
             "-c",
             include_str!("../packaging/flatpak/desktop.py"),
             option,
+            if i18n::english() { "en" } else { "ru" },
         ])
         .stdin(Stdio::null())
         .stderr(Stdio::null())
@@ -170,7 +176,9 @@ pub fn service_active(kind: &str) -> bool {
 // external listening interface, or shared token with the native installation.
 static MODEL: Mutex<Option<Child>> = Mutex::new(None);
 pub fn start_model() -> Result<(), String> {
-    let mut server = MODEL.lock().map_err(|_| "Модель недоступна")?;
+    let mut server = MODEL
+        .lock()
+        .map_err(|_| tr!("Модель недоступна", "Model unavailable"))?;
     if let Some(child) = server.as_mut()
         && child.try_wait().is_ok_and(|s| s.is_none())
     {
@@ -178,7 +186,11 @@ pub fn start_model() -> Result<(), String> {
     }
     let model = data("models/qwen2.5-1.5b-instruct-q4_k_m.gguf");
     if !model.is_file() {
-        return Err("Сначала загрузите модель через takt-model.".into());
+        return Err(tr!(
+            "Сначала загрузите модель через takt-model.",
+            "Download the model with takt-model first."
+        )
+        .into());
     }
     let dir = asset("llama");
     *server = Some(

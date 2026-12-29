@@ -10,20 +10,22 @@ use std::{
 };
 
 // Stable indexes: the first nine match the settings stored before 0.5.
-const LANG: [(&str, &str); 12] = [
-    ("Английский", "English"),
-    ("Русский", "Russian"),
-    ("Немецкий", "German"),
-    ("Французский", "French"),
-    ("Испанский", "Spanish"),
-    ("Итальянский", "Italian"),
-    ("Китайский", "Simplified Chinese"),
-    ("Японский", "Japanese"),
-    ("Украинский", "Ukrainian"),
-    ("Польский", "Polish"),
-    ("Португальский", "Portuguese"),
-    ("Турецкий", "Turkish"),
-];
+fn languages() -> [(&'static str, &'static str); 12] {
+    [
+        (tr!("Английский", "English"), "English"),
+        (tr!("Русский", "Russian"), "Russian"),
+        (tr!("Немецкий", "German"), "German"),
+        (tr!("Французский", "French"), "French"),
+        (tr!("Испанский", "Spanish"), "Spanish"),
+        (tr!("Итальянский", "Italian"), "Italian"),
+        (tr!("Китайский", "Chinese"), "Simplified Chinese"),
+        (tr!("Японский", "Japanese"), "Japanese"),
+        (tr!("Украинский", "Ukrainian"), "Ukrainian"),
+        (tr!("Польский", "Polish"), "Polish"),
+        (tr!("Португальский", "Portuguese"), "Portuguese"),
+        (tr!("Турецкий", "Turkish"), "Turkish"),
+    ]
+}
 fn guess(text: &str) -> Option<usize> {
     if text.contains(['ї', 'є', 'і', 'ґ', 'Ї', 'Є', 'І', 'Ґ']) {
         Some(8)
@@ -49,7 +51,7 @@ fn guess(text: &str) -> Option<usize> {
 fn choose_targets(primary: usize, extras: &[usize], exclude: Option<usize>) -> Vec<usize> {
     let mut ids = vec![];
     for &i in std::iter::once(&primary).chain(extras.iter()) {
-        if i < LANG.len() && Some(i) != exclude && !ids.contains(&i) {
+        if i < languages().len() && Some(i) != exclude && !ids.contains(&i) {
             ids.push(i)
         }
         if ids.len() == 3 {
@@ -171,7 +173,7 @@ impl Ui {
         let head = line(8);
         head.add_css_class("schedule-top");
         head.append(&app_icon());
-        let heading = label("Переводчик", "desk-title");
+        let heading = label(tr!("Переводчик", "Translator"), "desk-title");
         heading.set_hexpand(true);
         head.append(&heading);
         let model = self.action("", "settings", "provider");
@@ -185,24 +187,30 @@ impl Ui {
             15,
         ));
         let caption = if cfg.remote {
-            format!("Внешний API  ·  {}", cfg.model)
+            tr_format!("Внешний API  ·  {}", "External API  ·  {}", cfg.model)
         } else {
-            "Локально  ·  Qwen 2.5 1.5B".into()
+            tr!("Локально  ·  Qwen 2.5 1.5B", "Local  ·  Qwen 2.5 1.5B").into()
         };
         let provider = label(&caption, "");
         provider.set_max_width_chars(36);
         provider.set_ellipsize(g::pango::EllipsizeMode::End);
         info.append(&provider);
         model.set_child(Some(&info));
-        model.set_tooltip_text(Some("Настройки модели · Ctrl ,"));
+        model.set_tooltip_text(Some(tr!(
+            "Настройки модели · Ctrl ,",
+            "Model settings · Ctrl ,"
+        )));
         head.append(&model);
-        let book = lang_button("takt-book-symbolic", "Словарь · Ctrl D");
+        let book = lang_button(
+            "takt-book-symbolic",
+            tr!("Словарь · Ctrl D", "Dictionary · Ctrl D"),
+        );
         head.append(&book);
         self.body.append(&head);
         self.body.append(&g::Separator::new(H));
         let nav = line(8);
-        let names: Vec<_> = LANG.iter().map(|p| p.0).collect();
-        let mut options = vec!["Определить язык"];
+        let names: Vec<_> = languages().iter().map(|p| p.0).collect();
+        let mut options = vec![tr!("Определить язык", "Detect language")];
         options.extend(&names);
         let source = g::DropDown::from_strings(&options);
         let primary = g::DropDown::from_strings(&names);
@@ -212,25 +220,33 @@ impl Ui {
             None,
         );
         primary.set_selected(targets[0] as u32);
-        for (b, title) in [(&source, "Исходный язык"), (&primary, "Язык перевода")]
-        {
+        for (b, title) in [
+            (&source, tr!("Исходный язык", "Source language")),
+            (&primary, tr!("Язык перевода", "Target language")),
+        ] {
             b.add_css_class("lang-choice");
             b.update_property(&[g::accessible::Property::Label(title)]);
             b.set_tooltip_text(Some(title))
         }
         let reverse = lang_button(
             "takt-switch-symbolic",
-            "Поменять языки и текст местами · Ctrl R",
+            tr!(
+                "Поменять языки и текст местами · Ctrl R",
+                "Swap languages and text · Ctrl R"
+            ),
         );
         let additional = g::MenuButton::builder()
-            .label("Ещё языки")
+            .label(tr!("Ещё языки", "More languages"))
             .has_frame(false)
-            .tooltip_text("Сравнить до трёх переводов · Ctrl L")
+            .tooltip_text(tr!(
+                "Сравнить до трёх переводов · Ctrl L",
+                "Compare up to three translations · Ctrl L"
+            ))
             .build();
         additional.add_css_class("extra-languages");
         let spacer = line(0);
         spacer.set_hexpand(true);
-        let wipe = lang_button("takt-close-symbolic", "Очистить поле");
+        let wipe = lang_button("takt-close-symbolic", tr!("Очистить поле", "Clear field"));
         nav.append(&source);
         nav.append(&reverse);
         nav.append(&primary);
@@ -250,7 +266,10 @@ impl Ui {
             .wrap_mode(g::WrapMode::WordChar)
             .accepts_tab(false)
             .build();
-        view.update_property(&[g::accessible::Property::Label("Исходный текст")]);
+        view.update_property(&[g::accessible::Property::Label(tr!(
+            "Исходный текст",
+            "Source text"
+        ))]);
         view.add_css_class("translate-editor");
         let overlay = g::Overlay::new();
         let field = scroller(&view, 167);
@@ -258,7 +277,11 @@ impl Ui {
         overlay.set_child(Some(&field));
         overlay.set_vexpand(true);
         overlay.add_css_class("tr-field");
-        let placeholder = wrap("Введите слово или фразу…", "input-tip", 36);
+        let placeholder = wrap(
+            tr!("Введите слово или фразу…", "Enter a word or phrase…"),
+            "input-tip",
+            36,
+        );
         placeholder.set_valign(Align::Start);
         placeholder.set_can_target(false);
         overlay.add_overlay(&placeholder);
@@ -271,7 +294,7 @@ impl Ui {
         let bottom = line(8);
         let length = label("", "tr-length");
         length.set_hexpand(true);
-        let translate = g::Button::with_label("Перевести");
+        let translate = g::Button::with_label(tr!("Перевести", "Translate"));
         translate.add_css_class("primary");
         translate.set_cursor_from_name(Some("pointer"));
         bottom.append(&length);
@@ -282,8 +305,8 @@ impl Ui {
         results.set_vexpand(true);
         right.append(&results);
         let buttons = line(5);
-        let copy = g::Button::with_label("Копировать");
-        let paste = g::Button::with_label("Вставить");
+        let copy = g::Button::with_label(tr!("Копировать", "Copy"));
+        let paste = g::Button::with_label(tr!("Вставить", "Paste"));
         let gap = line(0);
         gap.set_hexpand(true);
         buttons.append(&gap);
@@ -301,7 +324,11 @@ impl Ui {
         self.body.append(&dict);
         if cfg.remote {
             self.body.append(&wrap(
-                &format!("При переводе текст будет отправлен на {}", cfg.base),
+                &tr_format!(
+                    "При переводе текст будет отправлен на {}",
+                    "The text will be sent to {} for translation",
+                    cfg.base
+                ),
                 "muted",
                 78,
             ))
@@ -439,10 +466,16 @@ impl Ui {
 impl Panel {
     fn languages_menu(self: &Rc<Self>, pop: &g::Popover) {
         let column = col(5);
-        column.append(&label("Дополнительные языки", "title"));
-        column.append(&label("Выберите ещё до двух", "muted"));
+        column.append(&label(
+            tr!("Дополнительные языки", "Additional languages"),
+            "title",
+        ));
+        column.append(&label(
+            tr!("Выберите ещё до двух", "Choose up to two more"),
+            "muted",
+        ));
         let list = col(6);
-        for (i, (name, _)) in LANG.iter().enumerate() {
+        for (i, (name, _)) in languages().iter().enumerate() {
             if i == self.primary.selected() as usize || self.source.selected() as usize == i + 1 {
                 continue;
             }
@@ -491,7 +524,7 @@ impl Panel {
         }
         column.append(&scroller(&list, 234));
         let close = pop.downgrade();
-        column.append(&btn("Готово", "primary", move || {
+        column.append(&btn(tr!("Готово", "Done"), "primary", move || {
             if let Some(w) = close.upgrade() {
                 w.popdown()
             }
@@ -505,7 +538,7 @@ impl Panel {
         let Some(ui) = self.ui.upgrade() else { return };
         ui.cancel_request();
         self.pending.set(false);
-        self.translate.set_label("Перевести");
+        self.translate.set_label(tr!("Перевести", "Translate"));
         ui.say("");
         self.matches.borrow_mut().clear();
         self.selected.set(0);
@@ -532,9 +565,9 @@ impl Panel {
             .set_min_content_height(if ids.len() > 2 { 248 } else { 167 });
         self.additional.set_label(
             if ids.len() == 1 {
-                "Ещё языки".to_string()
+                tr!("Ещё языки", "More languages").to_string()
             } else {
-                format!("Ещё языки ({})", ids.len() - 1)
+                tr_format!("Ещё языки ({})", "More languages ({})", ids.len() - 1)
             }
             .as_str(),
         );
@@ -542,7 +575,10 @@ impl Panel {
         self.translate
             .set_sensitive(!value.trim().is_empty() && n <= lim);
         if n > lim {
-            ui.say(&format!("Сократите исходный текст до {lim} знаков."))
+            ui.say(&tr_format!(
+                "Сократите исходный текст до {lim} знаков.",
+                "Shorten the source text to {lim} characters."
+            ))
         }
         self.lookup();
         self.render()
@@ -558,7 +594,10 @@ impl Panel {
             return;
         }
         if let Some(word) = lex.suggestion(q) {
-            self.hint.set_label(&format!("Другая раскладка  ·  {word}"));
+            self.hint.set_label(&tr_format!(
+                "Другая раскладка  ·  {word}",
+                "Different keyboard layout  ·  {word}"
+            ));
             self.hint.set_visible(true)
         }
         if !self.show_dict.get() {
@@ -567,7 +606,7 @@ impl Panel {
         if let Some(values) = lex.find(q) {
             self.dict.set_visible(true);
             let row = line(10);
-            row.append(&label("Словарь", "dict-title"));
+            row.append(&label(tr!("Словарь", "Dictionary"), "dict-title"));
             row.append(&label(
                 if guess(q) == Some(0) {
                     "EN → RU"
@@ -610,7 +649,7 @@ impl Panel {
                 body.add_css_class("current")
             }
             let head = line(6);
-            let title = label(LANG[*lang].0, "tr-language");
+            let title = label(languages()[*lang].0, "tr-language");
             title.set_hexpand(true);
             head.append(&title);
             if let Some(entry) = items.iter().find(|x| x.lang == *lang) {
@@ -639,9 +678,12 @@ impl Panel {
                 body.append(&head);
                 body.append(&label(
                     if self.pending.get() {
-                        "Перевожу…"
+                        tr!("Перевожу…", "Translating…")
                     } else {
-                        "Здесь появится перевод"
+                        tr!(
+                            "Здесь появится перевод",
+                            "Your translation will appear here"
+                        )
                     },
                     "muted",
                 ))
@@ -682,7 +724,7 @@ impl Panel {
         let Some(ui) = self.ui.upgrade() else { return };
         if self.pending.get() {
             self.changed();
-            ui.say("Перевод остановлен");
+            ui.say(tr!("Перевод остановлен", "Translation stopped"));
             return;
         }
         let q = text(&self.editor.buffer());
@@ -715,7 +757,7 @@ impl Panel {
         self.matches.borrow_mut().clear();
         self.selected.set(0);
         self.pending.set(true);
-        self.translate.set_label("Остановить");
+        self.translate.set_label(tr!("Остановить", "Stop"));
         self.render();
         self.editor.grab_focus();
         self.request_one(ids, 0, source, q)
@@ -731,7 +773,7 @@ impl Panel {
         if index >= ids.len() {
             ui.request.take();
             self.pending.set(false);
-            self.translate.set_label("Перевести");
+            self.translate.set_label(tr!("Перевести", "Translate"));
             return;
         }
         let lang = ids[index];
@@ -746,8 +788,10 @@ impl Panel {
             None
         };
         let name = match source {
-            Some(i) if gloss.is_none() => format!("{} from {}", LANG[lang].1, LANG[i].1),
-            _ => LANG[lang].1.to_string(),
+            Some(i) if gloss.is_none() => {
+                format!("{} from {}", languages()[lang].1, languages()[i].1)
+            }
+            _ => languages()[lang].1.to_string(),
         };
         let stop = Arc::new(AtomicBool::new(false));
         let job = stop.clone();
@@ -843,15 +887,18 @@ impl Panel {
                     )
                     .is_some()
                     {
-                        self.copy.set_label("Скопировано");
+                        self.copy.set_label(tr!("Скопировано", "Copied"));
                         let w = self.copy.downgrade();
                         after(1200, move || {
                             if let Some(b) = w.upgrade() {
-                                b.set_label("Копировать")
+                                b.set_label(tr!("Копировать", "Copy"))
                             }
                         })
                     } else {
-                        ui.say("Не удалось скопировать перевод")
+                        ui.say(tr!(
+                            "Не удалось скопировать перевод",
+                            "Could not copy the translation"
+                        ))
                     }
                 }
             }

@@ -4,28 +4,32 @@ use super::*;
 use std::{collections::HashMap, rc::Weak};
 const COLS: usize = 10;
 const PAGE: usize = 60;
-const GROUPS: [&str; 12] = [
-    "Недавние",
-    "Эмоции",
-    "Люди и жесты",
-    "Природа",
-    "Еда и напитки",
-    "Путешествия",
-    "Занятия",
-    "Предметы",
-    "Знаки",
-    "Флаги",
-    "Типографика",
-    "Математика",
-];
-pub const TONES: [&str; 6] = [
-    "Стандартный",
-    "Светлый",
-    "Умеренно светлый",
-    "Средний",
-    "Умеренно тёмный",
-    "Тёмный",
-];
+fn groups() -> [&'static str; 12] {
+    [
+        tr!("Недавние", "Recent"),
+        tr!("Эмоции", "Smileys"),
+        tr!("Люди и жесты", "People and gestures"),
+        tr!("Природа", "Nature"),
+        tr!("Еда и напитки", "Food and drink"),
+        tr!("Путешествия", "Travel"),
+        tr!("Занятия", "Activities"),
+        tr!("Предметы", "Objects"),
+        tr!("Знаки", "Signs"),
+        tr!("Флаги", "Flags"),
+        tr!("Типографика", "Typography"),
+        tr!("Математика", "Math"),
+    ]
+}
+pub fn tones() -> [&'static str; 6] {
+    [
+        tr!("Стандартный", "Default"),
+        tr!("Светлый", "Light"),
+        tr!("Умеренно светлый", "Medium light"),
+        tr!("Средний", "Medium"),
+        tr!("Умеренно тёмный", "Medium dark"),
+        tr!("Тёмный", "Dark"),
+    ]
+}
 
 struct Symbol {
     base: String,
@@ -96,13 +100,17 @@ fn catalog() -> Vec<Symbol> {
             "{name} {tags} {} {} {} {}",
             e.name(),
             e.shortcodes().collect::<Vec<_>>().join(" "),
-            GROUPS[group],
+            groups()[group],
             points(base)
         ));
         list.push(Symbol {
             base: base.into(),
-            name: name.into(),
-            tags: tags.into(),
+            name: if i18n::english() { e.name() } else { name }.into(),
+            tags: if i18n::english() {
+                e.shortcodes().collect::<Vec<_>>().join(" ")
+            } else {
+                tags.into()
+            },
             query,
             group,
         });
@@ -112,12 +120,24 @@ fn catalog() -> Vec<Symbol> {
         if let (Some(id), Some(s), Some(name), Some(tags)) =
             (r.next(), r.next(), r.next(), r.next())
         {
+            let english = r.next().unwrap_or(name);
             let group = id.parse().unwrap();
-            let query = normalize(&format!("{name} {tags} {} {}", GROUPS[group], points(s)));
+            let query = normalize(&format!(
+                "{name} {english} {tags} {} {}",
+                groups()[group],
+                points(s)
+            ));
             list.push(Symbol {
                 base: s.to_owned(),
-                name: name.into(),
-                tags: tags.into(),
+                name: if i18n::english() { english } else { name }.into(),
+                tags: if i18n::english() {
+                    tags.split_whitespace()
+                        .filter(|s| s.is_ascii())
+                        .collect::<Vec<_>>()
+                        .join(" ")
+                } else {
+                    tags.into()
+                },
                 query,
                 group,
             });
@@ -197,24 +217,37 @@ impl Ui {
         let header = line(8);
         header.add_css_class("schedule-top");
         header.append(&app_icon());
-        let title = label("Символы", "desk-title");
+        let title = label(tr!("Символы", "Symbols"), "desk-title");
         title.set_hexpand(true);
         header.append(&title);
-        header.append(&label("Оттенок кожи", "muted"));
-        let tone = g::DropDown::from_strings(&TONES);
+        header.append(&label(tr!("Оттенок кожи", "Skin tone"), "muted"));
+        let tone = g::DropDown::from_strings(&tones());
         tone.set_selected(c.skin_tone.min(5) as u32);
         tone.add_css_class("lang-choice");
-        tone.set_tooltip_text(Some("Следующий оттенок · Ctrl T"));
-        tone.update_property(&[g::accessible::Property::Label(
+        tone.set_tooltip_text(Some(tr!(
+            "Следующий оттенок · Ctrl T",
+            "Next skin tone · Ctrl T"
+        )));
+        tone.update_property(&[g::accessible::Property::Label(tr!(
             "Оттенок кожи для жестов и людей",
-        )]);
+            "Skin tone for gestures and people"
+        ))]);
         header.append(&tone);
         self.body.append(&header);
         self.body.append(&g::Separator::new(H));
-        let search = entry("Найти по названию, эмодзи или коду Unicode", "");
+        let search = entry(
+            tr!(
+                "Найти по названию, эмодзи или коду Unicode",
+                "Search by name, emoji or Unicode code"
+            ),
+            "",
+        );
         search.set_icon_from_icon_name(g::EntryIconPosition::Primary, Some("takt-search-symbolic"));
         search.add_css_class("search");
-        search.update_property(&[g::accessible::Property::Label("Поиск символов")]);
+        search.update_property(&[g::accessible::Property::Label(tr!(
+            "Поиск символов",
+            "Search symbols"
+        ))]);
         self.body.append(&search);
         self.input.replace(Some(search.clone()));
         let layout = line(15);
@@ -223,7 +256,7 @@ impl Ui {
         rail.set_size_request(157, -1);
         rail.set_hexpand(false);
         let mut tabs = vec![];
-        for group in GROUPS {
+        for group in groups() {
             let b = g::Button::new();
             b.add_css_class("sym-tab");
             b.set_cursor_from_name(Some("pointer"));
@@ -254,7 +287,10 @@ impl Ui {
         pagination.append(&pages);
         let prev = g::Button::from_icon_name("takt-left-symbolic");
         let next = g::Button::from_icon_name("takt-right-symbolic");
-        for (b, hint) in [(&prev, "Назад · Page Up"), (&next, "Далее · Page Down")] {
+        for (b, hint) in [
+            (&prev, tr!("Назад · Page Up", "Previous · Page Up")),
+            (&next, tr!("Далее · Page Down", "Next · Page Down")),
+        ] {
             b.set_tooltip_text(Some(hint));
             b.add_css_class("icon-button");
             b.set_focusable(false);
@@ -281,8 +317,8 @@ impl Ui {
             about.append(l)
         }
         detail.append(&about);
-        let copy = g::Button::with_label("Копировать");
-        let paste = g::Button::with_label("Вставить");
+        let copy = g::Button::with_label(tr!("Копировать", "Copy"));
+        let paste = g::Button::with_label(tr!("Вставить", "Paste"));
         paste.add_css_class("primary");
         for b in [&copy, &paste] {
             b.set_cursor_from_name(Some("pointer"));
@@ -446,9 +482,15 @@ impl Panel {
         let page = self.selection.get() / PAGE;
         if n == 0 {
             let msg = if self.search.text().is_empty() {
-                "Здесь появятся недавно использованные знаки"
+                tr!(
+                    "Здесь появятся недавно использованные знаки",
+                    "Recently used symbols will appear here"
+                )
             } else {
-                "Ничего не найдено. Попробуйте другое название."
+                tr!(
+                    "Ничего не найдено. Попробуйте другое название.",
+                    "Nothing found. Try another name."
+                )
             };
             let l = wrap(msg, "muted", 38);
             l.set_halign(Align::Center);
@@ -495,8 +537,9 @@ impl Panel {
         self.pages.set_text(&if n == 0 {
             String::new()
         } else {
-            format!(
+            tr_format!(
                 "{}–{} из {}",
+                "{}–{} of {}",
                 page * PAGE + 1,
                 ((page + 1) * PAGE).min(n),
                 n
@@ -534,7 +577,7 @@ impl Panel {
             self.code.set_text(&points(text));
             self.code.set_tooltip_text(Some(&points(text)));
             self.tags
-                .set_text(&format!("{}  ·  {}", GROUPS[row.group], row.tags));
+                .set_text(&format!("{}  ·  {}", groups()[row.group], row.tags));
             self.tags.set_tooltip_text(Some(&row.tags))
         } else {
             for l in [&self.selected, &self.caption, &self.code, &self.tags] {
@@ -598,7 +641,7 @@ impl Panel {
         }
         if ctrl && ch == "t" {
             self.selector
-                .set_selected((self.selector.selected() + 1) % TONES.len() as u32);
+                .set_selected((self.selector.selected() + 1) % tones().len() as u32);
             return true;
         }
         if ctrl && ch == "f" {
@@ -608,8 +651,8 @@ impl Panel {
         }
         if ctrl && matches!(k, K::Left | K::Right) {
             self.group(
-                (self.category.get() + if k == K::Right { 1 } else { GROUPS.len() - 1 })
-                    % GROUPS.len(),
+                (self.category.get() + if k == K::Right { 1 } else { groups().len() - 1 })
+                    % groups().len(),
             );
             return true;
         }
@@ -659,11 +702,14 @@ pub fn transfer(text: &str, ui: &App, paste: bool, stay: bool) -> bool {
     )
     .is_none()
     {
-        ui.say("Не удалось скопировать текст");
+        ui.say(tr!("Не удалось скопировать текст", "Could not copy text"));
         return false;
     }
     if paste && !gtk4_layer_shell::is_supported() {
-        ui.say("Текст скопирован. Вставьте его вручную через Ctrl + V.");
+        ui.say(tr!(
+            "Текст скопирован. Вставьте его вручную через Ctrl + V.",
+            "Text copied. Press Ctrl + V to paste."
+        ));
         if !stay {
             ui.close()
         }
@@ -679,7 +725,10 @@ pub fn transfer(text: &str, ui: &App, paste: bool, stay: bool) -> bool {
             .is_err()
         {
             ui.win.set_keyboard_mode(KeyboardMode::Exclusive);
-            ui.say("Текст скопирован. Вставьте его вручную.");
+            ui.say(tr!(
+                "Текст скопирован. Вставьте его вручную.",
+                "Text copied. Paste it manually."
+            ));
             return true;
         }
         if stay {

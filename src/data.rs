@@ -93,6 +93,7 @@ pub struct Config {
     pub view: String,
     pub links: Vec<Link>,
     pub language: String,
+    pub ui_language: crate::i18n::Language,
     pub widget: bool,
     pub summary: crate::summary::Layout,
     pub salute: crate::salute::Style,
@@ -165,10 +166,10 @@ pub fn apps() -> Vec<Item> {
         let base = id.trim_end_matches(".desktop");
         let display = a.display_name();
         let name = match base {
-            "org.plafon.Diski" => "Диски Niti",
-            "org.gnome.DiskUtility" => "Диски GNOME",
-            "org.plafon.NitiSettings" => "Настройки",
-            "kitty" => "Терминал",
+            "org.plafon.Diski" => tr!("Диски Niti", "Niti Disks"),
+            "org.gnome.DiskUtility" => tr!("Диски GNOME", "GNOME Disks"),
+            "org.plafon.NitiSettings" => tr!("Настройки", "Settings"),
+            "kitty" => tr!("Терминал", "Terminal"),
             _ => display.as_str(),
         };
         let desk = a.downcast_ref::<gio_unix::DesktopAppInfo>();
