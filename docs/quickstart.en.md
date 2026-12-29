@@ -4,6 +4,12 @@
 
 Takt is a keyboard launcher written in Rust and GTK 4. Search for an app or window, check your calendar, keep a scratchpad, or use a local model or an OpenAI-compatible API. Go to **Settings → General → Interface language** and select **Save**. The UI language is independent of the translator target. Choose System default, Русский or English. Unsupported locales fall back to English.
 
+## Preview · Command search
+
+Type `>` in search to see commands. Try `> theme nord`, `> wallpaper`, `> focus 45`, `> focus stop` or `> updates`. Desktop actions require the updated Okolitsa profile and a Niti session. The focus timer preserves an existing Do Not Disturb setting. The theme gallery is optional.
+
+Open the palette with `takt commands` or Ctrl + K → Commands. Use `> tomorrow` for the next day. Choose `> translate` or `> explain` to insert selected text for review. The selection is never sent automatically. Limited Flatpak sessions use Takt’s own commands only.
+
 ## Try it
 
 Open the [download page](https://dreamw0rk.github.io/takt/?lang=en) and select **Try it**. Choose **Copy command** and run the command in a terminal in your Niri session. The helper needs Python 3.12+, curl and sha256sum. It checks the archive and launches Takt from a temporary folder without adding a shortcut or installing services. Notes and settings may persist.

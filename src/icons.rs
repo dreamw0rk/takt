@@ -54,6 +54,7 @@ pub fn tile(name: &str, size: i32) -> g::Image {
         | "takt-check-symbolic"
         | "takt-plus-symbolic" => "teal",
         "takt-tools-symbolic"
+        | "takt-focus-symbolic"
         | "takt-layout-symbolic"
         | "takt-lock-symbolic"
         | "takt-palette-symbolic"
@@ -100,6 +101,7 @@ mod tests {
         let used: std::collections::BTreeSet<_> = [
             include_str!("main.rs"),
             include_str!("launcher.rs"),
+            include_str!("commands.rs"),
             include_str!("calendar.rs"),
             include_str!("chrome.rs"),
             include_str!("clipboard.rs"),

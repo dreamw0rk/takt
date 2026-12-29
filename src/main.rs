@@ -4,6 +4,7 @@ mod ai;
 mod calendar;
 mod chrome;
 mod clipboard;
+mod commands;
 mod conversation;
 mod data;
 mod fonts;
@@ -305,6 +306,7 @@ impl Ui {
         let boxx = col(2);
         for (s, a) in [
             (tr!("Поиск", "Search"), "search"),
+            (tr!("Команды", "Commands"), "commands"),
             (tr!("Расписание", "Schedule"), "calendar"),
             (tr!("Беседа", "Chat"), "chat"),
             (tr!("Новая беседа", "New chat"), "new"),
@@ -329,7 +331,9 @@ impl Ui {
             let title = label(s, "");
             title.set_hexpand(true);
             row.append(&title);
-            if a == "settings" {
+            if a == "commands" {
+                row.append(&label(">", "hint"));
+            } else if a == "settings" {
                 row.append(&label("Ctrl ,", "hint"));
             }
             action.set_child(Some(&row));
@@ -634,6 +638,15 @@ impl Ui {
                 return true;
             }
         }
+        if p == "search"
+            && k == K::Escape
+            && !self.menu.is_active()
+            && let Some(e) = self.input.borrow().as_ref()
+            && e.text().trim_start().starts_with('>')
+        {
+            e.set_text("");
+            return true;
+        }
         if k == K::Escape || ctrl && ch == "w" {
             self.close();
             return true;
@@ -716,6 +729,10 @@ impl Ui {
         } else {
             ch
         };
+        if group && !ctrl && (k == K::greater || (shift && code == 60)) {
+            self.command_prompt("");
+            return true;
+        }
         if group && !ctrl && !ch.is_empty() {
             if ch == "/" {
                 self.go("search");
@@ -855,11 +872,15 @@ fn main() -> glib::ExitCode {
             }
             return 0.into();
         }
-        if !launcher::allowed(p) {
+        let command = p == "commands";
+        let argument = args.get(2).and_then(|v| v.to_str()).unwrap_or("");
+        if !command && !launcher::allowed(p) {
             return 2.into();
         }
         if let Some(u) = ui.borrow().as_ref() {
-            if p == "home" {
+            if command {
+                u.command_prompt(argument);
+            } else if p == "home" {
                 if u.here() == "home" {
                     u.go("search")
                 } else {
@@ -873,8 +894,16 @@ fn main() -> glib::ExitCode {
         icons::install();
         stylesheet();
         let u = Ui::start(app);
-        u.show(p);
+        if command {
+            u.command_prompt(argument);
+        } else {
+            u.show(p);
+        }
         u.win.present();
+        if command {
+            ui.replace(Some(u));
+            return 0.into();
+        }
         if let (Some(v), Some(e)) = (
             args.get(2).and_then(|x| x.to_str()),
             u.composer.borrow().as_ref(),
