@@ -853,6 +853,13 @@ fn main() -> glib::ExitCode {
     i18n::apply(read::<Config>(&cfg("config.json")).ui_language);
     let args: Vec<_> = std::env::args().collect();
     let p = args.get(1).map_or("home", String::as_str);
+    if p == "focus" {
+        return commands::focus_cli(&args[2..]);
+    }
+    if p == "check-actions" {
+        commands::diagnostics();
+        return 0.into();
+    }
     if p == "--version" {
         println!("{} {}", tr!("Такт", "Takt"), env!("CARGO_PKG_VERSION"));
         return 0.into();

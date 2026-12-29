@@ -826,6 +826,8 @@ impl Ui {
                     "Нет тем Околицы · проверьте галерею",
                     "No Okolitsa themes · check the gallery"
                 )
+            } else if is_timer && platform::limited() {
+                platform::limited_hint()
             } else if is_timer && base.iter().any(|x| x.action == "desk:timer/stop") {
                 tr!(
                     "Фокус уже включён · > фокус стоп",
@@ -833,9 +835,18 @@ impl Ui {
                 )
             } else if is_timer && !base.iter().any(|x| x.action == "desk:timer/25") {
                 tr!(
-                    "Фокус недоступен · нужны Околица и Niti",
-                    "Focus requires Okolitsa and Niti"
+                    "Фокус недоступен · нужны Niti и systemd",
+                    "Focus requires Niti and systemd"
                 )
+            } else if is_timer
+                && [&q, &alt].iter().any(|text| {
+                    matches!(
+                        text.split_whitespace().nth(1),
+                        Some("stop" | "стоп" | "off")
+                    )
+                })
+            {
+                tr!("Фокус уже выключен", "Focus is already off")
             } else if is_timer {
                 tr!(
                     "Укажите от 1 до 180 минут",
@@ -941,7 +952,7 @@ impl Ui {
                     let part = match x.action.split(':').next().unwrap_or_default() {
                         "app" if x.hint == "★" => tr!("Избранное", "Favorites"),
                         "app" => tr!("Приложения", "Applications"),
-                        "desk" => tr!("Околица", "Okolitsa"),
+                        "desk" => tr!("Рабочий стол", "Desktop"),
                         "win" => tr!("Окна", "Windows"),
                         "link" => tr!("Ссылки", "Links"),
                         "micro" => tr!("Мини-приложения", "Mini apps"),
