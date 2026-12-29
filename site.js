@@ -58,7 +58,7 @@ const products = {
     "englishHighlights": ["takt-tools", "control", "themes"]
   }
 };
-const helperHash = '69764e850a97ca68986eccdff1fcf1669b3c95e4d1451a303889a4f5aa4b4544';
+const helperHash = '3c197bce2b240a910b6f4765296f3da6e1c2544db5651c3c2e73bdcaf6475567';
 const root = document.documentElement;
 const system = window.matchMedia('(prefers-color-scheme: dark)');
 const modes = [...document.querySelectorAll('[data-mode]')];
@@ -271,9 +271,9 @@ function selectMode(mode) {
   if (catalog) expand(false);
   $('snippet').textContent = [
     '(', '  set -e', '  f=$(mktemp)', '  trap \'rm -f -- "$f"\' EXIT',
-    '  curl -qfsSL --proto "=https" --proto-redir "=https" https://dreamw0rk.github.io/takt/get.py?v=69764e850a97 -o "$f"',
+    '  curl -qfsSL --proto "=https" --proto-redir "=https" https://dreamw0rk.github.io/takt/get.py?v=3c197bce2b24 -o "$f"',
     '  echo "' + helperHash + '  $f" | sha256sum -c -',
-    '  python3 "$f" ' + action, ')'
+    '  python3 "$f" --language ' + (strings === messages.en ? 'en' : 'ru') + ' ' + action, ')'
   ].join('\n');
 }
 for (const button of modes) button.onclick = () => selectMode(button.dataset.mode);
