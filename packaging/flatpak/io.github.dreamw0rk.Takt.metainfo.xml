@@ -23,12 +23,18 @@
   <categories><category>Utility</category></categories>
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/dreamw0rk/takt/v0.7.0/docs/symbols.png</image>
+      <image>https://raw.githubusercontent.com/dreamw0rk/takt/v0.8.0/docs/symbols.png</image>
       <caption>Find and copy a symbol</caption>
       <caption xml:lang="ru">Поиск и копирование символа</caption>
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.8.0" date="2026-12-29">
+      <description>
+        <p>Pocket collects files, links, images and text. Universal search and the focus timer work without Okolitsa. Host commands still require explicit desktop integration.</p>
+        <p xml:lang="ru">Карман принимает файлы, ссылки, изображения и текст. Поиск и фокус работают без Околицы. Для системных команд нужно явно включить интеграцию.</p>
+      </description>
+    </release>
     <release version="0.7.0" date="2026-12-29">
       <description>
         <p>Takt follows your system language. Choose English or Russian in Settings. Okolitsa can open individual tools directly.</p>

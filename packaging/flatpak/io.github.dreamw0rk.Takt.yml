@@ -21,5 +21,5 @@ modules:
     sources:
       - type: archive
         only-arches: [x86_64]
-        url: https://github.com/dreamw0rk/takt/releases/download/v0.7.0-flatpak.1/takt-0.7.0-alt-root-x86_64.tar.gz
-        sha256: 8697a4f952866844b6bac18cc6609a3c745d364e46da78484cc998a939c12f5a
+        url: https://github.com/dreamw0rk/takt/releases/download/v0.8.0-flatpak.1/takt-0.8.0-alt-root-x86_64.tar.gz
+        sha256: ee71a7349dba12da7cfb992b32df9c3beca57a80fce1117173077e2aeee7edd4
