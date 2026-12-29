@@ -1,4 +1,47 @@
 use super::*;
+// Keep searchable aliases independent of the active UI language.
+fn terms(page: &str) -> &'static str {
+    match page {
+        "general" => {
+            "general language interface locale theme colors shortcuts flatpak основные язык интерфейс тема цвета оформление клавиши"
+        }
+        "home" => "key bindings hotkeys favorites назначения сочетания клавиши избранное",
+        "links" => "quick links bookmarks urls быстрые ссылки закладки",
+        "windows" => "windows layouts niri окна раскладки",
+        "calendar" => "calendar schedule events privacy календарь расписание события",
+        "clipboard" => "clipboard cliphist history буфер обмена история",
+        "emoji" => "symbols emoji emojja skin tone recent смайлы символы эмодзи оттенок недавние",
+        "chat" => {
+            "chat translation translator ai model api key lingva chatta history беседа переводчик модель ии ключ история"
+        }
+        "notes" => "scratchpad notes text черновик заметки текст",
+        "micro" => "mini apps micro tools yaml мини приложения инструменты",
+        "salute" => "poppa confetti fireworks particles салют конфетти частицы фейерверк",
+        "widgets" => "overview widget widga clock memory cpu сводка часы виджеты память нагрузка",
+        _ => "",
+    }
+}
+
+fn matches(terms: &str, query: &str) -> bool {
+    query
+        .split_whitespace()
+        .all(|word| terms.contains(word) || terms.contains(&swap(word)))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn find_preferences_in_either_layout() {
+        assert!(matches(terms("general"), "язык interface"));
+        assert!(matches(terms("general"), "дфтпгфпу"));
+        assert!(matches(terms("clipboard"), "буфер history"));
+        assert!(matches(terms("chat"), "api ключ"));
+        assert!(!matches(terms("calendar"), "language"));
+        assert!(matches(terms("links"), "  "));
+    }
+}
+
 pub fn sidebar(
     nav: &g::Box,
     stack: &g::Stack,
@@ -34,45 +77,110 @@ pub fn sidebar(
                 s.set_visible_child_name(&key)
             }
         });
-        let terms = match *name {
-            "widgets" => "widga часы виджеты память нагрузка",
-            "salute" => "poppa confetti конфетти частицы фейерверк",
-            "emoji" => "emojja смайлы",
-            "chat" => "lingva chatta",
-            _ => "",
-        };
         buttons.push((
-            format!(
-                "{caption} {name} {terms} {}",
-                if *name == "general" {
-                    "language locale язык интерфейса"
-                } else {
-                    ""
-                }
-            )
-            .to_lowercase(),
+            format!("{caption} {name} {}", terms(name)).to_lowercase(),
             b.clone(),
+            name.to_string(),
         ));
         if *name == initial {
             b.set_active(true)
         }
     }
-    if !buttons.iter().any(|(_, b)| b.is_active()) {
+    if !buttons.iter().any(|(_, b, _)| b.is_active()) {
         first.unwrap().set_active(true)
     }
-    query.connect_changed(move |e| {
-        let q = e.text().to_lowercase();
-        let mut chosen = false;
-        for (name, b) in &buttons {
-            let good = name.contains(&q);
-            b.set_visible(good);
-            if good && !chosen && !q.is_empty() {
-                b.set_active(true);
-                chosen = true
+    let empty = col(10);
+    empty.set_halign(Align::Center);
+    empty.set_valign(Align::Center);
+    let mark = icons::tile("takt-search-symbolic", 28);
+    mark.set_halign(Align::Center);
+    empty.append(&mark);
+    let heading = label(tr!("Настройки не найдены", "No matching settings"), "title");
+    heading.set_xalign(0.5);
+    empty.append(&heading);
+    let hint = label(
+        tr!(
+            "Сократите запрос или нажмите Esc",
+            "Try a shorter search or press Esc"
+        ),
+        "muted",
+    );
+    hint.set_xalign(0.5);
+    empty.append(&hint);
+    stack.add_named(&empty, Some("no-results"));
+
+    query.set_icon_from_icon_name(g::EntryIconPosition::Primary, Some("takt-search-symbolic"));
+    query.set_icon_activatable(g::EntryIconPosition::Primary, false);
+    query.set_tooltip_text(Some(tr!(
+        "Поиск настроек · Ctrl F",
+        "Search settings · Ctrl F"
+    )));
+    query.connect_icon_press(|e, pos| {
+        if pos == g::EntryIconPosition::Secondary {
+            e.set_text("");
+            e.grab_focus();
+        }
+    });
+    let keys = g::EventControllerKey::new();
+    keys.set_propagation_phase(g::PropagationPhase::Capture);
+    let options = buttons.clone();
+    keys.connect_key_pressed(move |_, key, _, modifiers| {
+        if !matches!(key, gdk::Key::Up | gdk::Key::Down)
+            || modifiers.contains(gdk::ModifierType::CONTROL_MASK)
+        {
+            return glib::Propagation::Proceed;
+        }
+        let visible: Vec<_> = options.iter().filter(|(_, b, _)| b.is_visible()).collect();
+        if !visible.is_empty() {
+            let n = visible.len();
+            let i = visible
+                .iter()
+                .position(|(_, b, _)| b.is_active())
+                .unwrap_or_default();
+            let step = if key == gdk::Key::Down { 1 } else { n - 1 };
+            visible[(i + step) % n].1.set_active(true);
+        }
+        glib::Propagation::Stop
+    });
+    query.add_controller(keys);
+    let content = stack.clone();
+    query.connect_activate(move |_| {
+        if let Some(page) = content.visible_child() {
+            page.child_focus(g::DirectionType::TabForward);
+        }
+    });
+    let content = stack.clone();
+    query.connect_changed(move |entry| {
+        let q = entry.text().to_lowercase().replace('ё', "е");
+        let q = q.trim();
+        entry.set_icon_from_icon_name(
+            g::EntryIconPosition::Secondary,
+            (!q.is_empty()).then_some("takt-close-symbolic"),
+        );
+        entry.set_icon_tooltip_text(
+            g::EntryIconPosition::Secondary,
+            Some(tr!("Очистить поиск · Esc", "Clear search · Esc")),
+        );
+        for (section, button, _) in &buttons {
+            button.set_visible(matches(section, q));
+        }
+        let selected = buttons
+            .iter()
+            .find(|(_, b, _)| b.is_active() && b.is_visible())
+            .or_else(|| buttons.iter().find(|(_, b, _)| b.is_visible()));
+        if let Some((_, button, page)) = selected {
+            if !button.is_active() {
+                button.set_active(true);
+            } else if content.visible_child_name().as_deref() == Some("no-results") {
+                // Restore the same page even if no toggle event was necessary.
+                content.set_visible_child_name(page);
             }
+        } else {
+            content.set_visible_child_name("no-results");
         }
     });
 }
+
 pub fn bindings(
     apps: &[Item],
     c: &Config,

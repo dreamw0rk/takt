@@ -89,6 +89,7 @@ impl Ui {
         side.set_size_request(216, -1);
         let query = entry(tr!("Поиск настроек", "Search settings"), "");
         query.set_width_chars(14);
+        self.settings_search.set(Some(&query));
         side.append(&query);
         layout.append(&side);
         let stack = g::Stack::new();
@@ -528,6 +529,11 @@ impl Ui {
         controls.append(&title);
         let x = self.clone();
         controls.append(&btn(tr!("Отмена", "Cancel"), "", move || x.back()));
+        save.set_tooltip_text(Some(tr!(
+            "Сохранить настройки · Ctrl S",
+            "Save settings · Ctrl S"
+        )));
+        self.settings_save.set(Some(&save));
         controls.append(&save);
         self.body.append(&controls);
         self.body.append(&g::Separator::new(H));
