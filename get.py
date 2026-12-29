@@ -14,13 +14,13 @@ import tempfile
 
 # Same bytes as the two public GitHub releases. Never install a floating "latest".
 RELEASES = {
-    "takt": ("0.6.3", {
-        "x86_64": "937a919fb570f65aa7cd0adf8b0a5802d60b98d361276b1d5eb95b1f91a3d8aa",
-        "aarch64": "cacdf1eefbe03a6d1ac0d3808a63b26125dbf341bcc37ca315a014690e51faab",
+    "takt": ("0.7.0", {
+        "x86_64": "3681e3194ca8c48c934c6a548004ae90845e27add3b42951a95e35698ef51c9e",
+        "aarch64": "708b2882f7291d7f2fd7638282932aedf54cb815430257b8476987c48d442a77",
     }),
-    "okolitsa-shell": ("6.0.1", {
-        "x86_64": "23025b246148cd22f2b84e470f9ba7400e7c3291d6ef361d99b9f4ba19b985f5",
-        "aarch64": "7d7533452e603fc6d97e215e38298f8e7e731dc028d2a321b21c8828661fbeea",
+    "okolitsa-shell": ("6.2.0", {
+        "x86_64": "39d7bfe6ead7bff2bb45adad9a6bec6e5f098b412d7dee0797bba4f67b5e4561",
+        "aarch64": "0722d188fd34781e407b583fb2bab8c494bb6e61f50e104bc262fd0f6127a8b7",
     }),
 }
 ACTIONS = {
@@ -155,9 +155,9 @@ def run(action, archive):
             detail = ("Сохраняется прежний режим установки." if update else
                       "Профиль получит стили, значки, виджет, меню и пользовательские библиотеки Niti. "
                       "Штатное окно настроек сохранится. Галерея и оформление входа не устанавливаются.")
-            confirm(f"{ACTIONS[action]} 6.0.1. {detail}\nПанель может перезапуститься. Меню — Super + Alt + Пробел.")
+            confirm(f"{ACTIONS[action]} 6.2.0. {detail}\nПанель может перезапуститься. Меню — Super + Alt + Пробел.")
         else:
-            confirm("Такт 0.6.3 добавит ярлык, Super + P и файлы служб пользователя. Модель ИИ отдельно.")
+            confirm("Такт 0.7.0 добавит ярлык, Super + P и файлы служб пользователя. Модель ИИ отдельно.")
     with tempfile.TemporaryDirectory(prefix="takt-") as d:
         folder = package("okolitsa-shell" if plugin else "takt", archive, Path(d))
         if plugin:

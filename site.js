@@ -3,8 +3,8 @@ const $ = id => document.getElementById(id);
 const products = {
   "takt": {
     "repo": "takt",
-    "version": "0.6.3",
-    "sizes": ["20.6", "14.2"],
+    "version": "0.7.0",
+    "sizes": ["21.2", "14.8"],
     "shortcuts": [
       ["Super", "P"],
       ["/"],
@@ -32,8 +32,8 @@ const products = {
   },
   "okolitsa": {
     "repo": "okolitsa-shell",
-    "version": "6.0.1",
-    "sizes": ["19.8", "19.4"],
+    "version": "6.2.0",
+    "sizes": ["20.6", "20.2"],
     "shortcuts": [
       ["Super", "Alt", "Space"],
       ["Super", "G"]
@@ -46,17 +46,26 @@ const products = {
       "apps": "#829ab0",
       "calendar": "#b7d8ef"
     },
-    "highlights": ["grid", "control", "themes"]
+    "highlights": ["grid", "control", "themes"],
+    "englishImages": {
+      "menu": "#7e96a9",
+      "takt-tools": "#7e96a9",
+      "themes": "#7e96a9",
+      "control": "#94b4bc",
+      "apps": "#7e96a9",
+      "language": "#7e96a9"
+    },
+    "englishHighlights": ["takt-tools", "control", "themes"]
   }
 };
-const helperHash = '5bca342816705cb43302d7b855ceb24ab08a347162fb108866c3d4df96c85c45';
+const helperHash = '69764e850a97ca68986eccdff1fcf1669b3c95e4d1451a303889a4f5aa4b4544';
 const root = document.documentElement;
 const system = window.matchMedia('(prefers-color-scheme: dark)');
 const modes = [...document.querySelectorAll('[data-mode]')];
 const viewer = $('viewer');
 const pad = n => String(n).padStart(2,'0');
 const releaseRoot = 'https://github.com/dreamw0rk/';
-let current, slides, index, timer, strings;
+let current, slides, index, timer, strings, highlights;
 
 const languageButtons = document.querySelectorAll('[data-lang]');
 const coverPath = id => 'assets/' + id + (root.lang === 'en' ? '-cover.en.svg' : '-cover.svg');
@@ -74,7 +83,6 @@ function translatePage(language) {
     button.setAttribute('aria-pressed', String(button.dataset.lang === language));
   }
   for (const id of Object.keys(products)) $(id + '-name').textContent = strings[id].name;
-  $('language-note').hidden = language !== 'en';
   closeMenu();
 }
 
@@ -115,11 +123,15 @@ $('theme').onclick = () => {
 };
 system.addEventListener('change',() => { if (!root.dataset.theme) changeTheme(); });
 
+function screenshotPath(file) {
+  return (root.lang === 'en' ? 'assets/en/' : 'assets/') + file + '.png';
+}
+
 function imageAt(n) {
   const images = slides;
   index = (n + images.length) % images.length;
   const [file,title,bg,alt] = images[index];
-  const path = 'assets/' + file + '.png';
+  const path = screenshotPath(file);
   $('screen').src = path;
   $('screen').alt = alt;
   $('enlarge').style.backgroundColor = bg;
@@ -144,21 +156,21 @@ function toggleGallery(more) {
   const num = items.length;
   $('all').setAttribute('aria-expanded',String(more));
   $('all').querySelector('span').textContent = more ? strings.collapse : strings.all + ' (' + num + ')';
-  for (const el of items) el.hidden = !more && !products[current].highlights.includes(el.dataset.file);
+  for (const el of items) el.hidden = !more && !highlights.includes(el.dataset.file);
 }
 function buildGallery(expanded) {
   const buttons = slides.map(([file,title,bg,alt],n) => {
     const button = document.createElement('button');
     button.className = 'shot';
     button.dataset.file = file;
-    if (file === products[current].highlights[0]) button.classList.add('featured');
+    if (file === highlights[0]) button.classList.add('featured');
     const frame = document.createElement('span');
     frame.style.backgroundColor = bg;
     const img = document.createElement('img');
     img.loading = 'lazy';
     img.decoding = 'async';
     img.alt = alt;
-    img.src = 'assets/' + file + '.png';
+    img.src = screenshotPath(file);
     frame.append(img);
     const caption = document.createElement('span');
     caption.textContent = title;
@@ -259,7 +271,7 @@ function selectMode(mode) {
   if (catalog) expand(false);
   $('snippet').textContent = [
     '(', '  set -e', '  f=$(mktemp)', '  trap \'rm -f -- "$f"\' EXIT',
-    '  curl -qfsSL --proto "=https" --proto-redir "=https" https://dreamw0rk.github.io/takt/get.py -o "$f"',
+    '  curl -qfsSL --proto "=https" --proto-redir "=https" https://dreamw0rk.github.io/takt/get.py?v=69764e850a97 -o "$f"',
     '  echo "' + helperHash + '  $f" | sha256sum -c -',
     '  python3 "$f" ' + action, ')'
   ].join('\n');
@@ -290,19 +302,20 @@ function render(id) {
   document.querySelector('meta[name=description]').content = p.subtitle + '. ' + p.lead;
   document.querySelector('meta[property="og:title"]').content = document.title;
   document.querySelector('meta[property="og:description"]').content = p.lead;
-  document.querySelector('meta[property="og:image"]').content = new URL('assets/' + (plugin ? 'menu' : 'actions') + '.png', location.href);
+  document.querySelector('meta[property="og:image"]').content = new URL(screenshotPath(plugin ? 'menu' : 'actions'), location.href);
   for (const link of document.querySelectorAll('link[hreflang]')) {
     link.href = '?lang=' + link.hreflang + (plugin ? '&project=okolitsa' : '');
   }
   $('cover').src = coverPath(id);
   document.querySelector('link[rel=icon]').href = 'assets/' + id + '.svg';
   $('title').textContent = p.name;
-  $('release').textContent = 'v' + (plugin ? '6.1.0' : product.version);
-  $('release').href = plugin ? $('source').textContent + '/releases/tag/v6.1.0' : repo + '/releases/tag/v' + product.version;
+  $('release').textContent = 'v' + product.version;
+  $('release').href = (plugin ? $('source').textContent : repo) + '/releases/tag/v' + product.version;
   $('release').setAttribute('aria-label', strings.release + ' ' + $('release').textContent);
   $('flatpak').hidden = plugin;
   $('themes').hidden = !plugin;
   $('bundle-note').textContent = p.bundle;
+  $('language-note').textContent = p.languageNote;
   $('repo').href = repo;
   const docs = repo + '/blob/main/docs/';
   const quickstart = docs + 'quickstart.en.md';
@@ -310,7 +323,7 @@ function render(id) {
   $('manual').textContent = english && plugin ? strings.manualRussian : strings.manual;
   $('guide').href = english ? quickstart : docs + 'guide.md';
   if (plugin) {
-    $('niti-guide').href = english ? quickstart + '#install-from-the-niti-catalog' : repo + '/tree/niti-6.1.0/packaging/niti';
+    $('niti-guide').href = english ? quickstart + '#install-from-the-niti-catalog' : repo + '/tree/niti-6.2.0/packaging/niti';
   }
   $('license').href = repo + '/blob/main/' + (plugin ? 'NOTICE' : 'LICENSE');
   $('license').textContent = plugin ? 'GPL-3.0-or-later' : '0BSD';
@@ -322,7 +335,7 @@ function render(id) {
   }
   $('report').href = repo + '/issues/new?' + new URLSearchParams({
     title: '[' + (plugin ? 'Niti' : product.version) + '] ',
-    body: [strings.version + ' — ' + p.name + ' ' + (plugin ? strings.pluginVersion : product.version), ...strings.report].join('\n\n')
+    body: [strings.version + ' — ' + p.name + ' ' + product.version, ...strings.report].join('\n\n')
   });
   for (const target of ['subtitle','tagline','lead','needs','changes','rollback']) $(target).textContent = p[target];
   $('keys').replaceChildren();
@@ -353,11 +366,15 @@ function render(id) {
   selectMode(mode || (plugin ? 'niti' : 'try'));
   updateTheme();
   const first = plugin ? 'menu' : darkAppearance() ? 'selecta-dark' : 'selecta';
-  const order = sameProject ? slides.map(([key]) => key) : [first, ...product.highlights];
-  const keys = [...new Set([...order, ...Object.keys(product.images)])];
+  const images = english && product.englishImages ? product.englishImages : product.images;
+  highlights = english && product.englishHighlights ? product.englishHighlights : product.highlights;
+  // Preserve the position when switching languages, including localized alternatives.
+  const lead = sameProject ? slides[0][0] : first;
+  const keys = [...new Set([lead, ...highlights, ...Object.keys(images)])];
   slides = keys.map(file => {
     const [title,alt] = p.images[file];
-    return [file,title,product.images[file],alt];
+    const color = english && file === 'widget' ? '#1c282c' : images[file];
+    return [file,title,color,alt];
   });
   buildGallery(expanded);
   imageAt(slideIndex);

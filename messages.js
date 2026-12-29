@@ -69,7 +69,6 @@ const messages = {
     "tryTakt": "Попробовать «Такт»",
     "seeOkolitsa": "Посмотреть «Околицу»",
     "version": "Версия приложения или виджета",
-    "pluginVersion": "(6.1.0 или 6.0.1)",
     "report": [
       "Версия ALT и Niri",
       "Архитектура (uname -m)",
@@ -80,10 +79,11 @@ const messages = {
     ],
     "takt": {
       "name": "Такт",
+      "languageNote": "Язык интерфейса можно сменить в «Настройки → Основные».",
       "tagline": "Поиск и быстрые команды",
       "subtitle": "Лаунчер для ALT Atomic Niri",
       "lead": "Открывайте приложения, ищите окна, смотрите расписание и делайте заметки с клавиатуры.",
-      "bundle": "Нативная версия 0.6.3 для ALT Atomic Niri. Скачайте архив и SHA256SUMS в одну папку, затем следуйте инструкции.",
+      "bundle": "Нативная версия 0.7.0 для ALT Atomic Niri. Скачайте архив и SHA256SUMS в одну папку, затем следуйте инструкции.",
       "try": "Выполните команду в терминале Niri для запуска без установки. Нажмите Esc для выхода. Заметки и настройки могут сохраниться.",
       "install": "Выполните команду в терминале и подтвердите установку или обновление. «Такт» добавит ярлык и сочетание Super + P. Модель ИИ загружается отдельно.",
       "remove": "Запустите команду в терминале и подтвердите удаление. «Такт» уберёт ярлык, службы и сочетание Super + P. Заметки и настройки сохранятся.",
@@ -122,19 +122,20 @@ const messages = {
     "okolitsa": {
       "niti": "В настройках Niri выберите «Расширения → Добавить плагин по ссылке». Вставьте адрес и сверьте отпечаток ключа.",
       "name": "Околица",
+      "languageNote": "Выбор языка доступен в виджете и в настройках командного меню.",
       "tagline": "Панель, меню и избранное",
       "subtitle": "Оформление для ALT Atomic Niri",
       "lead": "Плагин для Niti. Настраивайте каждый из 14 компонентов отдельно и сохраняйте свою палитру.",
-      "bundle": "Комплект 6.0.1 для ручной установки без виджета управления. Если нужен подписанный виджет 6.1.0, выберите «Через Niti» выше.",
-      "install": "Помощник установит профиль 6.0.1 или обновит его без смены режима. При первой установке сохраняется штатное окно настроек. Панель и сетка могут перезапуститься.",
+      "bundle": "Комплект 6.2.0 для ручной установки без виджета управления. Если нужен подписанный виджет 6.2.0, выберите «Через Niti» выше.",
+      "install": "Помощник установит профиль 6.2.0 или обновит его без смены режима. При первой установке сохраняется штатное окно настроек. Панель и сетка могут перезапуститься.",
       "remove": "Команда удалит оформление из профиля. Панель перезапустится. Сам виджет отключите и удалите через «Расширения» в Niri. Галерея останется.",
       "tests": [
         "Откройте меню через Super + Alt + Пробел и найдите «Настройки».",
         "Нажмите Super + G. Проверьте подписи приложений и работу избранного по Ctrl + D.",
-        "Смените светлое оформление на тёмное и проверьте значки. Верните свою тему."
+        "Если установлен «Такт», выделите его в командном меню и нажмите стрелку вправо для выбора инструмента."
       ],
       "needs": "Сборка рассчитана на NitiVala 7d88b11 и NiriSettings b391763 с пакетами ALT Sisyphus от 26.12.2026. Нужны запущенная панель Niti, NitiPluginReg, libpeas 2, Dart Sass, PyGObject и GTK 4. Проверка зависимостей не гарантирует совместимость с другой версией Niti.",
-      "changes": "После установки нажмите кнопку с тремя ползунками на панели. Виджет 6.1.0 открывает командное меню сразу. Подключение оформления требует отдельного подтверждения. Виджет запрашивает доступ к файлам профиля, сеансовой шине D-Bus и запуску команд. Через терминал устанавливается профиль 6.0.1 со штатным окном настроек Niti.",
+      "changes": "После установки нажмите кнопку с тремя ползунками на панели. Если оформление уже подключено, выберите «Обновить». Виджет 6.2.0 открывает командное меню сразу. Подключение оформления требует отдельного подтверждения. Виджет запрашивает доступ к файлам профиля, сеансовой шине D-Bus и запуску команд. Через терминал устанавливается профиль 6.2.0 со штатным окном настроек Niti.",
       "rollback": "Для временного отключения выполните ~/.local/bin/okolitsa-shell off. Включить обратно можно через ~/.local/bin/okolitsa-shell on. В виджете нажмите «Удалить оформление», затем отключите и удалите сам виджет в разделе «Расширения». Для установки через терминал используйте команду удаления ниже.",
       "shortcuts": ["Команды", "Сетка"],
       "images": {
@@ -216,7 +217,6 @@ const messages = {
     "tryTakt": "Try Takt",
     "seeOkolitsa": "Explore Okolitsa",
     "version": "App or widget version",
-    "pluginVersion": "(6.1.0 or 6.0.1)",
     "report": [
       "ALT and Niri versions",
       "CPU architecture (uname -m)",
@@ -227,10 +227,11 @@ const messages = {
     ],
     "takt": {
       "name": "Takt",
+      "languageNote": "Change the interface language in Settings → General.",
       "tagline": "Search and quick actions",
       "subtitle": "Launcher for ALT Atomic Niri",
       "lead": "Launch apps, find windows, check your schedule and take notes without leaving the keyboard.",
-      "bundle": "Native build 0.6.3 for ALT Atomic Niri. Save the archive and SHA256SUMS in the same folder, then follow the installation instructions.",
+      "bundle": "Native build 0.7.0 for ALT Atomic Niri. Save the archive and SHA256SUMS in the same folder, then follow the installation instructions.",
       "try": "Run the command in a Niri terminal to try Takt without installing it. Press Esc to quit. Notes and settings may be saved.",
       "install": "Run the command in a terminal. Enter y to confirm the installation or update. Takt adds an app entry and the Super + P shortcut. Download the optional AI model separately.",
       "remove": "Run the command in a terminal. Enter y to confirm removal. Takt removes its app entry, services and Super + P shortcut. Your notes and settings stay in place.",
@@ -268,29 +269,30 @@ const messages = {
     },
     "okolitsa": {
       "name": "Okolitsa",
+      "languageNote": "Change the language in the widget or under Settings in the command menu.",
       "tagline": "Panel, menus and favorites",
       "subtitle": "Desktop styling for ALT Atomic Niri",
       "lead": "Use this Niti extension to style 14 desktop components individually while keeping your current color palette.",
       "niti": "In Niri Settings, open Extensions → Add plugin by link. Paste the URL and verify the key fingerprint before installing.",
-      "bundle": "Version 6.0.1 installs the desktop profile without the control widget. For the signed 6.1.0 widget, choose “Via Niti” above.",
-      "install": "Enter y to install profile 6.0.1 or update it in its current mode. A fresh install keeps the standard settings window. The panel and app grid may restart.",
+      "bundle": "Version 6.2.0 installs the desktop profile without the control widget. For the signed 6.2.0 widget, choose “Via Niti” above.",
+      "install": "Enter y to install profile 6.2.0 or update it in its current mode. A fresh install keeps the standard settings window. The panel and app grid may restart.",
       "remove": "Enter y to remove the desktop styling and restart the panel. Disable and remove the widget separately in Niri Settings → Extensions. The theme gallery stays installed.",
       "tests": [
         "Press Super + Alt + Space to open the menu and look for Settings.",
         "Press Super + G to check the app labels. Use Ctrl + D to add or remove a favorite.",
-        "Switch from the light theme to the dark one, check the icons, then restore your theme."
+        "If Takt is installed, highlight it in the command menu and press Right to open its tools."
       ],
       "needs": "This build targets NitiVala 7d88b11 and NiriSettings b391763 with ALT Sisyphus packages from December 26, 2026. It requires a running Niti panel, NitiPluginReg, libpeas 2, Dart Sass, PyGObject and GTK 4. Other versions of Niti may be incompatible even if the dependency check passes.",
-      "changes": "Click the sliders icon on the panel after installation. Widget 6.1.0 opens the command menu immediately. Applying the desktop profile takes a separate confirmation. The widget requests access to profile files, the D-Bus session bus and command execution. Terminal installation uses profile 6.0.1 with the standard Niti settings window.",
+      "changes": "Click the sliders icon on the panel after installation. Choose Update if you already use the profile. Widget 6.2.0 opens the command menu immediately. Applying the desktop profile takes a separate confirmation. The widget requests access to profile files, the D-Bus session bus and command execution. Terminal installation uses profile 6.2.0 with the standard Niti settings window.",
       "rollback": "To pause styling, run ~/.local/bin/okolitsa-shell off. Run ~/.local/bin/okolitsa-shell on to restore it. To uninstall, choose Remove styling in the widget, then disable and remove the widget under Extensions. For a terminal installation, use the uninstall command below.",
       "shortcuts": ["Commands", "Grid"],
       "images": {
         "menu": ["Command menu", "Command search and shortcuts to desktop settings"],
-        "grid": ["App grid", "Pinned apps and icons in the Everforest theme"],
+        "takt-tools": ["Takt tools", "Shortcuts to the launcher, scratchpad, chat, translation and other Takt tools"],
         "themes": ["Theme picker", "Color palettes from the optional Omarchy collection"],
-        "control": ["Appearance controls", "Widget with fourteen switches for desktop components"],
+        "control": ["Appearance controls", "Okolitsa 6.2.0 language selector, update button and desktop component switches"],
         "apps": ["Favorites", "Favorite apps and their shortcuts in the command menu"],
-        "calendar": ["Calendar", "Events, mail and a monthly calendar in the light theme"]
+        "language": ["Interface language", "Choose System default, Russian or English in the command menu"]
       }
     }
   }
