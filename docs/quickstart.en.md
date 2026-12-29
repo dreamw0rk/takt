@@ -12,7 +12,7 @@ Original files stay in place. Images and text may need private temporary files f
 
 ## Preview · Command search
 
-Type `>` in search to see commands. Try `> theme nord`, `> wallpaper`, `> focus 45`, `> focus stop` or `> updates`. Desktop actions require the updated Okolitsa profile and a Niti session. The focus timer preserves an existing Do Not Disturb setting. The theme gallery is optional.
+Type `>` in search for commands. Try `> wallpaper`, `> focus 45`, `> focus stop` or `> updates`. Takt handles system commands and focus independently. The optional Okolitsa profile adds theme and wallpaper actions such as `> theme nord`. Focus uses the Niti notification service and user systemd. It preserves an existing Do Not Disturb setting and recognizes an older active Okolitsa timer. Use `takt focus status` to check the current session.
 
 Open the palette with `takt commands` or Ctrl + K → Commands. Use `> tomorrow` for the next day. Choose `> translate` or `> explain` to insert selected text for review. The selection is never sent automatically. Limited Flatpak sessions use Takt’s own commands only.
 

@@ -104,7 +104,17 @@ Icon={app_id}
 Terminal=false
 Categories=Utility;
 Keywords=Takt;Ting;Launcher;
-Actions=Pocket;
+Actions=Search;Focus;Pocket;
+
+[Desktop Action Search]
+Name=Search
+Name[ru]=Поиск
+Exec="{app}" search
+
+[Desktop Action Focus]
+Name=Focus
+Name[ru]=Фокус
+Exec="{app}" commands focus
 
 [Desktop Action Pocket]
 Name=Pocket

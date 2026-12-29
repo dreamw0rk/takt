@@ -18,6 +18,8 @@ jobs:
         run: cargo metadata --locked --offline --no-deps --format-version 1 > /dev/null
       - name: Документация, скрипты и значки
         run: python3 packaging/check.py
+      - name: Поиск и управление фокусом
+        run: python3 -B test-session.py
   native-release:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest

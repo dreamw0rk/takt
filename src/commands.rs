@@ -86,13 +86,13 @@ fn parse(bytes: &[u8]) -> Vec<Item> {
                 tr!("Уведомления", "Notifications")
             } else if row.id.starts_with("settings/") {
                 tr!("Настройки Niri", "Niri Settings")
-            } else {
+            } else if row.id.starts_with("wall/") {
                 tr!("Околица", "Okolitsa")
+            } else {
+                tr!("Рабочий стол", "Desktop")
             };
-            let mut item =
-                Item::new(name, icon_for(&row.icon), &format!("desk:{}", row.id), hint).tags(
-                    &format!("{} {} {} околица okolitsa", row.ru, row.en, row.keywords),
-                );
+            let mut item = Item::new(name, icon_for(&row.icon), &format!("desk:{}", row.id), hint)
+                .tags(&format!("{} {} {}", row.ru, row.en, row.keywords));
             if row.id == "timer/stop" && row.remaining > 0 {
                 item.hint = tr_format!("Осталось {} мин", "{} min left", row.remaining);
             }
@@ -115,22 +115,75 @@ fn parse(bytes: &[u8]) -> Vec<Item> {
         .collect()
 }
 
-fn call(id: Option<&str>) -> Option<Vec<u8>> {
-    let path = home().join(".local/share/okolitsa-shell/desktop_commands.py");
-    if !path.is_file() {
-        return None;
-    }
-    let mut args = vec!["-I", "-B", path.to_str()?];
-    match id {
-        None => args.push("list"),
-        Some(id) if valid_id(id) => args.extend(["run", id]),
+// Both builds execute the same embedded host adapter. Only a validated ID is
+// sent on activation. The theme provider never receives the user's query.
+const SESSION: &str = concat!(
+    include_str!("session.py"),
+    "\nraise SystemExit(main(sys.argv[1:], r'''",
+    include_str!("focus_worker.py"),
+    "'''))\n"
+);
+
+fn call(request: &str) -> Option<Vec<u8>> {
+    let mut args = vec!["-I", "-B", "-c", SESSION];
+    match request {
+        "list" | "themes" => args.push(request),
+        id if valid_id(id) => args.extend(["run", id, if i18n::english() { "en" } else { "ru" }]),
         _ => return None,
     }
     run("python3", &args, None)
 }
 
-pub fn desktop() -> Vec<Item> {
-    call(None).map_or_else(Vec::new, |bytes| parse(&bytes))
+fn desktop(source: &str) -> Vec<Item> {
+    let themes = source == "themes";
+    let mut items = call(source).map_or_else(Vec::new, |bytes| parse(&bytes));
+    items.retain(|row| {
+        themes == (row.action.starts_with("desk:theme/") || row.action.starts_with("desk:wall/"))
+    });
+    items
+}
+
+pub fn diagnostics() {
+    for source in ["list", "themes"] {
+        for item in desktop(source) {
+            println!("{}", item.action);
+        }
+    }
+}
+
+pub fn focus_cli(args: &[String]) -> glib::ExitCode {
+    let arg = match args {
+        [] => "status",
+        [arg] => arg.as_str(),
+        _ => return 2.into(),
+    };
+    if !matches!(arg, "stop" | "status")
+        && !(arg.len() <= 3
+            && arg.bytes().all(|b| b.is_ascii_digit())
+            && arg.parse::<u16>().is_ok_and(|v| (1..=180).contains(&v)))
+    {
+        eprintln!(
+            "{}",
+            tr!(
+                "Укажите 1–180 минут, status или stop",
+                "Use 1–180 minutes, status or stop"
+            )
+        );
+        return 2.into();
+    }
+    if let Some(result) = call(&format!("timer/{arg}")) {
+        print!("{}", String::from_utf8_lossy(&result));
+        0.into()
+    } else {
+        eprintln!(
+            "{}",
+            tr!(
+                "Фокус недоступен. Проверьте Niti, службу пользователя и текущий таймер.",
+                "Focus unavailable. Check Niti, your user session and any active timer."
+            )
+        );
+        1.into()
+    }
 }
 
 pub fn builtin() -> Vec<Item> {
@@ -251,7 +304,14 @@ pub fn duration(base: &[Item], text: &str) -> Option<Vec<Item>> {
     if !matches!(first, "focus" | "фокус") {
         return None;
     }
-    let raw = tokens.next()?;
+    let Some(raw) = tokens.next() else {
+        return Some(
+            base.iter()
+                .filter(|x| x.action.starts_with("desk:timer/"))
+                .cloned()
+                .collect(),
+        );
+    };
     if matches!(raw, "stop" | "стоп" | "off") && tokens.next().is_none() {
         return Some(
             base.iter()
@@ -287,29 +347,34 @@ impl Ui {
         }
     }
     pub fn load_desktop(self: &App, entry: &g::Entry) {
-        let u = self.clone();
-        let input = entry.downgrade();
-        background(desktop, move |items| {
-            if items.is_empty() {
-                return;
-            }
-            let Some(e) = input.upgrade() else { return };
-            if u.input.borrow().as_ref() != Some(&e) || u.here() != "search" {
-                return;
-            }
-            let cursor = u.cursor.get();
-            let selected = u.rows.borrow().get(cursor).map(|r| r.action.clone());
-            u.base.borrow_mut().extend(items);
-            u.filter(e.text().as_str());
-            if cursor > 0
-                && let Some(action) = selected
-            {
-                let idx = u.rows.borrow().iter().position(|r| r.action == action);
-                if let Some(i) = idx {
-                    u.select(i)
-                }
-            }
-        });
+        for source in ["list", "themes"] {
+            let u = self.clone();
+            let input = entry.downgrade();
+            background(
+                move || desktop(source),
+                move |items| {
+                    if items.is_empty() {
+                        return;
+                    }
+                    let Some(e) = input.upgrade() else { return };
+                    if u.input.borrow().as_ref() != Some(&e) || u.here() != "search" {
+                        return;
+                    }
+                    let cursor = u.cursor.get();
+                    let selected = u.rows.borrow().get(cursor).map(|r| r.action.clone());
+                    u.base.borrow_mut().extend(items);
+                    u.filter(e.text().as_str());
+                    if cursor > 0
+                        && let Some(action) = selected
+                    {
+                        let idx = u.rows.borrow().iter().position(|r| r.action == action);
+                        if let Some(i) = idx {
+                            u.select(i)
+                        }
+                    }
+                },
+            );
+        }
     }
 
     pub fn desktop_action(self: &App, id: &str) {
@@ -322,7 +387,7 @@ impl Ui {
         self.win.set_visible(false);
         let u = self.clone();
         background(
-            move || call(Some(&action)).is_some(),
+            move || call(&action).is_some(),
             move |ok| {
                 if ok {
                     u.close()
@@ -412,6 +477,13 @@ mod tests {
     #[test]
     fn timer_arguments_are_bounded() {
         let base = [Item::new("Focus", "", "desk:timer/25", "")];
+        assert_eq!(duration(&base, "фокус").unwrap()[0].action, "desk:timer/25");
+        let running = [Item::new("End focus", "", "desk:timer/stop", "")];
+        for q in ["focus", "фокус стоп", "focus stop"] {
+            assert_eq!(duration(&running, q).unwrap()[0].action, "desk:timer/stop");
+        }
+        assert!(duration(&running, "focus 30").unwrap().is_empty());
+        assert!(duration(&[], "focus").unwrap().is_empty());
         for q in ["focus 1", "фокус 45", "focus 180"] {
             assert_eq!(duration(&base, q).unwrap().len(), 1)
         }
