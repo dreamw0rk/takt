@@ -108,35 +108,49 @@ fn elapsed(data: &str) -> String {
     };
     let mins = seconds as u64 / 60;
     if mins >= 1440 {
-        format!("{} д {} ч", mins / 1440, (mins % 1440) / 60)
+        tr_format!("{} д {} ч", "{} d {} h", mins / 1440, (mins % 1440) / 60)
     } else {
-        format!("{} ч {:02} мин", mins / 60, mins % 60)
+        tr_format!("{} ч {:02} мин", "{} h {:02} min", mins / 60, mins % 60)
     }
 }
-const DAYS: [&str; 7] = [
-    "Понедельник",
-    "Вторник",
-    "Среда",
-    "Четверг",
-    "Пятница",
-    "Суббота",
-    "Воскресенье",
-];
-const SHORT: [&str; 7] = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
-const MONTH: [&str; 12] = [
-    "января",
-    "февраля",
-    "марта",
-    "апреля",
-    "мая",
-    "июня",
-    "июля",
-    "августа",
-    "сентября",
-    "октября",
-    "ноября",
-    "декабря",
-];
+fn days() -> [&'static str; 7] {
+    [
+        tr!("Понедельник", "Monday"),
+        tr!("Вторник", "Tuesday"),
+        tr!("Среда", "Wednesday"),
+        tr!("Четверг", "Thursday"),
+        tr!("Пятница", "Friday"),
+        tr!("Суббота", "Saturday"),
+        tr!("Воскресенье", "Sunday"),
+    ]
+}
+fn short_days() -> [&'static str; 7] {
+    [
+        tr!("Пн", "Mo"),
+        tr!("Вт", "Tu"),
+        tr!("Ср", "We"),
+        tr!("Чт", "Th"),
+        tr!("Пт", "Fr"),
+        tr!("Сб", "Sa"),
+        tr!("Вс", "Su"),
+    ]
+}
+fn month() -> [&'static str; 12] {
+    [
+        tr!("января", "January"),
+        tr!("февраля", "February"),
+        tr!("марта", "March"),
+        tr!("апреля", "April"),
+        tr!("мая", "May"),
+        tr!("июня", "June"),
+        tr!("июля", "July"),
+        tr!("августа", "August"),
+        tr!("сентября", "September"),
+        tr!("октября", "October"),
+        tr!("ноября", "November"),
+        tr!("декабря", "December"),
+    ]
+}
 fn monday(d: NaiveDate) -> NaiveDate {
     d - Days::new(d.weekday().num_days_from_monday() as u64)
 }
@@ -191,7 +205,7 @@ fn card(layout: &Layout) -> g::Box {
     week.set_homogeneous(true);
     week.set_valign(Align::Center);
     let mut numbers = vec![];
-    for name in SHORT {
+    for name in short_days() {
         let pair = col(3);
         pair.add_css_class("week-cell");
         let word = label(name, "week-key");
@@ -203,8 +217,22 @@ fn card(layout: &Layout) -> g::Box {
         week.append(&pair);
         numbers.push((day, pair))
     }
-    let (processor, cpu_label, cpu_track) = usage_meter(if row { "ЦП" } else { "Процессор" }, row);
-    let (memory_bar, ram_label, ram_track) = usage_meter(if row { "ОЗУ" } else { "Память" }, row);
+    let (processor, cpu_label, cpu_track) = usage_meter(
+        if row {
+            tr!("ЦП", "CPU")
+        } else {
+            tr!("Процессор", "Processor")
+        },
+        row,
+    );
+    let (memory_bar, ram_label, ram_track) = usage_meter(
+        if row {
+            tr!("ОЗУ", "RAM")
+        } else {
+            tr!("Память", "Memory")
+        },
+        row,
+    );
     let metrics = if row { col(3) } else { col(11) };
     metrics.set_valign(Align::Center);
     metrics.append(&processor);
@@ -212,7 +240,7 @@ fn card(layout: &Layout) -> g::Box {
     let power = if row { col(3) } else { line(10) };
     power.set_valign(Align::Center);
     let uptime = label("", "metric-value");
-    let up_title = label("В работе", "metric-name");
+    let up_title = label(tr!("В работе", "Uptime"), "metric-name");
     up_title.set_hexpand(true);
     power.append(&up_title);
     power.append(&uptime);
@@ -228,7 +256,10 @@ fn card(layout: &Layout) -> g::Box {
         }
     }
     if first {
-        card.append(&label("Выберите блоки справа", "muted"))
+        card.append(&label(
+            tr!("Выберите блоки справа", "Choose blocks on the right"),
+            "muted",
+        ))
     }
     let layout = layout.clone();
     let prev = Cell::new(None::<Cpu>);
@@ -249,9 +280,9 @@ fn card(layout: &Layout) -> g::Box {
             let idx = d.weekday().num_days_from_monday() as usize;
             date.set_text(&format!(
                 "{}, {} {}",
-                if row { SHORT[idx] } else { DAYS[idx] },
+                if row { short_days()[idx] } else { days()[idx] },
                 d.day(),
-                MONTH[d.month0() as usize]
+                month()[d.month0() as usize]
             ));
             for (i, (day, pair)) in numbers.iter().enumerate() {
                 let value = start + Days::new(i as u64);
@@ -347,7 +378,7 @@ pub fn run() -> glib::ExitCode {
                 && let Ok(bytes) = fs::read(&file)
                 && let Ok(c) = serde_json::from_slice::<Config>(&bytes)
             {
-                if c.summary != layout && c.summary.any_enabled() {
+                if (i18n::apply(c.ui_language) || c.summary != layout) && c.summary.any_enabled() {
                     place(&w, &c.summary);
                     layout = c.summary
                 }
@@ -368,18 +399,20 @@ impl Editor {
         self.state.borrow().clone()
     }
 }
-const NAMES: [&str; 4] = [
-    "Часы и дата",
-    "Неделя",
-    "Процессор и память",
-    "Время работы",
-];
+fn names() -> [&'static str; 4] {
+    [
+        tr!("Часы и дата", "Clock and date"),
+        tr!("Неделя", "Week"),
+        tr!("Процессор и память", "CPU and memory"),
+        tr!("Время работы", "Uptime"),
+    ]
+}
 fn rows(parent: &g::Box, state: &Rc<RefCell<Layout>>, refresh: &Rc<dyn Fn()>) {
     clear(parent);
     let order = state.borrow().blocks();
     for (i, id) in order.into_iter().enumerate() {
         let row = line(7);
-        let check = g::CheckButton::with_label(NAMES[id as usize]);
+        let check = g::CheckButton::with_label(names()[id as usize]);
         check.set_hexpand(true);
         check.set_active(state.borrow().visible(id));
         row.append(&check);
@@ -399,8 +432,16 @@ fn rows(parent: &g::Box, state: &Rc<RefCell<Layout>>, refresh: &Rc<dyn Fn()>) {
             render()
         });
         for (icon, title, down) in [
-            ("takt-up-symbolic", "Поднять блок", false),
-            ("takt-down-symbolic", "Опустить блок", true),
+            (
+                "takt-up-symbolic",
+                tr!("Поднять блок", "Move block up"),
+                false,
+            ),
+            (
+                "takt-down-symbolic",
+                tr!("Опустить блок", "Move block down"),
+                true,
+            ),
         ] {
             let b = g::Button::from_icon_name(icon);
             b.add_css_class("order-button");
@@ -427,7 +468,10 @@ fn rows(parent: &g::Box, state: &Rc<RefCell<Layout>>, refresh: &Rc<dyn Fn()>) {
 pub fn editor(body: &g::Box, c: &Config) -> Editor {
     let state = Rc::new(RefCell::new(c.summary.clone()));
     body.add_css_class("fx-page");
-    let enabled = g::CheckButton::with_label("Показывать сводку на рабочем столе");
+    let enabled = g::CheckButton::with_label(tr!(
+        "Показывать сводку на рабочем столе",
+        "Show overview on the desktop"
+    ));
     enabled.set_active(c.widget);
     let top = line(10);
     top.add_css_class("preview-toggle");
@@ -452,21 +496,24 @@ pub fn editor(body: &g::Box, c: &Config) -> Editor {
     controls.append(&group);
     controls.append(&options);
     body.append(&controls);
-    let style = g::DropDown::from_strings(&["Карточка", "Строка"]);
+    let style = g::DropDown::from_strings(&[tr!("Карточка", "Card"), tr!("Строка", "Row")]);
     style.set_selected(c.summary.row as u32);
     let position = g::DropDown::from_strings(&[
-        "Сверху слева",
-        "Сверху по центру",
-        "Сверху справа",
-        "Слева",
-        "По центру",
-        "Справа",
-        "Снизу слева",
-        "Снизу по центру",
-        "Снизу справа",
+        tr!("Сверху слева", "Top left"),
+        tr!("Сверху по центру", "Top center"),
+        tr!("Сверху справа", "Top right"),
+        tr!("Слева", "Left"),
+        tr!("По центру", "Center"),
+        tr!("Справа", "Right"),
+        tr!("Снизу слева", "Bottom left"),
+        tr!("Снизу по центру", "Bottom center"),
+        tr!("Снизу справа", "Bottom right"),
     ]);
     position.set_selected(c.summary.corner.min(8));
-    for (title, field) in [("Вид", &style), ("Положение", &position)] {
+    for (title, field) in [
+        (tr!("Вид", "View"), &style),
+        (tr!("Положение", "Position"), &position),
+    ] {
         let bar = line(6);
         let l = label(title, "");
         l.set_hexpand(true);
@@ -477,7 +524,7 @@ pub fn editor(body: &g::Box, c: &Config) -> Editor {
         options.append(&bar)
     }
     let bar = line(6);
-    bar.append(&label("Отступ", ""));
+    bar.append(&label(tr!("Отступ", "Margin"), ""));
     let margin = g::Scale::with_range(H, 0., 120., 4.);
     margin.set_hexpand(true);
     margin.set_draw_value(true);
@@ -488,7 +535,7 @@ pub fn editor(body: &g::Box, c: &Config) -> Editor {
     margin.set_format_value_func(|_, v| format!("{} px", v as u32));
     bar.append(&margin);
     options.append(&bar);
-    let seconds = g::CheckButton::with_label("Показывать секунды");
+    let seconds = g::CheckButton::with_label(tr!("Показывать секунды", "Show seconds"));
     seconds.set_active(c.summary.seconds);
     options.append(&seconds);
     let refresh: Rc<dyn Fn()> = {
@@ -524,7 +571,10 @@ pub fn editor(body: &g::Box, c: &Config) -> Editor {
         refresh()
     });
     body.append(&wrap(
-        "Виджет пропускает клики и обновляется раз в секунду.",
+        tr!(
+            "Виджет пропускает клики и обновляется раз в секунду.",
+            "Clicks pass through the widget. It refreshes once a second."
+        ),
         "muted",
         77,
     ));
@@ -541,7 +591,7 @@ mod tests {
         assert_eq!(a.percent(a), None);
         assert_eq!(memory("MemTotal: 1000 kB\nMemAvailable: 270 kB"), Some(73));
         assert_eq!(memory("MemTotal: 0 kB\nMemAvailable: 0 kB"), None);
-        assert_eq!(elapsed("90400.12 1200"), "1 д 1 ч")
+        assert_eq!(elapsed("90400.12 1200"), tr!("1 д 1 ч", "1 d 1 h"))
     }
     #[test]
     fn layout() {

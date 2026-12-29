@@ -1,19 +1,31 @@
 use super::*;
-const MONTHS: [&str; 12] = [
-    "Январь",
-    "Февраль",
-    "Март",
-    "Апрель",
-    "Май",
-    "Июнь",
-    "Июль",
-    "Август",
-    "Сентябрь",
-    "Октябрь",
-    "Ноябрь",
-    "Декабрь",
-];
-const WEEK: [&str; 7] = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+fn months() -> [&'static str; 12] {
+    [
+        tr!("Январь", "January"),
+        tr!("Февраль", "February"),
+        tr!("Март", "March"),
+        tr!("Апрель", "April"),
+        tr!("Май", "May"),
+        tr!("Июнь", "June"),
+        tr!("Июль", "July"),
+        tr!("Август", "August"),
+        tr!("Сентябрь", "September"),
+        tr!("Октябрь", "October"),
+        tr!("Ноябрь", "November"),
+        tr!("Декабрь", "December"),
+    ]
+}
+fn week() -> [&'static str; 7] {
+    [
+        tr!("Пн", "Mo"),
+        tr!("Вт", "Tu"),
+        tr!("Ср", "We"),
+        tr!("Чт", "Th"),
+        tr!("Пт", "Fr"),
+        tr!("Сб", "Sa"),
+        tr!("Вс", "Su"),
+    ]
+}
 #[derive(serde::Deserialize, Clone)]
 struct Event {
     name: String,
@@ -25,7 +37,7 @@ fn monday(d: NaiveDate) -> NaiveDate {
     d - Days::new(d.weekday().num_days_from_monday() as u64)
 }
 fn month(d: NaiveDate) -> &'static str {
-    MONTHS[d.month0() as usize]
+    months()[d.month0() as usize]
 }
 fn events(first: NaiveDate, last: NaiveDate) -> Option<Vec<Event>> {
     let bytes = run(
@@ -50,7 +62,7 @@ fn day_events(list: &[Event], d: NaiveDate) -> impl Iterator<Item = &Event> {
 }
 fn event_text(e: &Event, d: NaiveDate, hide: bool) -> (String, String) {
     let time = if e.all {
-        "Весь день".into()
+        tr!("Весь день", "All day").into()
     } else {
         format!(
             "{} – {}",
@@ -69,44 +81,50 @@ fn event_text(e: &Event, d: NaiveDate, hide: bool) -> (String, String) {
     (
         time,
         if hide {
-            "Занято".into()
+            tr!("Занято", "Busy").into()
+        } else if e.name.is_empty() {
+            tr!("Событие", "Event").into()
         } else {
             e.name.clone()
         },
     )
 }
-const GEN: [&str; 12] = [
-    "января",
-    "февраля",
-    "марта",
-    "апреля",
-    "мая",
-    "июня",
-    "июля",
-    "августа",
-    "сентября",
-    "октября",
-    "ноября",
-    "декабря",
-];
-const DAYS: [&str; 7] = [
-    "Понедельник",
-    "Вторник",
-    "Среда",
-    "Четверг",
-    "Пятница",
-    "Суббота",
-    "Воскресенье",
-];
+fn month_in_date() -> [&'static str; 12] {
+    [
+        tr!("января", "January"),
+        tr!("февраля", "February"),
+        tr!("марта", "March"),
+        tr!("апреля", "April"),
+        tr!("мая", "May"),
+        tr!("июня", "June"),
+        tr!("июля", "July"),
+        tr!("августа", "August"),
+        tr!("сентября", "September"),
+        tr!("октября", "October"),
+        tr!("ноября", "November"),
+        tr!("декабря", "December"),
+    ]
+}
+fn days() -> [&'static str; 7] {
+    [
+        tr!("Понедельник", "Monday"),
+        tr!("Вторник", "Tuesday"),
+        tr!("Среда", "Wednesday"),
+        tr!("Четверг", "Thursday"),
+        tr!("Пятница", "Friday"),
+        tr!("Суббота", "Saturday"),
+        tr!("Воскресенье", "Sunday"),
+    ]
+}
 fn date_name(d: NaiveDate) -> String {
-    format!("{} {}", d.day(), GEN[d.month0() as usize])
+    format!("{} {}", d.day(), month_in_date()[d.month0() as usize])
 }
 fn day_title(d: NaiveDate, today: NaiveDate) -> String {
     let name = match (d - today).num_days() {
-        0 => "Сегодня",
-        1 => "Завтра",
-        -1 => "Вчера",
-        _ => DAYS[d.weekday().num_days_from_monday() as usize],
+        0 => tr!("Сегодня", "Today"),
+        1 => tr!("Завтра", "Tomorrow"),
+        -1 => tr!("Вчера", "Yesterday"),
+        _ => days()[d.weekday().num_days_from_monday() as usize],
     };
     format!("{name}, {}", date_name(d))
 }
@@ -146,9 +164,9 @@ fn clipped(e: &Event, d: NaiveDate) -> (u32, u32) {
 }
 fn interval(n: u32) -> String {
     match (n / 60, n % 60) {
-        (0, m) => format!("{m} мин"),
-        (h, 0) => format!("{h} ч"),
-        (h, m) => format!("{h} ч {m} мин"),
+        (0, m) => tr_format!("{m} мин", "{m} min"),
+        (h, 0) => tr_format!("{h} ч", "{h} h"),
+        (h, m) => tr_format!("{h} ч {m} мин", "{h} h {m} min"),
     }
 }
 fn availability(list: &[Event], d: NaiveDate, now: u32) -> Option<String> {
@@ -158,12 +176,23 @@ fn availability(list: &[Event], d: NaiveDate, now: u32) -> Option<String> {
         if a <= until {
             until = until.max(b)
         } else if until == now {
-            return Some(format!("До следующей встречи {}", interval(a - now)));
+            return Some(tr_format!(
+                "До следующей встречи {}",
+                "Next meeting in {}",
+                interval(a - now)
+            ));
         } else {
             break;
         }
     }
-    (until > now).then(|| format!("Занято до {:02}:{:02}", until / 60, until % 60))
+    (until > now).then(|| {
+        tr_format!(
+            "Занято до {:02}:{:02}",
+            "Busy until {:02}:{:02}",
+            until / 60,
+            until % 60
+        )
+    })
 }
 fn period(d: NaiveDate, months: i32) -> NaiveDate {
     let delta = Months::new(months.unsigned_abs());
@@ -204,12 +233,17 @@ impl Ui {
         let header = line(8);
         header.add_css_class("schedule-top");
         header.append(&app_icon());
-        let title = label("Расписание", "desk-title");
+        let title = label(tr!("Расписание", "Schedule"), "desk-title");
         title.set_hexpand(true);
         header.append(&title);
         let ui = self.clone();
-        let reset = btn("Сегодня", "jump-today", move || ui.cal_move("t"));
-        reset.set_tooltip_text(Some("Вернуться к сегодняшней дате · T"));
+        let reset = btn(tr!("Сегодня", "Today"), "jump-today", move || {
+            ui.cal_move("t")
+        });
+        reset.set_tooltip_text(Some(tr!(
+            "Вернуться к сегодняшней дате · T",
+            "Go to today · T"
+        )));
         header.append(&reset);
         let hide = self.cal_btn(
             "h",
@@ -219,21 +253,29 @@ impl Ui {
                 "takt-eye-symbolic"
             },
             if c.hide {
-                "Показать названия событий · H"
+                tr!("Показать названия событий · H", "Show event titles · H")
             } else {
-                "Скрыть названия событий · H"
+                tr!("Скрыть названия событий · H", "Hide event titles · H")
             },
         );
         if c.hide {
             hide.add_css_class("active")
         }
         header.append(&hide);
-        header.append(&self.cal_btn("r", "takt-update-symbolic", "Обновить события · Ctrl R"));
+        header.append(&self.cal_btn(
+            "r",
+            "takt-update-symbolic",
+            tr!("Обновить события · Ctrl R", "Refresh events · Ctrl R"),
+        ));
         self.body.append(&header);
         self.body.append(&g::Separator::new(H));
         let nav = line(3);
         nav.add_css_class("cal-nav");
-        nav.append(&self.cal_btn("prev", "takt-left-symbolic", "Предыдущий период"));
+        nav.append(&self.cal_btn(
+            "prev",
+            "takt-left-symbolic",
+            tr!("Предыдущий период", "Previous period"),
+        ));
         let caption = match view {
             "y" => d.year().to_string(),
             "d" if self.day_count.get() == 1 => date_name(d),
@@ -251,10 +293,22 @@ impl Ui {
         let l = label(&caption, "cal-period");
         l.set_xalign(0.5);
         nav.append(&l);
-        nav.append(&self.cal_btn("next", "takt-right-symbolic", "Следующий период"));
+        nav.append(&self.cal_btn(
+            "next",
+            "takt-right-symbolic",
+            tr!("Следующий период", "Next period"),
+        ));
         if view == "d" {
-            let less = self.cal_btn("minus", "takt-minus-symbolic", "Убрать день · −");
-            let more = self.cal_btn("plus", "takt-plus-symbolic", "Добавить день · +");
+            let less = self.cal_btn(
+                "minus",
+                "takt-minus-symbolic",
+                tr!("Убрать день · −", "Fewer days · −"),
+            );
+            let more = self.cal_btn(
+                "plus",
+                "takt-plus-symbolic",
+                tr!("Добавить день · +", "More days · +"),
+            );
             less.set_sensitive(self.day_count.get() > 1);
             more.set_sensitive(self.day_count.get() < 5);
             nav.append(&less);
@@ -264,11 +318,11 @@ impl Ui {
         flexible.set_hexpand(true);
         nav.append(&flexible);
         for (k, name, tip) in [
-            ("s", "План", "События · S"),
-            ("d", "День", "День · D"),
-            ("w", "Неделя", "Неделя · W"),
-            ("m", "Месяц", "Месяц · M"),
-            ("y", "Год", "Год · Y"),
+            ("s", tr!("План", "Agenda"), tr!("События · S", "Events · S")),
+            ("d", tr!("День", "Day"), tr!("День · D", "Day · D")),
+            ("w", tr!("Неделя", "Week"), tr!("Неделя · W", "Week · W")),
+            ("m", tr!("Месяц", "Month"), tr!("Месяц · M", "Month · M")),
+            ("y", tr!("Год", "Year"), tr!("Год · Y", "Year · Y")),
         ] {
             let ui = self.clone();
             let b = btn(name, "cal-tab", move || ui.cal_move(k));
@@ -286,11 +340,20 @@ impl Ui {
         chrome::key_hints(
             &self.footer,
             if c.hide {
-                "Названия скрыты     H  Показать     T  Сегодня"
+                tr!(
+                    "Названия скрыты     H  Показать     T  Сегодня",
+                    "Titles hidden     H  Show     T  Today"
+                )
             } else if view == "d" {
-                "← →  Дата     − +  Дни     T  Сегодня     H  Скрыть названия"
+                tr!(
+                    "← →  Дата     − +  Дни     T  Сегодня     H  Скрыть названия",
+                    "← →  Date     − +  Days     T  Today     H  Hide titles"
+                )
             } else {
-                "← →  Дата     S D W M Y  Вид     T  Сегодня     H  Скрыть названия"
+                tr!(
+                    "← →  Дата     S D W M Y  Вид     T  Сегодня     H  Скрыть названия",
+                    "← →  Date     S D W M Y  View     T  Today     H  Hide titles"
+                )
             },
         );
         if view == "y" {
@@ -317,10 +380,21 @@ impl Ui {
                     let v = col(9);
                     v.set_valign(Align::Center);
                     v.set_vexpand(true);
-                    v.append(&label("Не удалось открыть календари", "title"));
-                    v.append(&label("Проверьте доступ к календарям в Niti.", "muted"));
+                    v.append(&label(
+                        tr!("Не удалось открыть календари", "Could not open calendars"),
+                        "title",
+                    ));
+                    v.append(&label(
+                        tr!(
+                            "Проверьте доступ к календарям в Niti.",
+                            "Check calendar access in Niti."
+                        ),
+                        "muted",
+                    ));
                     let u = ui.clone();
-                    let b = btn("Повторить", "gold", move || u.cal_move("r"));
+                    let b = btn(tr!("Повторить", "Retry"), "gold", move || {
+                        u.cal_move("r")
+                    });
                     b.set_halign(Align::Start);
                     v.append(&b);
                     content.append(&v);
@@ -361,7 +435,7 @@ impl Ui {
             .column_spacing(3)
             .build();
         grid.set_halign(Align::Fill);
-        for (i, w) in WEEK.iter().enumerate() {
+        for (i, w) in week().iter().enumerate() {
             let l = label(w, "weekday");
             l.set_xalign(0.5);
             grid.attach(&l, i as i32, 0, 1, 1)
@@ -397,7 +471,7 @@ impl Ui {
                 "{}{}",
                 day_title(day, today),
                 if busy {
-                    ", есть события"
+                    tr!(", есть события", ", has events")
                 } else {
                     ""
                 }
@@ -413,11 +487,13 @@ impl Ui {
         }
         left.append(&grid);
         let ui = self.clone();
-        let day_mode = btn("Открыть день", "open-day", move || {
-            ui.cal_move("d")
-        });
+        let day_mode = btn(
+            tr!("Открыть день", "Open day"),
+            "open-day",
+            move || ui.cal_move("d"),
+        );
         day_mode.set_halign(Align::Start);
-        day_mode.set_tooltip_text(Some("Почасовой вид · Enter"));
+        day_mode.set_tooltip_text(Some(tr!("Почасовой вид · Enter", "Hourly view · Enter")));
         left.append(&day_mode);
         layout.append(&left);
         layout.append(&g::Separator::new(V));
@@ -447,7 +523,10 @@ impl Ui {
                     continue;
                 }
                 if !any && !upcoming {
-                    agenda.append(&label("На этот день событий нет", "muted"))
+                    agenda.append(&label(
+                        tr!("На этот день событий нет", "No events on this day"),
+                        "muted",
+                    ))
                 }
                 upcoming = true;
                 let target = self.clone();
@@ -462,18 +541,29 @@ impl Ui {
             if !any && !upcoming {
                 let until = d + Days::new(13);
                 agenda.append(&wrap(
-                    &format!("С {} по {} событий нет.", date_name(d), date_name(until)),
+                    &tr_format!(
+                        "С {} по {} событий нет.",
+                        "No events from {} to {}.",
+                        date_name(d),
+                        date_name(until)
+                    ),
                     "muted",
                     width,
                 ));
                 agenda.append(&wrap(
-                    "Выберите другую дату в календаре слева.",
+                    tr!(
+                        "Выберите другую дату в календаре слева.",
+                        "Select another date on the left."
+                    ),
                     "advice",
                     width,
                 ));
             }
         } else if !any {
-            agenda.append(&label("На этот день событий нет", "muted"))
+            agenda.append(&label(
+                tr!("На этот день событий нет", "No events on this day"),
+                "muted",
+            ))
         }
         right.append(&schedule_scroll(&agenda, 252));
         layout.append(&right);
@@ -486,7 +576,7 @@ impl Ui {
                 let (start, end) = clipped(e, d);
                 if last != 0 && start > last {
                     v.append(&label(
-                        &format!("Свободно {}", interval(start - last)),
+                        &tr_format!("Свободно {}", "Free for {}", interval(start - last)),
                         "gap-time",
                     ))
                 }
@@ -518,7 +608,11 @@ impl Ui {
             block.append(&wrap(&t, "event-name", width))
         }
         if let Some(url) = link {
-            let b = self.action("Открыть ссылку", &format!("url:{url}"), "event-link");
+            let b = self.action(
+                tr!("Открыть ссылку", "Open link"),
+                &format!("url:{url}"),
+                "event-link",
+            );
             b.set_halign(Align::Start);
             b.set_tooltip_text(Some(&url));
             block.append(&b)
@@ -542,14 +636,14 @@ impl Ui {
             .hexpand(true)
             .build();
         let pinned = g::Grid::builder().column_spacing(4).hexpand(true).build();
-        let scale = label("Время", "weekday");
+        let scale = label(tr!("Время", "Time"), "weekday");
         scale.set_size_request(60, -1);
         pinned.attach(&scale, 0, 0, 1, 1);
         content.append(&pinned);
         let events_all = list.iter().any(|e| e.all);
 
         if events_all {
-            pinned.attach(&label("Весь день", "weekday"), 0, 1, 1, 1)
+            pinned.attach(&label(tr!("Весь день", "All day"), "weekday"), 0, 1, 1, 1)
         }
         let first_event = list
             .iter()
@@ -583,7 +677,7 @@ impl Ui {
             } else {
                 format!(
                     "{} {}",
-                    WEEK[day.weekday().num_days_from_monday() as usize],
+                    week()[day.weekday().num_days_from_monday() as usize],
                     day.day()
                 )
             };
@@ -660,7 +754,7 @@ impl Ui {
                 month(first),
                 if m == d.month() { "gold" } else { "caption" },
             ));
-            let mut s = "Пн Вт Ср Чт Пт Сб Вс\n".to_owned();
+            let mut s = tr!("Пн Вт Ср Чт Пт Сб Вс\n", "Mo Tu We Th Fr Sa Su\n").to_owned();
             for i in 0..42 {
                 let x = before_month(first) + Days::new(i);
                 if x.month() != m {
@@ -769,13 +863,19 @@ mod tests {
             item("10:00", "11:30"),
             item("13:00", "14:00"),
         ];
-        assert_eq!(availability(&v, d, 570).unwrap(), "Занято до 11:30");
+        assert_eq!(
+            availability(&v, d, 570).unwrap(),
+            tr!("Занято до 11:30", "Busy until 11:30")
+        );
         assert_eq!(
             availability(&v, d, 690).unwrap(),
-            "До следующей встречи 1 ч 30 мин"
+            tr!(
+                "До следующей встречи 1 ч 30 мин",
+                "Next meeting in 1 h 30 min"
+            )
         );
         assert_eq!(availability(&v, d, 840), None);
-        assert_eq!(event_text(&v[0], d, true).1, "Занято");
+        assert_eq!(event_text(&v[0], d, true).1, tr!("Занято", "Busy"));
     }
     #[test]
     fn boundary() {

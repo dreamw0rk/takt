@@ -2,11 +2,12 @@ use super::*;
 impl Ui {
     pub fn settings(self: &App, requested: &str) {
         let c = self.config.borrow().clone();
-        self.footer.set_text("Ctrl ,   Настройки");
+        self.footer
+            .set_text(tr!("Ctrl ,   Настройки", "Ctrl ,   Settings"));
         let body = col(9);
         let modes = line(8);
-        let local = g::ToggleButton::with_label("Локально  ·  Qwen 2.5");
-        let remote = g::ToggleButton::with_label("Внешний API");
+        let local = g::ToggleButton::with_label(tr!("Локально  ·  Qwen 2.5", "Local  ·  Qwen 2.5"));
+        let remote = g::ToggleButton::with_label(tr!("Внешний API", "External API"));
         remote.set_group(Some(&local));
         for b in [&local, &remote] {
             b.add_css_class("mode");
@@ -14,34 +15,55 @@ impl Ui {
             modes.append(b)
         }
         modes.set_homogeneous(true);
-        body.append(&label("МОДЕЛЬ ДЛЯ ЧАТА И ПЕРЕВОДА", "eyebrow"));
+        body.append(&label(
+            tr!("МОДЕЛЬ ДЛЯ ЧАТА И ПЕРЕВОДА", "CHAT AND TRANSLATION MODEL"),
+            "eyebrow",
+        ));
         body.append(&modes);
-        let addr = entry("Адрес API, включая /v1", &c.base);
-        let model = entry("Идентификатор модели", &c.model);
+        let addr = entry(
+            tr!("Адрес API, включая /v1", "API URL including /v1"),
+            &c.base,
+        );
+        let model = entry(tr!("Идентификатор модели", "Model ID"), &c.model);
         let key = g::PasswordEntry::builder()
-            .placeholder_text("Ключ API  ·  оставить пустым, чтобы сохранить текущий")
+            .placeholder_text(tr!(
+                "Ключ API  ·  оставить пустым, чтобы сохранить текущий",
+                "API key  ·  leave blank to keep the current key"
+            ))
             .build();
         let external = col(7);
-        external.append(&label("Адрес сервера и модель", "muted"));
+        external.append(&label(
+            tr!("Адрес сервера и модель", "Server URL and model"),
+            "muted",
+        ));
         external.append(&addr);
         external.append(&model);
         external.append(&key);
         let u = self.clone();
         let a = addr.clone();
         external.append(&btn(
-            "Удалить ключ этого сервера",
+            tr!("Удалить ключ этого сервера", "Delete key for this server"),
             "",
             move || {
                 let base = a.text().to_string();
                 let x = u.clone();
                 background(
                     move || ai::set_key(&base, ""),
-                    move |r| x.say(r.as_ref().err().map_or("Ключ удалён", String::as_str)),
+                    move |r| {
+                        x.say(
+                            r.as_ref()
+                                .err()
+                                .map_or(tr!("Ключ удалён", "Key deleted"), String::as_str),
+                        )
+                    },
                 )
             },
         ));
         let info = wrap(
-            "Запросы обрабатываются в виртуальной машине. Модель запускается при первом обращении и выгружается через 30 минут.",
+            tr!(
+                "Запросы обрабатываются в виртуальной машине. Модель запускается при первом обращении и выгружается через 30 минут.",
+                "Requests are processed locally. The model starts on the first request and stops after 30 minutes."
+            ),
             "muted",
             74,
         );
@@ -50,7 +72,7 @@ impl Ui {
         let r = remote.clone();
         let ext = external.clone();
         let desc = info.clone();
-        remote.connect_toggled(move|b|{let on=b.is_active();ext.set_visible(on);desc.set_text(if on{"Текст и контекст текущего диалога будут отправлены выбранному серверу. Ключ хранится в системной связке ключей."}else{"Модель работает на этом компьютере. При первом обращении ей нужно несколько секунд на запуск."})});
+        remote.connect_toggled(move|b|{let on=b.is_active();ext.set_visible(on);desc.set_text(if on{tr!("Текст и контекст текущего диалога будут отправлены выбранному серверу. Ключ хранится в системной связке ключей.", "Your message and conversation context go to the selected server. The key stays in the system keyring.")}else{tr!("Модель работает на этом компьютере. При первом обращении ей нужно несколько секунд на запуск.", "The model runs on this computer. It takes a few seconds to start on the first request.")})});
         external.set_visible(c.remote);
         remote.set_active(c.remote);
         local.set_active(!c.remote);
@@ -58,7 +80,7 @@ impl Ui {
         let side = col(3);
         side.add_css_class("side");
         side.set_size_request(216, -1);
-        let query = entry("Поиск настроек", "");
+        let query = entry(tr!("Поиск настроек", "Search settings"), "");
         query.set_width_chars(14);
         side.append(&query);
         layout.append(&side);
@@ -68,6 +90,22 @@ impl Ui {
         layout.set_vexpand(true);
         layout.append(&stack);
         let general = col(12);
+        let language_label = tr!("Язык интерфейса", "Interface language");
+        let language =
+            g::DropDown::from_strings(&[tr!("Системный", "System default"), "Русский", "English"]);
+        language.set_selected(
+            i18n::LANGUAGES
+                .iter()
+                .position(|v| *v == c.ui_language)
+                .unwrap_or(0) as u32,
+        );
+        language.update_property(&[g::accessible::Property::Label(language_label)]);
+        let language_row = line(12);
+        let caption = label(language_label, "");
+        caption.set_hexpand(true);
+        language_row.append(&caption);
+        language_row.append(&language);
+        general.append(&language_row);
         let bind = col(7);
         let clipboard = col(10);
         let calendar = col(10);
@@ -77,33 +115,39 @@ impl Ui {
         let tools = col(9);
         let notes = col(9);
         let symbols = col(10);
-        symbols.append(&label("Оттенок кожи", "title"));
-        let tone = g::DropDown::from_strings(&symbols::TONES);
+        symbols.append(&label(tr!("Оттенок кожи", "Skin tone"), "title"));
+        let tone = g::DropDown::from_strings(&symbols::tones());
         tone.set_selected(c.skin_tone.min(5) as u32);
         tone.set_halign(Align::Start);
         symbols.append(&tone);
-        symbols.append(&wrap("Этот оттенок будет применяться к совместимым эмодзи. Ctrl и стрелки влево или вправо переключают группы. Page Up и Page Down листают страницы.","muted",74));
-        let forget = g::CheckButton::with_label("Очистить недавние при сохранении");
+        symbols.append(&wrap(tr!("Этот оттенок будет применяться к совместимым эмодзи. Ctrl и стрелки влево или вправо переключают группы. Page Up и Page Down листают страницы.", "Use this tone for supported emoji. Ctrl and the left or right arrow switch categories. Page Up and Page Down change pages."),"muted",74));
+        let forget = g::CheckButton::with_label(tr!(
+            "Очистить недавние при сохранении",
+            "Clear recent items when saving"
+        ));
         forget.set_sensitive(!c.recent.is_empty());
         symbols.append(&forget);
-        symbols.append(&self.action("Открыть символы", "emoji", ""));
+        symbols.append(&self.action(tr!("Открыть символы", "Open symbols"), "emoji", ""));
 
         let windows = col(9);
-        general.append(&label("ВНЕШНИЙ ВИД", "eyebrow"));
-        general.append(&label("Тема системы", "title"));
-        general.append(&wrap("Палитра и акцент обновляются вслед за Niti. Смена темы доступна в разделе «Оформление» системных настроек.","muted",72));
+        general.append(&label(tr!("ВНЕШНИЙ ВИД", "APPEARANCE"), "eyebrow"));
+        general.append(&label(tr!("Тема системы", "System theme"), "title"));
+        general.append(&wrap(tr!("Палитра и акцент обновляются вслед за Niti. Смена темы доступна в разделе «Оформление» системных настроек.", "Colors and accents follow Niti. To change themes, open Appearance in system settings."),"muted",72));
         general.append(&self.action(
-            "Открыть настройки системы ↗",
+            tr!("Открыть настройки системы ↗", "Open system settings ↗"),
             "app:org.plafon.NitiSettings",
             "",
         ));
         general.append(&g::Separator::new(H));
-        general.append(&label("КЛАВИШИ И ЗАПУСК", "eyebrow"));
+        general.append(&label(
+            tr!("КЛАВИШИ И ЗАПУСК", "SHORTCUTS AND LAUNCH"),
+            "eyebrow",
+        ));
         for (k, t) in [
             ("Super P", "Selecta"),
             ("Super P × 2", "Launcha"),
-            ("Ctrl ,", "Настройки"),
-            ("Ctrl K", "Действия"),
+            ("Ctrl ,", tr!("Настройки", "Settings")),
+            ("Ctrl K", tr!("Действия", "Actions")),
         ] {
             let row = line(16);
             let l = label(k, "micro");
@@ -119,37 +163,67 @@ impl Ui {
             b
         };
         body.append(&g::Separator::new(H));
-        body.append(&label("ИСТОРИЯ", "eyebrow"));
-        let hist = toggle(&body, "Сохранять диалоги на этом компьютере", c.history);
-        body.append(&wrap("У каждой модели свой список диалогов. В приватном режиме сообщения не записываются на диск.","muted",70));
-        body.append(&label("Переводчик", "title"));
-        body.append(&wrap("Словарные варианты для русских и английских слов доступны локально. Перевод через выбранную модель запускается по Enter. В меню «Ещё языки» можно выбрать два дополнительных перевода.","muted",70));
+        body.append(&label(tr!("ИСТОРИЯ", "HISTORY"), "eyebrow"));
+        let hist = toggle(
+            &body,
+            tr!(
+                "Сохранять диалоги на этом компьютере",
+                "Save conversations on this computer"
+            ),
+            c.history,
+        );
+        body.append(&wrap(tr!("У каждой модели свой список диалогов. В приватном режиме сообщения не записываются на диск.", "Each model has its own history. Private chats are never saved to disk."),"muted",70));
+        body.append(&label(tr!("Переводчик", "Translator"), "title"));
+        body.append(&wrap(tr!("Словарные варианты для русских и английских слов доступны локально. Перевод через выбранную модель запускается по Enter. В меню «Ещё языки» можно выбрать два дополнительных перевода.", "Russian and English dictionary entries are available offline. Press Enter to translate with the selected model. Choose up to two additional translations under More languages."),"muted",70));
         let clip = toggle(
             &clipboard,
-            "Хранить последние 150 копирований на этом компьютере",
+            tr!(
+                "Хранить последние 150 копирований на этом компьютере",
+                "Save the last 150 clipboard items on this computer"
+            ),
             c.clipboard,
         );
-        clipboard.append(&wrap("При включении wl-paste и cliphist сохраняют содержимое буфера, включая чувствительные данные. Выключение останавливает запись и сохраняет старые элементы.","muted",72));
-        clipboard.append(&self.action("Открыть буфер", "clipboard", ""));
-        let hide = toggle(&calendar, "Скрывать названия событий", c.hide);
-        calendar.append(&label("Календари Niti  ·  Evolution Data Server", "muted"));
-        calendar.append(&self.action("Открыть расписание", "calendar", ""));
+        clipboard.append(&wrap(tr!("При включении wl-paste и cliphist сохраняют содержимое буфера, включая чувствительные данные. Выключение останавливает запись и сохраняет старые элементы.", "When enabled, wl-paste and cliphist save clipboard contents, including sensitive data. Turning history off stops recording and keeps existing entries."),"muted",72));
+        clipboard.append(&self.action(tr!("Открыть буфер", "Open clipboard"), "clipboard", ""));
+        let hide = toggle(
+            &calendar,
+            tr!("Скрывать названия событий", "Hide event titles"),
+            c.hide,
+        );
+        calendar.append(&label(
+            tr!(
+                "Календари Niti  ·  Evolution Data Server",
+                "Niti calendars  ·  Evolution Data Server"
+            ),
+            "muted",
+        ));
+        calendar.append(&self.action(tr!("Открыть расписание", "Open schedule"), "calendar", ""));
         let burst = salute::editor(&party, &c);
         let dashboard = summary::editor(&widgets, &c);
-        links.append(&self.action("Добавить ссылку", "link", ""));
-        links.append(&self.action("Все ссылки", "links", ""));
+        links.append(&self.action(tr!("Добавить ссылку", "Add link"), "link", ""));
+        links.append(&self.action(tr!("Все ссылки", "All links"), "links", ""));
         for (i, link) in c.links.iter().enumerate() {
             links.append(&self.action(&link.name, &format!("link:{i}"), ""))
         }
         for item in tools::micros() {
             tools.append(&self.action(&item.name, &item.action, ""))
         }
-        notes.append(&label("Автосохранение в локальный файл", "title"));
+        notes.append(&label(
+            tr!(
+                "Автосохранение в локальный файл",
+                "Autosave to a local file"
+            ),
+            "title",
+        ));
         notes.append(&label("~/.config/takt/scratchpad.md", "micro"));
-        notes.append(&wrap("Изменения в другом редакторе появятся в черновике автоматически. Ctrl + F открывает поиск, Ctrl + плюс и Ctrl + минус меняют размер текста.", "muted",68));
-        notes.append(&self.action("Открыть черновик", "notes", ""));
-        windows.append(&self.action("Переключение окон", "windows", ""));
-        windows.append(&self.action("Размеры и раскладки окон", "layout", ""));
+        notes.append(&wrap(tr!("Изменения в другом редакторе появятся в черновике автоматически. Ctrl + F открывает поиск, Ctrl + плюс и Ctrl + минус меняют размер текста.", "The scratchpad picks up changes from other editors. Press Ctrl + F to search, Ctrl + plus or minus to change the text size."), "muted",68));
+        notes.append(&self.action(tr!("Открыть черновик", "Open scratchpad"), "notes", ""));
+        windows.append(&self.action(tr!("Переключение окон", "Switch windows"), "windows", ""));
+        windows.append(&self.action(
+            tr!("Размеры и раскладки окон", "Window sizes and layouts"),
+            "layout",
+            "",
+        ));
         let available = apps();
         let rows = preferences::bindings(&available, &c, &bind);
         let parent = self.stack.borrow().last().cloned().unwrap_or_default();
@@ -161,43 +235,73 @@ impl Ui {
                 (
                     "general",
                     "takt-sliders-symbolic",
-                    "Основные",
+                    tr!("Основные", "General"),
                     &general,
                 ),
-                ("home", "takt-keys-symbolic", "Назначения", &bind),
-                ("links", "takt-link-symbolic", "Быстрые ссылки", &links),
-                ("windows", "takt-windows-symbolic", "Окна", &windows),
+                (
+                    "home",
+                    "takt-keys-symbolic",
+                    tr!("Назначения", "Key bindings"),
+                    &bind,
+                ),
+                (
+                    "links",
+                    "takt-link-symbolic",
+                    tr!("Быстрые ссылки", "Quick links"),
+                    &links,
+                ),
+                (
+                    "windows",
+                    "takt-windows-symbolic",
+                    tr!("Окна", "Windows"),
+                    &windows,
+                ),
                 (
                     "calendar",
                     "takt-calendar-symbolic",
-                    "Расписание",
+                    tr!("Расписание", "Schedule"),
                     &calendar,
                 ),
-                ("clipboard", "takt-clipboard-symbolic", "Буфер", &clipboard),
-                ("emoji", "takt-smile-symbolic", "Символы", &symbols),
+                (
+                    "clipboard",
+                    "takt-clipboard-symbolic",
+                    tr!("Буфер", "Clipboard"),
+                    &clipboard,
+                ),
+                (
+                    "emoji",
+                    "takt-smile-symbolic",
+                    tr!("Символы", "Symbols"),
+                    &symbols,
+                ),
                 (
                     "chat",
                     "takt-chat-symbolic",
-                    "Беседа и переводчик",
+                    tr!("Беседа и переводчик", "Chat and translation"),
                     &body,
                 ),
                 (
                     "notes",
                     "takt-notes-symbolic",
-                    "Черновик",
+                    tr!("Черновик", "Scratchpad"),
                     &notes,
                 ),
                 (
                     "micro",
                     "takt-terminal-symbolic",
-                    "Мини-приложения",
+                    tr!("Мини-приложения", "Mini apps"),
                     &tools,
                 ),
-                ("salute", "takt-salute-symbolic", "Салют", &party),
+                (
+                    "salute",
+                    "takt-salute-symbolic",
+                    tr!("Салют", "Confetti"),
+                    &party,
+                ),
                 (
                     "widgets",
                     "takt-widgets-symbolic",
-                    "Сводка",
+                    tr!("Сводка", "Overview"),
                     &widgets,
                 ),
             ],
@@ -213,9 +317,13 @@ impl Ui {
         );
         let controls = line(8);
         let u = self.clone();
-        let save = btn("Сохранить", "primary", move || {
+        let save = btn(tr!("Сохранить", "Save"), "primary", move || {
             let is_remote = r.is_active();
             let mut c = u.config.borrow().clone();
+            c.ui_language = i18n::LANGUAGES
+                .get(language.selected() as usize)
+                .copied()
+                .unwrap_or_default();
             let addr = addr.text();
             let name = model.text();
             let key_text = key.text();
@@ -231,7 +339,7 @@ impl Ui {
                 c.base.clear()
             }
             if is_remote && name.trim().is_empty() {
-                u.say("Укажите идентификатор модели");
+                u.say(tr!("Укажите идентификатор модели", "Enter a model ID"));
                 return;
             }
             c.model = name.trim().to_owned();
@@ -240,7 +348,10 @@ impl Ui {
             c.summary = dashboard.layout();
             c.salute = burst.borrow().clone();
             if c.widget && !c.summary.any_enabled() {
-                u.say("Для сводки выберите хотя бы один блок");
+                u.say(tr!(
+                    "Для сводки выберите хотя бы один блок",
+                    "Select at least one overview block"
+                ));
                 return;
             }
             c.hide = hide.is_active();
@@ -264,7 +375,10 @@ impl Ui {
                     || !k.chars().all(|c| c.is_ascii_alphanumeric())
                     || !used.insert(k.clone())
                 {
-                    u.say("Назначьте каждой команде отдельную латинскую букву или цифру");
+                    u.say(tr!(
+                        "Назначьте каждой команде отдельную латинскую букву или цифру",
+                        "Assign a unique Latin letter or digit to each command"
+                    ));
                     return;
                 }
                 let default = match k.as_str() {
@@ -281,7 +395,10 @@ impl Ui {
                 }
             }
             if c.bindings.len() > 16 {
-                u.say("Доступно до 16 назначений");
+                u.say(tr!(
+                    "Доступно до 16 назначений",
+                    "Up to 16 key bindings are available"
+                ));
                 return;
             }
             let changed = ai::identity(&c) != ai::identity(&u.config.borrow())
@@ -294,7 +411,10 @@ impl Ui {
             let k = key_text.to_string();
             let base = c.base.clone();
             if !k.is_empty() && is_remote {
-                u.say("Сохраняю ключ в связке ключей…")
+                u.say(tr!(
+                    "Сохраняю ключ в связке ключей…",
+                    "Saving key to the keyring…"
+                ))
             }
             background(
                 move || {
@@ -315,6 +435,9 @@ impl Ui {
                     if !x.update(|z| *z = c.clone()) {
                         return;
                     }
+                    if i18n::apply(c.ui_language) {
+                        x.refresh_language();
+                    }
                     if changed {
                         x.chat.replace(ai::Chat::new(&c));
                         x.draft.borrow_mut().clear();
@@ -333,7 +456,10 @@ impl Ui {
                         .is_none()
                     {
                         x.update(|config| config.clipboard = old_clip);
-                        x.say("Проверьте службу takt-clipboard");
+                        x.say(tr!(
+                            "Проверьте службу takt-clipboard",
+                            "Check the takt-clipboard service"
+                        ));
                         return;
                     }
                     if old_widget != c.widget
@@ -353,7 +479,10 @@ impl Ui {
                             cfg.widget = old_widget;
                             cfg.summary = previous_layout;
                         });
-                        x.say("Не удалось изменить службу сводки. Проверьте takt-widget.service.");
+                        x.say(tr!(
+                            "Не удалось изменить службу сводки. Проверьте takt-widget.service.",
+                            "Could not change the overview service. Check takt-widget.service."
+                        ));
                         return;
                     }
                     if x.stack.borrow().is_empty() {
@@ -364,11 +493,11 @@ impl Ui {
                 },
             )
         });
-        let title = label("ТАКТ  ·  НАСТРОЙКИ", "brand");
+        let title = label(tr!("ТАКТ  ·  НАСТРОЙКИ", "TAKT  ·  SETTINGS"), "brand");
         title.set_hexpand(true);
         controls.append(&title);
         let x = self.clone();
-        controls.append(&btn("Отмена", "", move || x.back()));
+        controls.append(&btn(tr!("Отмена", "Cancel"), "", move || x.back()));
         controls.append(&save);
         self.body.append(&controls);
         self.body.append(&g::Separator::new(H));
@@ -394,7 +523,7 @@ impl Ui {
             else {
                 return;
             };
-            let edit = entry("Название", &c.title);
+            let edit = entry(tr!("Название", "Name"), &c.title);
             let u = self.clone();
             edit.connect_activate(move |e| {
                 let mut chat = c.clone();
@@ -408,38 +537,50 @@ impl Ui {
         }
     }
     pub fn link(self: &App, idx: Option<usize>) {
-        self.head.set_text("ТАКТ   /   БЫСТРАЯ ССЫЛКА");
+        self.head
+            .set_text(tr!("ТАКТ   /   БЫСТРАЯ ССЫЛКА", "TAKT   /   QUICK LINK"));
         let saved = idx
             .and_then(|i| self.config.borrow().links.get(i).cloned())
             .unwrap_or_default();
-        let n = entry("Название", &saved.name);
-        let url = entry("Адрес сайта или путь к файлу", &saved.url);
-        let alias = entry("Короткое имя", &saved.alias);
+        let n = entry(tr!("Название", "Name"), &saved.name);
+        let url = entry(
+            tr!("Адрес сайта или путь к файлу", "Website URL or file path"),
+            &saved.url,
+        );
+        let alias = entry(tr!("Короткое имя", "Short name"), &saved.alias);
         for e in [&n, &url, &alias] {
             self.body.append(e)
         }
         n.grab_focus();
         let u = self.clone();
-        self.body.append(&btn("Сохранить", "primary", move || {
-            if n.text().trim().is_empty() || open_url(&url.text()).is_none() {
-                u.say("Укажите название и корректный адрес");
-                return;
-            }
-            let l = Link {
-                name: n.text().to_string(),
-                url: url.text().to_string(),
-                alias: alias.text().to_string(),
-            };
-            if u.update(|c| {
-                if let Some(i) = idx {
-                    c.links[i] = l
-                } else {
-                    c.links.push(l)
+        self.body.append(&btn(
+            tr!("Сохранить", "Save"),
+            "primary",
+            move || {
+                if n.text().trim().is_empty() || open_url(&url.text()).is_none() {
+                    u.say(tr!(
+                        "Укажите название и корректный адрес",
+                        "Enter a name and a valid address"
+                    ));
+                    return;
                 }
-            }) {
-                u.back()
-            }
-        }));
-        self.footer.set_text("Tab  Следующее поле");
+                let l = Link {
+                    name: n.text().to_string(),
+                    url: url.text().to_string(),
+                    alias: alias.text().to_string(),
+                };
+                if u.update(|c| {
+                    if let Some(i) = idx {
+                        c.links[i] = l
+                    } else {
+                        c.links.push(l)
+                    }
+                }) {
+                    u.back()
+                }
+            },
+        ));
+        self.footer
+            .set_text(tr!("Tab  Следующее поле", "Tab  Next field"));
     }
 }

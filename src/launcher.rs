@@ -1,130 +1,150 @@
 use super::*;
-const TOOLS: &[(&str, &str, &str, &str)] = &[
+type Tool = (
+    &'static str,
+    (&'static str, &'static str),
+    &'static str,
+    &'static str,
+);
+const TOOLS: &[Tool] = &[
     (
         "apps",
-        "Приложения",
+        ("Приложения", "Applications"),
         "takt-apps-symbolic",
         "applications программы",
     ),
     (
         "windows",
-        "Открытые окна",
+        ("Открытые окна", "Open windows"),
         "takt-windows-symbolic",
         "switch window окна niri",
     ),
     (
         "calendar",
-        "Расписание",
+        ("Расписание", "Schedule"),
         "takt-calendar-symbolic",
         "my schedule события agenda календарь calendar встречи",
     ),
     (
         "chat",
-        "Беседа",
+        ("Беседа", "Chat"),
         "takt-chat-symbolic",
         "ии ai chatta чат ассистент помощник chat",
     ),
     (
         "notes",
-        "Черновик",
+        ("Черновик", "Scratchpad"),
         "takt-notes-symbolic",
         "scratchpad notes блокнот заметки текст запись",
     ),
     (
         "clipboard",
-        "Буфер",
+        ("Буфер", "Clipboard"),
         "takt-clipboard-symbolic",
         "clipbawd clipboard история буфер обмена копирование вставить",
     ),
     (
         "emoji",
-        "Символы",
+        ("Символы", "Symbols"),
         "takt-smile-symbolic",
         "эмодзи смайлы знаки юникод emojja emoji стрелки symbols",
     ),
     (
         "translate",
-        "Переводчик",
+        ("Переводчик", "Translator"),
         "takt-translate-symbolic",
         "lingva translator перевод языки словарь",
     ),
-    ("more", "Инструменты", "takt-tools-symbolic", "tools"),
+    (
+        "more",
+        ("Инструменты", "Tools"),
+        "takt-tools-symbolic",
+        "tools",
+    ),
     (
         "links",
-        "Быстрые ссылки",
+        ("Быстрые ссылки", "Quick links"),
         "takt-link-symbolic",
         "quicklinks",
     ),
     (
         "layout",
-        "Управление окнами",
+        ("Управление окнами", "Window management"),
         "takt-layout-symbolic",
         "windows layout",
     ),
     (
         "files",
-        "Файлы и папки",
+        ("Файлы и папки", "Files and folders"),
         "takt-folder-symbolic",
         "files поиск",
     ),
     (
         "micro",
-        "Мини-приложения",
+        ("Мини-приложения", "Mini apps"),
         "takt-terminal-symbolic",
         "micro-apps",
     ),
     (
         "private",
-        "Беседа без истории",
+        ("Беседа без истории", "Private chat"),
         "takt-lock-symbolic",
         "chatta private",
     ),
     (
         "history",
-        "История бесед",
+        ("История бесед", "Chat history"),
         "takt-history-symbolic",
         "chat history",
     ),
     (
         "confetti",
-        "Салют",
+        ("Салют", "Confetti"),
         "takt-salute-symbolic",
         "poppa confetti конфетти праздник фейерверк запустить",
     ),
     (
         "salute",
-        "Настроить салют",
+        ("Настроить салют", "Configure confetti"),
         "takt-palette-symbolic",
         "праздник анимация палитра движение",
     ),
     (
         "widgets",
-        "Сводка",
+        ("Сводка", "Overview"),
         "takt-widgets-symbolic",
         "виджеты часы календарь загрузка память рабочий стол widga widget",
     ),
     (
         "settings",
-        "Настройки Такта",
+        ("Настройки Такта", "Takt settings"),
         "takt-settings-symbolic",
         "settings параметры",
     ),
     (
         "search",
-        "Поиск",
+        ("Поиск", "Search"),
         "takt-search-symbolic",
         "launcha калькулятор",
     ),
-    ("home", "Главное меню", "takt-home-symbolic", "selecta"),
+    (
+        "home",
+        ("Главное меню", "Main menu"),
+        "takt-home-symbolic",
+        "selecta",
+    ),
 ];
+fn tool_title(tool: &Tool) -> &'static str {
+    let (ru, en) = tool.1;
+    if i18n::english() { en } else { ru }
+}
 pub fn title(a: &str) -> &'static str {
     TOOLS.iter().find(|x| x.0 == a).map_or(
         match a {
-            "link" | "edit-link" => "Быстрая ссылка",
-            "micro-run" => "Мини-приложение",
-            _ => "Такт",
+            "link" | "edit-link" => tr!("Быстрая ссылка", "Quick link"),
+            "micro-run" => tr!("Мини-приложение", "Mini app"),
+            _ => tr!("Такт", "Takt"),
         },
-        |x| x.1,
+        tool_title,
     )
 }
 pub fn allowed(a: &str) -> bool {
@@ -144,7 +164,7 @@ pub fn action_icon(action: &str) -> &'static str {
 
 fn tool(a: &str) -> Item {
     let t = TOOLS.iter().find(|x| x.0 == a).unwrap();
-    Item::new(t.1, t.2, a, "›").tags(t.3)
+    Item::new(tool_title(t), t.2, a, "›").tags(&format!("{} {} {}", (t.1).0, (t.1).1, t.3))
 }
 fn action_items(c: &Config) -> Vec<Item> {
     c.links
@@ -183,23 +203,23 @@ fn section(v: &g::Box, name: &str) {
 
 fn kind(x: &Item) -> &'static str {
     if x.action.starts_with("app:") {
-        "Приложение"
+        tr!("Приложение", "Application")
     } else if x.action.starts_with("win:") {
-        "Окно"
+        tr!("Окно", "Window")
     } else if x.action.starts_with("url:file:") {
         if x.icon == "takt-folder-symbolic" {
-            "Папка"
+            tr!("Папка", "Folder")
         } else {
-            "Файл"
+            tr!("Файл", "File")
         }
     } else if x.action.starts_with("link:") {
-        "Ссылка"
+        tr!("Ссылка", "Link")
     } else if x.action.starts_with("micro:") {
-        "Мини-приложение"
+        tr!("Мини-приложение", "Mini app")
     } else if x.action.starts_with("copy:") {
-        "Результат"
+        tr!("Результат", "Result")
     } else {
-        "Команда"
+        tr!("Команда", "Command")
     }
 }
 
@@ -247,11 +267,11 @@ mod tests {
     #[test]
     fn search_types() {
         for (action, expected) in [
-            ("app:kitty", "Приложение"),
-            ("calendar", "Команда"),
-            ("win:35", "Окно"),
-            ("copy:5", "Результат"),
-            ("url:file:///abc", "Файл"),
+            ("app:kitty", tr!("Приложение", "Application")),
+            ("calendar", tr!("Команда", "Command")),
+            ("win:35", tr!("Окно", "Window")),
+            ("copy:5", tr!("Результат", "Result")),
+            ("url:file:///abc", tr!("Файл", "File")),
         ] {
             assert_eq!(kind(&Item::new("", "", action, "")), expected)
         }
@@ -290,7 +310,8 @@ impl Ui {
         let mut rows = vec![];
         let c = self.config.borrow();
         if p == "home" {
-            for (i, x) in apps().iter().filter(|x| x.hint == "★").take(5).enumerate() {
+            let catalog = apps();
+            for (i, x) in catalog.iter().filter(|x| x.hint == "★").take(5).enumerate() {
                 rows.push(x.clone().key(&["T", "F", "S", "P", "G"][i]))
             }
             for (key, a) in [("C", "calendar"), ("I", "chat"), ("M", "more")] {
@@ -303,7 +324,7 @@ impl Ui {
                 let x = if allowed(a) {
                     Some(tool(a))
                 } else {
-                    self.apps
+                    catalog
                         .iter()
                         .chain(action_items(&c).iter())
                         .chain(tools::micros().iter())
@@ -343,32 +364,52 @@ impl Ui {
             for (k, n, a, symbol) in [
                 (
                     "1",
-                    "Треть экрана",
+                    tr!("Треть экрана", "One third"),
                     "set-column-width 33%",
                     "takt-third-symbolic",
                 ),
                 (
                     "2",
-                    "Половина",
+                    tr!("Половина", "Half"),
                     "set-column-width 50%",
                     "takt-half-symbolic",
                 ),
                 (
                     "3",
-                    "Две трети",
+                    tr!("Две трети", "Two thirds"),
                     "set-column-width 67%",
                     "takt-two-thirds-symbolic",
                 ),
-                ("F", "Развернуть", "maximize-column", "takt-expand-symbolic"),
-                ("C", "По центру", "center-window", "takt-center-symbolic"),
+                (
+                    "F",
+                    tr!("Развернуть", "Maximize"),
+                    "maximize-column",
+                    "takt-expand-symbolic",
+                ),
+                (
+                    "C",
+                    tr!("По центру", "Center"),
+                    "center-window",
+                    "takt-center-symbolic",
+                ),
                 (
                     "N",
-                    "На другой монитор",
+                    tr!("На другой монитор", "Move to another display"),
                     "move-window-to-monitor-next",
                     "takt-send-window-symbolic",
                 ),
-                ("S", "Запомнить раскладку", "save", "takt-save-symbolic"),
-                ("R", "Вернуть раскладку", "restore", "takt-restore-symbolic"),
+                (
+                    "S",
+                    tr!("Запомнить раскладку", "Save layout"),
+                    "save",
+                    "takt-save-symbolic",
+                ),
+                (
+                    "R",
+                    tr!("Вернуть раскладку", "Restore layout"),
+                    "restore",
+                    "takt-restore-symbolic",
+                ),
             ] {
                 rows.push(Item::new(n, symbol, &format!("niri:{a}"), "").key(k))
             }
@@ -441,7 +482,7 @@ impl Ui {
                 if x.hint == "★" && !q.is_empty() {
                     let star = icon("takt-star-symbolic", 14);
                     star.add_css_class("mark");
-                    star.set_tooltip_text(Some("В избранном"));
+                    star.set_tooltip_text(Some(tr!("В избранном", "In favorites")));
                     l.append(&star)
                 }
                 if !q.is_empty() || page == "files" {
@@ -465,7 +506,7 @@ impl Ui {
                 l.append(&t);
             }
             let text = if group {
-                format!("{} · клавиша {}", x.name, x.key)
+                tr_format!("{} · клавиша {}", "{} · key {}", x.name, x.key)
             } else {
                 format!("{}, {}", x.name, kind(x))
             };
@@ -501,15 +542,30 @@ impl Ui {
                 chrome::key_hints(
                     &self.footer,
                     if item.action.starts_with("copy:") {
-                        "Enter  Скопировать     Esc  Закрыть"
+                        tr!(
+                            "Enter  Скопировать     Esc  Закрыть",
+                            "Enter  Copy     Esc  Close"
+                        )
                     } else if item.hint == "★" {
-                        "Enter  Открыть     Ctrl D  Открепить     Esc  Закрыть"
+                        tr!(
+                            "Enter  Открыть     Ctrl D  Открепить     Esc  Закрыть",
+                            "Enter  Open     Ctrl D  Unpin     Esc  Close"
+                        )
                     } else if item.action.starts_with("app:") {
-                        "Enter  Открыть     Ctrl D  Закрепить     Esc  Закрыть"
+                        tr!(
+                            "Enter  Открыть     Ctrl D  Закрепить     Esc  Закрыть",
+                            "Enter  Open     Ctrl D  Pin     Esc  Close"
+                        )
                     } else if item.action.starts_with("win:") {
-                        "Enter  Перейти к окну     Esc  Закрыть"
+                        tr!(
+                            "Enter  Перейти к окну     Esc  Закрыть",
+                            "Enter  Switch to window     Esc  Close"
+                        )
                     } else {
-                        "Enter  Открыть     Esc  Закрыть"
+                        tr!(
+                            "Enter  Открыть     Esc  Закрыть",
+                            "Enter  Open     Esc  Close"
+                        )
                     },
                 );
             }
@@ -542,13 +598,15 @@ impl Ui {
             "links" => {
                 base = action_items(&config);
                 base.push(Item::new(
-                    "Добавить ссылку",
+                    tr!("Добавить ссылку", "Add link"),
                     "takt-plus-symbolic",
                     "link",
                     "+",
                 ));
-                self.footer
-                    .set_text("Ctrl ⇧ ⌫  Удалить     Ctrl E  Изменить")
+                self.footer.set_text(tr!(
+                    "Ctrl ⇧ ⌫  Удалить     Ctrl E  Изменить",
+                    "Ctrl ⇧ ⌫  Delete     Ctrl E  Edit"
+                ))
             }
             "history" => {
                 for x in ai::history(&config) {
@@ -568,24 +626,29 @@ impl Ui {
                         .tags(&words),
                     );
                 }
-                self.footer
-                    .set_text("Ctrl ⇧ ⌫  Удалить     Ctrl E  Переименовать")
+                self.footer.set_text(tr!(
+                    "Ctrl ⇧ ⌫  Удалить     Ctrl E  Переименовать",
+                    "Ctrl ⇧ ⌫  Delete     Ctrl E  Rename"
+                ))
             }
             "micro" => base = tools::micros(),
             _ => {}
         }
         let e = entry(
             match p {
-                "apps" => "Название приложения",
-                "files" => "Имя файла или папки",
-                "windows" => "Название окна",
-                "search" => "Поиск приложений, команд и файлов",
-                _ => "Поиск",
+                "apps" => tr!("Название приложения", "Application name"),
+                "files" => tr!("Имя файла или папки", "File or folder name"),
+                "windows" => tr!("Название окна", "Window title"),
+                "search" => tr!(
+                    "Поиск приложений, команд и файлов",
+                    "Search apps, commands and files"
+                ),
+                _ => tr!("Поиск", "Search"),
             },
             "",
         );
         e.add_css_class("search");
-        e.update_property(&[g::accessible::Property::Label("Поиск")]);
+        e.update_property(&[g::accessible::Property::Label(tr!("Поиск", "Search"))]);
         let search = line(10);
         search.add_css_class("searchline");
         if matches!(p, "apps" | "search" | "files") {
@@ -602,7 +665,10 @@ impl Ui {
                     g::EntryIconPosition::Secondary,
                     (!e.text().is_empty()).then_some("takt-close-symbolic"),
                 );
-                e.set_icon_tooltip_text(g::EntryIconPosition::Secondary, Some("Очистить запрос"));
+                e.set_icon_tooltip_text(
+                    g::EntryIconPosition::Secondary,
+                    Some(tr!("Очистить запрос", "Clear search")),
+                );
             });
         }
         search.append(&e);
@@ -629,7 +695,7 @@ impl Ui {
                 &s,
                 "takt-calculator-symbolic",
                 &format!("copy:{s}"),
-                "Скопировать",
+                tr!("Скопировать", "Copy"),
             ))
         }
         let base = self.base.borrow();
@@ -648,11 +714,11 @@ impl Ui {
         self.render(
             &rows,
             if pending {
-                "Ищу файлы…"
+                tr!("Ищу файлы…", "Searching files…")
             } else if p == "history" {
-                "История этой модели пуста"
+                tr!("История этой модели пуста", "No history for this model")
             } else {
-                "Ничего не найдено"
+                tr!("Ничего не найдено", "Nothing found")
             },
         );
         if pending {
@@ -670,9 +736,9 @@ impl Ui {
                             u.render(
                                 &rows,
                                 if u.here() == "files" {
-                                    "Файлы не найдены"
+                                    tr!("Файлы не найдены", "No files found")
                                 } else {
-                                    "Ничего не найдено"
+                                    tr!("Ничего не найдено", "Nothing found")
                                 },
                             );
                             u.select(i)
@@ -696,9 +762,15 @@ impl Ui {
                 area.add_css_class("no-results");
                 area.append(&label(empty, "caption"));
                 if !empty.ends_with('…') {
-                    area.append(&label("Проверьте раскладку или сократите запрос", "muted"))
+                    area.append(&label(
+                        tr!(
+                            "Проверьте раскладку или сократите запрос",
+                            "Check your keyboard layout or shorten the query"
+                        ),
+                        "muted",
+                    ))
                 }
-                chrome::key_hints(&self.footer, "Esc  Закрыть");
+                chrome::key_hints(&self.footer, tr!("Esc  Закрыть", "Esc  Close"));
                 self.results.append(&area)
             } else {
                 self.results.append(&label(empty, "muted"))
@@ -714,14 +786,14 @@ impl Ui {
             let mut last = "";
             for x in rows.iter().take(250) {
                 if browse {
-                    let part = match kind(x) {
-                        "Приложение" if x.hint == "★" => "Избранное",
-                        "Приложение" => "Приложения",
-                        "Команда" => "Команды",
-                        "Окно" => "Окна",
-                        "Ссылка" => "Ссылки",
-                        "Мини-приложение" => "Мини-приложения",
-                        _ => "Файлы и папки",
+                    let part = match x.action.split(':').next().unwrap_or_default() {
+                        "app" if x.hint == "★" => tr!("Избранное", "Favorites"),
+                        "app" => tr!("Приложения", "Applications"),
+                        "win" => tr!("Окна", "Windows"),
+                        "link" => tr!("Ссылки", "Links"),
+                        "micro" => tr!("Мини-приложения", "Mini apps"),
+                        "url" => tr!("Файлы и папки", "Files and folders"),
+                        _ => tr!("Команды", "Commands"),
                     };
                     if part != last {
                         section(&self.results, part);
@@ -750,7 +822,10 @@ impl Ui {
                 "pin"
             };
             if out("niti-appgrid", &[op, id]) != "OK" {
-                self.say("Не удалось изменить избранное");
+                self.say(tr!(
+                    "Не удалось изменить избранное",
+                    "Could not update favorites"
+                ));
                 return;
             }
             let pins = pins();
@@ -803,25 +878,32 @@ impl Ui {
         }
         let confirm = g::Popover::new();
         let c = col(8);
-        c.append(&label("Удалить выбранную запись?", ""));
+        c.append(&label(
+            tr!("Удалить выбранную запись?", "Delete the selected item?"),
+            "",
+        ));
         let weak = confirm.downgrade();
-        c.append(&btn("Удалить", "primary", move || {
-            if let Some(t) = weak.upgrade() {
-                t.popdown()
-            }
-            if let Some(id) = x.action.strip_prefix("chat:") {
-                let _ = fs::remove_file(data("chats").join(format!("{id}.json")));
-            } else if let Some(n) = x
-                .action
-                .strip_prefix("link:")
-                .and_then(|s| s.parse::<usize>().ok())
-            {
-                u.update(|c| {
-                    c.links.remove(n);
-                });
-            }
-            u.show(&p)
-        }));
+        c.append(&btn(
+            tr!("Удалить", "Delete"),
+            "primary",
+            move || {
+                if let Some(t) = weak.upgrade() {
+                    t.popdown()
+                }
+                if let Some(id) = x.action.strip_prefix("chat:") {
+                    let _ = fs::remove_file(data("chats").join(format!("{id}.json")));
+                } else if let Some(n) = x
+                    .action
+                    .strip_prefix("link:")
+                    .and_then(|s| s.parse::<usize>().ok())
+                {
+                    u.update(|c| {
+                        c.links.remove(n);
+                    });
+                }
+                u.show(&p)
+            },
+        ));
         confirm.set_child(Some(&c));
         confirm.set_parent(&self.head);
         confirm.connect_closed(|w| w.unparent());
@@ -926,7 +1008,10 @@ impl Ui {
         if ok {
             self.close();
         } else {
-            self.say("Не удалось выполнить действие")
+            self.say(tr!(
+                "Не удалось выполнить действие",
+                "Could not complete the action"
+            ))
         }
     }
 }

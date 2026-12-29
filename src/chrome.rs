@@ -2,23 +2,23 @@
 use super::*;
 pub fn page(p: &str) -> (&'static str, i32) {
     match p {
-        "home" => ("Такт", 376),
-        "more" => ("Инструменты", 376),
-        "layout" => ("Управление окнами", 376),
+        "home" => (tr!("Такт", "Takt"), 376),
+        "more" => (tr!("Инструменты", "Tools"), 376),
+        "layout" => (tr!("Управление окнами", "Window management"), 376),
         "windows" => ("SWITCH WINDOW", 480),
-        "chat" => ("Беседа", 610),
-        "private" => ("Беседа без истории", 610),
-        "history" => ("История бесед", 560),
-        "clipboard" => ("Буфер", 812),
-        "emoji" => ("Символы", 750),
-        "translate" => ("Переводчик", 796),
-        "calendar" => ("Расписание", 708),
-        "notes" => ("Черновик", 678),
+        "chat" => (tr!("Беседа", "Chat"), 610),
+        "private" => (tr!("Беседа без истории", "Private chat"), 610),
+        "history" => (tr!("История бесед", "Chat history"), 560),
+        "clipboard" => (tr!("Буфер", "Clipboard"), 812),
+        "emoji" => (tr!("Символы", "Symbols"), 750),
+        "translate" => (tr!("Переводчик", "Translator"), 796),
+        "calendar" => (tr!("Расписание", "Schedule"), 708),
+        "notes" => (tr!("Черновик", "Scratchpad"), 678),
         "settings" => ("SETTINGS", 1040),
         "micro" => ("MICRO-APPS", 520),
         "links" | "link" | "edit-link" => ("QUICKLINKS", 520),
         _ if p.starts_with("micro:") => ("MICRO-APPS", 520),
-        _ => ("Поиск", 496),
+        _ => (tr!("Поиск", "Search"), 496),
     }
 }
 pub fn is_launcher(p: &str) -> bool {
@@ -57,7 +57,10 @@ pub fn cap(key: &str) -> g::Label {
         .collect::<Vec<_>>()
         .join(" / ");
     if !joined.is_empty() {
-        letter.set_tooltip_text(Some(&format!("Одна клавиша · {joined}")))
+        letter.set_tooltip_text(Some(&tr_format!(
+            "Одна клавиша · {joined}",
+            "Same key · {joined}"
+        )))
     }
     // The property is present since GTK 4.18. Keep 4.16 working with Latin labels.
     if let Some(device) = display.default_seat().and_then(|s| s.keyboard())
@@ -89,9 +92,9 @@ pub fn header_action(ui: &App, p: &str) {
     }
     let content = line(6);
     let (name, image, key) = if nested {
-        ("Назад", "takt-left-symbolic", "⌫")
+        (tr!("Назад", "Back"), "takt-left-symbolic", "⌫")
     } else {
-        ("Поиск", "takt-search-symbolic", "/")
+        (tr!("Поиск", "Search"), "takt-search-symbolic", "/")
     };
     content.append(&icon(image, 15));
     content.append(&label(name, "jump-name"));
@@ -103,9 +106,9 @@ pub fn header_action(ui: &App, p: &str) {
     }
     button.set_child(Some(&content));
     button.set_tooltip_text(Some(if nested {
-        "На уровень выше · Backspace"
+        tr!("На уровень выше · Backspace", "Up one level · Backspace")
     } else {
-        "Открыть поиск · /"
+        tr!("Открыть поиск · /", "Open search · /")
     }));
     button.set_cursor_from_name(Some("pointer"));
 }
@@ -125,23 +128,53 @@ pub fn key_hints(footer: &g::Label, entries: &str) {
 }
 pub fn footer(p: &str) -> &'static str {
     match p {
-        "home" | "more" | "layout" => "↑↓  Выбор     Enter  Открыть     Esc  Закрыть",
-        "search" | "apps" => "Enter  Открыть     Esc  Закрыть",
-        "calendar" => "← →  Дата     T  Сегодня     H  Скрыть названия",
+        "home" | "more" | "layout" => tr!(
+            "↑↓  Выбор     Enter  Открыть     Esc  Закрыть",
+            "↑↓  Select     Enter  Open     Esc  Close"
+        ),
+        "search" | "apps" => tr!(
+            "Enter  Открыть     Esc  Закрыть",
+            "Enter  Open     Esc  Close"
+        ),
+        "calendar" => tr!(
+            "← →  Дата     T  Сегодня     H  Скрыть названия",
+            "← →  Date     T  Today     H  Hide titles"
+        ),
         "chat" | "private" => {
-            "Enter  Отправить     Shift Enter  Новая строка     Ctrl N  Новая беседа"
+            tr!(
+                "Enter  Отправить     Shift Enter  Новая строка     Ctrl N  Новая беседа",
+                "Enter  Send     Shift Enter  New line     Ctrl N  New chat"
+            )
         }
         "translate" => {
-            "Enter  Перевести     Ctrl Enter  Копировать     Ctrl Shift Enter  Вставить     Ctrl L  Языки"
+            tr!(
+                "Enter  Перевести     Ctrl Enter  Копировать     Ctrl Shift Enter  Вставить     Ctrl L  Языки",
+                "Enter  Translate     Ctrl Enter  Copy     Ctrl Shift Enter  Paste     Ctrl L  Languages"
+            )
         }
-        "notes" => "Ctrl F  Найти     Ctrl ±  Размер     Esc  Закрыть",
-        "settings" => "Ctrl , настройки    esc закрыть",
+        "notes" => tr!(
+            "Ctrl F  Найти     Ctrl ±  Размер     Esc  Закрыть",
+            "Ctrl F  Find     Ctrl ±  Size     Esc  Close"
+        ),
+        "settings" => tr!(
+            "Ctrl , настройки    esc закрыть",
+            "Ctrl , settings    esc close"
+        ),
         "clipboard" => {
-            "Enter  Вставить     Ctrl Enter  Копировать     Ctrl Shift Backspace  Удалить"
+            tr!(
+                "Enter  Вставить     Ctrl Enter  Копировать     Ctrl Shift Backspace  Удалить",
+                "Enter  Paste     Ctrl Enter  Copy     Ctrl Shift Backspace  Delete"
+            )
         }
         "emoji" => {
-            "Enter  Вставить     Ctrl Enter  Копировать     Ctrl ← →  Разделы     Ctrl T  Оттенок"
+            tr!(
+                "Enter  Вставить     Ctrl Enter  Копировать     Ctrl ← →  Разделы     Ctrl T  Оттенок",
+                "Enter  Paste     Ctrl Enter  Copy     Ctrl ← →  Categories     Ctrl T  Tone"
+            )
         }
-        _ => "↑↓ выбор    ↵ открыть    esc закрыть",
+        _ => tr!(
+            "↑↓ выбор    ↵ открыть    esc закрыть",
+            "↑↓ select    ↵ open    esc close"
+        ),
     }
 }

@@ -2,7 +2,7 @@
 
 [Русский](../README.md) · [Screenshots](gallery.md) · [Native downloads](https://github.com/dreamw0rk/takt/releases/tag/v0.6.3) · [Flatpak preview](https://github.com/dreamw0rk/takt/releases/tag/v0.6.3-flatpak.2)
 
-Takt is a keyboard launcher written in Rust and GTK 4. Search for an app or window, check your calendar, keep a scratchpad, or use a local model or an OpenAI-compatible API. The interface is in Russian.
+Takt is a keyboard launcher written in Rust and GTK 4. Search for an app or window, check your calendar, keep a scratchpad, or use a local model or an OpenAI-compatible API. In the preview build, go to **Settings → General → Interface language** and select **Save**. The UI language is independent of the translator target. Choose System default, Русский or English. Unsupported locales fall back to English. The published stable build still uses Russian.
 
 ## Try it
 

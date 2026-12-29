@@ -1,3 +1,5 @@
+#[macro_use]
+mod i18n;
 mod ai;
 mod calendar;
 mod chrome;
@@ -47,7 +49,6 @@ struct Ui {
     page: RefCell<String>,
     stack: RefCell<Vec<String>>,
     ticket: Cell<usize>,
-    apps: Vec<Item>,
     rows: RefCell<Vec<Item>>,
     buttons: RefCell<Vec<g::Button>>,
     cursor: Cell<usize>,
@@ -181,7 +182,7 @@ impl Ui {
     fn start(app: &g::Application) -> App {
         let win = g::ApplicationWindow::builder()
             .application(app)
-            .title("Такт")
+            .title(tr!("Такт", "Takt"))
             .decorated(false)
             .build();
         win.init_layer_shell();
@@ -197,7 +198,7 @@ impl Ui {
         panel.add_css_class("panel");
         panel.set_halign(Align::Center);
         panel.set_valign(Align::Center);
-        let head = label("Т А К Т", "brand");
+        let head = label(tr!("Т А К Т", "T A K T"), "brand");
         head.set_hexpand(true);
         let header = line(8);
         header.add_css_class("head");
@@ -221,7 +222,6 @@ impl Ui {
         let menu = g::MenuButton::builder()
             .icon_name("takt-settings-symbolic")
             .has_frame(false)
-            .tooltip_text("Действия · Ctrl K")
             .build();
         menu.add_css_class("flat");
         menu.add_css_class("gold");
@@ -247,7 +247,6 @@ impl Ui {
             page: Default::default(),
             ticket: Cell::new(0),
             stack: Default::default(),
-            apps: apps(),
             rows: Default::default(),
             buttons: Default::default(),
             cursor: 0.into(),
@@ -266,20 +265,52 @@ impl Ui {
             clips: Default::default(),
             scratch: Default::default(),
         });
+        u.refresh_language();
+        let x = u.clone();
+        u.back.connect_clicked(move |_| {
+            if x.here() == "home" {
+                x.go("search")
+            } else {
+                x.back()
+            }
+        });
+        let click = g::GestureClick::new();
+        let x = u.clone();
+        click.connect_pressed(move |_, _, a, b| {
+            if x.panel
+                .compute_bounds(&x.win)
+                .is_some_and(|r| !r.contains_point(&g::graphene::Point::new(a as f32, b as f32)))
+            {
+                x.close()
+            }
+        });
+        u.win.add_controller(click);
+        let kc = g::EventControllerKey::new();
+        kc.set_propagation_phase(g::PropagationPhase::Capture);
+        let x = u.clone();
+        kc.connect_key_pressed(move |_, k, c, m| x.keypress(k, c, m).into());
+        u.win.add_controller(kc);
+        u
+    }
+    fn refresh_language(self: &App) {
+        let u = self;
+        u.win.set_title(Some(tr!("Такт", "Takt")));
+        u.menu
+            .set_tooltip_text(Some(tr!("Действия · Ctrl K", "Actions · Ctrl K")));
         let pop = g::Popover::new();
         let boxx = col(2);
         for (s, a) in [
-            ("Поиск", "search"),
-            ("Расписание", "calendar"),
-            ("Беседа", "chat"),
-            ("Новая беседа", "new"),
-            ("Беседа без истории", "private"),
-            ("Символы", "emoji"),
-            ("Переводчик", "translate"),
-            ("Буфер", "clipboard"),
-            ("Черновик", "notes"),
-            ("Инструменты", "more"),
-            ("Настройки", "settings"),
+            (tr!("Поиск", "Search"), "search"),
+            (tr!("Расписание", "Schedule"), "calendar"),
+            (tr!("Беседа", "Chat"), "chat"),
+            (tr!("Новая беседа", "New chat"), "new"),
+            (tr!("Беседа без истории", "Private chat"), "private"),
+            (tr!("Символы", "Symbols"), "emoji"),
+            (tr!("Переводчик", "Translator"), "translate"),
+            (tr!("Буфер", "Clipboard"), "clipboard"),
+            (tr!("Черновик", "Scratchpad"), "notes"),
+            (tr!("Инструменты", "Tools"), "more"),
+            (tr!("Настройки", "Settings"), "settings"),
         ] {
             let x = u.clone();
             let p = pop.downgrade();
@@ -318,31 +349,6 @@ impl Ui {
         pop.add_controller(shortcuts);
         pop.set_child(Some(&boxx));
         u.menu.set_popover(Some(&pop));
-        let x = u.clone();
-        u.back.connect_clicked(move |_| {
-            if x.here() == "home" {
-                x.go("search")
-            } else {
-                x.back()
-            }
-        });
-        let click = g::GestureClick::new();
-        let x = u.clone();
-        click.connect_pressed(move |_, _, a, b| {
-            if x.panel
-                .compute_bounds(&x.win)
-                .is_some_and(|r| !r.contains_point(&g::graphene::Point::new(a as f32, b as f32)))
-            {
-                x.close()
-            }
-        });
-        u.win.add_controller(click);
-        let kc = g::EventControllerKey::new();
-        kc.set_propagation_phase(g::PropagationPhase::Capture);
-        let x = u.clone();
-        kc.connect_key_pressed(move |_, k, c, m| x.keypress(k, c, m).into());
-        u.win.add_controller(kc);
-        u
     }
     fn here(&self) -> String {
         self.page.borrow().clone()
@@ -355,7 +361,10 @@ impl Ui {
         let mut c = self.config.borrow().clone();
         f(&mut c);
         if c.store().is_err() {
-            self.say("Не удалось сохранить настройки");
+            self.say(tr!(
+                "Не удалось сохранить настройки",
+                "Could not save settings"
+            ));
             return false;
         }
         self.config.replace(c);
@@ -469,7 +478,8 @@ impl Ui {
             self.head.set_text(title);
         } else {
             self.panel.remove_css_class("launcher");
-            self.head.set_text(&format!("ТАКТ  ·  {title}"));
+            self.head
+                .set_text(&tr_format!("ТАКТ  ·  {title}", "TAKT  ·  {title}"));
         }
         if upper {
             self.panel.add_css_class("finding")
@@ -536,7 +546,10 @@ impl Ui {
         if !chrome::is_launcher(p) && !workspace {
             self.footer
                 .set_text(if p == "calendar" && self.config.borrow().hide {
-                    "Названия скрыты    H показать    esc закрыть"
+                    tr!(
+                        "Названия скрыты    H показать    esc закрыть",
+                        "Titles hidden    H show    esc close"
+                    )
                 } else {
                     chrome::footer(p)
                 });
@@ -755,6 +768,7 @@ fn stylesheet() {
     theme::install()
 }
 fn main() -> glib::ExitCode {
+    i18n::apply(read::<Config>(&cfg("config.json")).ui_language);
     let args: Vec<_> = std::env::args().collect();
     let p = args.get(1).map_or("home", String::as_str);
     if p == "check-theme" {
@@ -774,7 +788,10 @@ fn main() -> glib::ExitCode {
         return match ai::ask(
             &c,
             &ai::Chat::new(&c),
-            "Сколько минут в двух часах? Ответь только числом.",
+            tr!(
+                "Сколько минут в двух часах? Ответь только числом.",
+                "How many minutes are in two hours? Reply with a number only."
+            ),
             None,
         ) {
             Ok(s) => {

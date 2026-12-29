@@ -19,13 +19,16 @@ struct Page {
 }
 fn read_page(path: &Path) -> io::Result<Page> {
     if path.is_symlink() {
-        return Err(io::Error::other("Файл является ссылкой"));
+        return Err(io::Error::other(tr!(
+            "Файл является ссылкой",
+            "The file is a symbolic link"
+        )));
     }
     match gio::File::for_path(path).load_contents(None::<&gio::Cancellable>) {
         Ok((bytes, etag)) => {
             let text = String::from_utf8(bytes.to_vec()).map_err(io::Error::other)?;
             if text.contains('\0') {
-                return Err(io::Error::other("Недопустимый текст"));
+                return Err(io::Error::other(tr!("Недопустимый текст", "Invalid text")));
             }
             Ok(Page {
                 text,
@@ -51,7 +54,10 @@ fn save_page(path: &Path, base: &Page, text: &str) -> io::Result<Page> {
         return Ok(current);
     }
     if current != *base {
-        return Err(io::Error::new(io::ErrorKind::AlreadyExists, "Файл изменён"));
+        return Err(io::Error::new(
+            io::ErrorKind::AlreadyExists,
+            tr!("Файл изменён", "File changed"),
+        ));
     }
     if let Some(tag) = base.etag.as_ref() {
         let etag = gio::File::for_path(path)
@@ -64,7 +70,10 @@ fn save_page(path: &Path, base: &Page, text: &str) -> io::Result<Page> {
             )
             .map_err(|e| {
                 if e.matches(gio::IOErrorEnum::WrongEtag) {
-                    io::Error::new(io::ErrorKind::AlreadyExists, "Файл изменён")
+                    io::Error::new(
+                        io::ErrorKind::AlreadyExists,
+                        tr!("Файл изменён", "File changed"),
+                    )
                 } else {
                     io::Error::other(e.to_string())
                 }
@@ -88,7 +97,11 @@ fn stats(s: &str) -> String {
         .split_whitespace()
         .filter(|w| w.chars().any(char::is_alphanumeric))
         .count();
-    format!("{words} сл.   ·   {} зн.", s.chars().count())
+    tr_format!(
+        "{words} сл.   ·   {} зн.",
+        "{words} words   ·   {} chars",
+        s.chars().count()
+    )
 }
 fn matches(buf: &g::TextBuffer, q: &str) -> Vec<(i32, i32)> {
     let mut found = vec![];
@@ -144,35 +157,56 @@ impl Ui {
         let original = match read_page(&path) {
             Ok(p) => p,
             Err(_) => {
+                self.body.append(&label(
+                    tr!(
+                        "Не удалось прочитать черновик",
+                        "Could not read the scratchpad"
+                    ),
+                    "title",
+                ));
+                self.body.append(&wrap(tr!("Проверьте права и кодировку UTF-8 файла ~/.config/takt/scratchpad.md. Содержимое не изменено.", "Check permissions and UTF-8 encoding for ~/.config/takt/scratchpad.md. The contents are unchanged."),"muted",60));
                 self.body
-                    .append(&label("Не удалось прочитать черновик", "title"));
-                self.body.append(&wrap("Проверьте права и кодировку UTF-8 файла ~/.config/takt/scratchpad.md. Содержимое не изменено.","muted",60));
-                self.body.append(&self.action("Повторить", "notes", ""));
+                    .append(&self.action(tr!("Повторить", "Retry"), "notes", ""));
                 return;
             }
         };
         let head = line(6);
         head.add_css_class("schedule-top");
         head.append(&app_icon());
-        head.append(&label("Черновик", "desk-title"));
+        head.append(&label(tr!("Черновик", "Scratchpad"), "desk-title"));
         let status = label(
             if original.etag.is_some() {
-                "Сохранено"
+                tr!("Сохранено", "Saved")
             } else {
-                "Автосохранение"
+                tr!("Автосохранение", "Autosave")
             },
             "note-status",
         );
         status.set_tooltip_text(Some("~/.config/takt/scratchpad.md"));
         status.set_hexpand(true);
         head.append(&status);
-        let minus = button("takt-minus-symbolic", "Уменьшить текст · Ctrl −");
-        let plus = button("takt-plus-symbolic", "Увеличить текст · Ctrl +");
+        let minus = button(
+            "takt-minus-symbolic",
+            tr!("Уменьшить текст · Ctrl −", "Decrease text size · Ctrl −"),
+        );
+        let plus = button(
+            "takt-plus-symbolic",
+            tr!("Увеличить текст · Ctrl +", "Increase text size · Ctrl +"),
+        );
         let zoom = g::Button::with_label("17");
         zoom.add_css_class("note-size");
-        zoom.set_tooltip_text(Some("Вернуть исходный размер · Ctrl 0"));
-        let copy = button("takt-copy-symbolic", "Скопировать весь текст");
-        let lookup = button("takt-search-symbolic", "Поиск · Ctrl F");
+        zoom.set_tooltip_text(Some(tr!(
+            "Вернуть исходный размер · Ctrl 0",
+            "Reset text size · Ctrl 0"
+        )));
+        let copy = button(
+            "takt-copy-symbolic",
+            tr!("Скопировать весь текст", "Copy all text"),
+        );
+        let lookup = button(
+            "takt-search-symbolic",
+            tr!("Поиск · Ctrl F", "Find · Ctrl F"),
+        );
         for b in [&minus, &zoom, &plus, &lookup, &copy] {
             head.append(b)
         }
@@ -181,12 +215,27 @@ impl Ui {
         let bar = line(6);
         bar.add_css_class("findbar");
         bar.set_visible(false);
-        let query = entry("Найти в черновике", "");
-        query.update_property(&[g::accessible::Property::Label("Найти в черновике")]);
+        let query = entry(tr!("Найти в черновике", "Find in scratchpad"), "");
+        query.update_property(&[g::accessible::Property::Label(tr!(
+            "Найти в черновике",
+            "Find in scratchpad"
+        ))]);
         let results = label("", "note-count");
-        let prev = button("takt-up-symbolic", "Предыдущее совпадение · Shift Enter");
-        let next = button("takt-down-symbolic", "Следующее совпадение · Enter");
-        let dismiss = button("takt-close-symbolic", "Закрыть поиск · Esc");
+        let prev = button(
+            "takt-up-symbolic",
+            tr!(
+                "Предыдущее совпадение · Shift Enter",
+                "Previous match · Shift Enter"
+            ),
+        );
+        let next = button(
+            "takt-down-symbolic",
+            tr!("Следующее совпадение · Enter", "Next match · Enter"),
+        );
+        let dismiss = button(
+            "takt-close-symbolic",
+            tr!("Закрыть поиск · Esc", "Close search · Esc"),
+        );
         bar.append(&query);
         bar.append(&results);
         bar.append(&prev);
@@ -202,7 +251,10 @@ impl Ui {
             .bottom_margin(22)
             .build();
         view.add_css_class("pad-page");
-        view.update_property(&[g::accessible::Property::Label("Текст черновика")]);
+        view.update_property(&[g::accessible::Property::Label(tr!(
+            "Текст черновика",
+            "Scratchpad text"
+        ))]);
         let css = g::CssProvider::new();
         #[allow(deprecated)]
         view.style_context().add_provider(&css, 920);
@@ -215,7 +267,7 @@ impl Ui {
         scroll.set_vexpand(true);
         area.set_child(Some(&scroll));
         area.set_vexpand(true);
-        let placeholder = label("Начните писать…", "pad-placeholder");
+        let placeholder = label(tr!("Начните писать…", "Start writing…"), "pad-placeholder");
         placeholder.set_valign(Align::Start);
         placeholder.set_margin_top(14);
         placeholder.set_margin_start(20);
@@ -338,7 +390,7 @@ impl Pad {
             return;
         }
         self.dirty.set(true);
-        self.status.set_text("Сохраняю…");
+        self.status.set_text(tr!("Сохраняю…", "Saving…"));
         let version = self.version.get() + 1;
         self.version.set(version);
         let w = Rc::downgrade(self);
@@ -363,7 +415,7 @@ impl Pad {
         let result = save_page(&path, &self.page.borrow(), &text);
         let page = match result {
             Ok(page) => {
-                self.status.set_text("Сохранено");
+                self.status.set_text(tr!("Сохранено", "Saved"));
                 page
             }
             Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {
@@ -371,7 +423,7 @@ impl Pad {
                 let name = format!("scratchpad-{}.md", Local::now().format("%Y%m%d-%H%M%S-%6f"));
                 let backup = cfg(&name);
                 let Ok(page) = create(&backup, &text).and_then(|_| read_page(&backup)) else {
-                    self.status.set_text("Ошибка записи");
+                    self.status.set_text(tr!("Ошибка записи", "Write error"));
                     return false;
                 };
                 self.path.replace(backup);
@@ -380,18 +432,20 @@ impl Pad {
                     .set_tooltip_text(Some(&format!("~/.config/takt/{name}")));
                 self.status
                     .set_tooltip_text(Some(&format!("~/.config/takt/{name}")));
-                self.status.set_text("Сохранена копия");
+                self.status.set_text(tr!("Сохранена копия", "Copy saved"));
                 if let Some(u) = self.ui.upgrade() {
-                    u.say(&format!(
-                        "Файл изменён в другом окне. Ваши правки сохранены в ~/.config/takt/{name}."
+                    u.say(&tr_format!("Файл изменён в другом окне. Ваши правки сохранены в ~/.config/takt/{name}.", "Another window changed this file. Your edits were saved to ~/.config/takt/{name}."
                     ))
                 }
                 page
             }
             Err(_) => {
-                self.status.set_text("Ошибка записи");
+                self.status.set_text(tr!("Ошибка записи", "Write error"));
                 if let Some(u) = self.ui.upgrade() {
-                    u.say("Проверьте доступ к файлу. Скопируйте текст перед выходом.")
+                    u.say(tr!(
+                        "Проверьте доступ к файлу. Скопируйте текст перед выходом.",
+                        "Check file access. Copy the text before closing."
+                    ))
                 }
                 return false;
             }
@@ -417,7 +471,7 @@ impl Pad {
         buf.place_cursor(&buf.iter_at_offset(position.min(buf.char_count())));
         self.sync.set(false);
         self.counts.set_text(&stats(&current.text));
-        self.status.set_text("Обновлено");
+        self.status.set_text(tr!("Обновлено", "Updated"));
         self.page.replace(current);
         if self.search.is_visible() {
             self.search_text(true)
@@ -435,7 +489,7 @@ impl Pad {
             self.results.set_text(if q.is_empty() {
                 ""
             } else {
-                "Не найдено"
+                tr!("Не найдено", "No matches")
             });
             return;
         }
@@ -498,7 +552,7 @@ impl Pad {
                     )
                     .is_some()
                 {
-                    self.status.set_text("Скопировано")
+                    self.status.set_text(tr!("Скопировано", "Copied"))
                 }
             }
             _ => {}

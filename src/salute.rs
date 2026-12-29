@@ -51,16 +51,26 @@ impl Style {
     }
 }
 type Rgb = [u8; 3];
-const SHAPES: [&str; 7] = [
-    "Смесь",
-    "Бумага",
-    "Круги",
-    "Ленты",
-    "Звёзды",
-    "Сердца",
-    "Эмодзи",
-];
-const PALETTES: [&str; 5] = ["Тема системы", "Спектр", "Золото", "Пастель", "Монохром"];
+fn shapes() -> [&'static str; 7] {
+    [
+        tr!("Смесь", "Mixed"),
+        tr!("Бумага", "Paper"),
+        tr!("Круги", "Circles"),
+        tr!("Ленты", "Ribbons"),
+        tr!("Звёзды", "Stars"),
+        tr!("Сердца", "Hearts"),
+        tr!("Эмодзи", "Emoji"),
+    ]
+}
+fn palettes() -> [&'static str; 5] {
+    [
+        tr!("Тема системы", "System theme"),
+        tr!("Спектр", "Spectrum"),
+        tr!("Золото", "Gold"),
+        tr!("Пастель", "Pastel"),
+        tr!("Монохром", "Monochrome"),
+    ]
+}
 const EMOJI: [&[&str]; 5] = [
     &["🎉", "🥳", "🎈", "✨", "👏"],
     &["⭐", "🪐", "🚀", "🌙", "💫"],
@@ -620,13 +630,16 @@ pub fn editor(body: &g::Box, c: &Config) -> Rc<RefCell<Style>> {
     body.append(&area);
     let buttons = line(8);
     let hint = label("Super P   M   B", "fx-meta");
-    hint.set_tooltip_text(Some("Быстрый запуск из меню «Такт»"));
+    hint.set_tooltip_text(Some(tr!(
+        "Быстрый запуск из меню «Такт»",
+        "Quick launch from the Takt menu"
+    )));
     hint.set_hexpand(true);
     buttons.append(&hint);
     let clock = epoch.clone();
     let screen = area.downgrade();
     let live = preview.clone();
-    buttons.append(&btn("Повторить", "", move || {
+    buttons.append(&btn(tr!("Повторить", "Retry"), "", move || {
         let Some(screen) = screen.upgrade() else {
             return;
         };
@@ -649,13 +662,17 @@ pub fn editor(body: &g::Box, c: &Config) -> Rc<RefCell<Style>> {
         });
     }));
     let temp = settings.clone();
-    buttons.append(&btn("На весь экран", "primary", move || {
-        if let Ok(style) = serde_json::to_string(&*temp.borrow()) {
-            let _ = Command::new(std::env::current_exe().unwrap())
-                .args(["confetti", &style])
-                .spawn();
-        }
-    }));
+    buttons.append(&btn(
+        tr!("На весь экран", "Full screen"),
+        "primary",
+        move || {
+            if let Ok(style) = serde_json::to_string(&*temp.borrow()) {
+                let _ = Command::new(std::env::current_exe().unwrap())
+                    .args(["confetti", &style])
+                    .spawn();
+            }
+        },
+    ));
     body.append(&buttons);
     let grid = g::Grid::builder()
         .column_spacing(14)
@@ -663,32 +680,48 @@ pub fn editor(body: &g::Box, c: &Config) -> Rc<RefCell<Style>> {
         .column_homogeneous(false)
         .build();
     body.append(&grid);
-    let launch = choose(&["Фейерверк", "Фонтаны", "Дождь"], start.launch);
-    let shape = choose(&SHAPES, start.shape);
-    let colors = choose(&PALETTES, start.palette);
+    let launch = choose(
+        &[
+            tr!("Фейерверк", "Fireworks"),
+            tr!("Фонтаны", "Fountains"),
+            tr!("Дождь", "Rain"),
+        ],
+        start.launch,
+    );
+    let shape = choose(&shapes(), start.shape);
+    let colors = choose(&palettes(), start.palette);
     let symbols = choose(
-        &["Праздник", "Космос", "Зима", "Весна", "Сердца"],
+        &[
+            tr!("Праздник", "Celebration"),
+            tr!("Космос", "Space"),
+            tr!("Зима", "Winter"),
+            tr!("Весна", "Spring"),
+            tr!("Сердца", "Hearts"),
+        ],
         start.emoji_set,
     );
-    let screens = choose(&["Активный", "Все экраны"], start.all_screens as u32);
-    let color_title = label("Палитра", "");
-    let emoji_title = label("Набор", "");
+    let screens = choose(
+        &[tr!("Активный", "Active"), tr!("Все экраны", "All displays")],
+        start.all_screens as u32,
+    );
+    let color_title = label(tr!("Палитра", "Palette"), "");
+    let emoji_title = label(tr!("Набор", "Set"), "");
     let particles = slider(60., 900., 30., start.pieces);
     let mut col_index = 0;
     for (name, field) in [
-        ("Запуск", &launch),
-        ("Фигуры", &shape),
-        ("Палитра", &colors),
-        ("Экран", &screens),
-        ("Набор", &symbols),
+        (tr!("Запуск", "Launch"), &launch),
+        (tr!("Фигуры", "Shapes"), &shape),
+        (tr!("Палитра", "Palette"), &colors),
+        (tr!("Экран", "Display"), &screens),
+        (tr!("Набор", "Set"), &symbols),
     ] {
         let title = match name {
-            "Палитра" => color_title.clone(),
-            "Набор" => emoji_title.clone(),
+            _ if name == tr!("Палитра", "Palette") => color_title.clone(),
+            _ if name == tr!("Набор", "Set") => emoji_title.clone(),
             _ => label(name, ""),
         };
         let pos = col_index % 2 * 2;
-        let row = if name == "Набор" {
+        let row = if name == tr!("Набор", "Set") {
             1
         } else {
             col_index / 2
@@ -772,10 +805,22 @@ pub fn editor(body: &g::Box, c: &Config) -> Rc<RefCell<Style>> {
     }
 
     for (i, (title, scale, suffix)) in [
-        ("Количество", particles.clone(), ""),
-        ("Размер", slider(50., 200., 10., start.size), "%"),
-        ("Разлёт", slider(15., 100., 1., start.spread), "°"),
-        ("Падение", slider(50., 170., 5., start.gravity), "%"),
+        (tr!("Количество", "Amount"), particles.clone(), ""),
+        (
+            tr!("Размер", "Size"),
+            slider(50., 200., 10., start.size),
+            "%",
+        ),
+        (
+            tr!("Разлёт", "Spread"),
+            slider(15., 100., 1., start.spread),
+            "°",
+        ),
+        (
+            tr!("Падение", "Fall speed"),
+            slider(50., 170., 5., start.gravity),
+            "%",
+        ),
     ]
     .into_iter()
     .enumerate()
@@ -802,7 +847,7 @@ pub fn editor(body: &g::Box, c: &Config) -> Rc<RefCell<Style>> {
             reload()
         });
     }
-    let still = g::CheckButton::with_label("Без полёта частиц");
+    let still = g::CheckButton::with_label(tr!("Без полёта частиц", "Reduce motion"));
     still.set_active(start.still);
     let s = settings.clone();
     still.connect_toggled(move |b| {
@@ -810,7 +855,7 @@ pub fn editor(body: &g::Box, c: &Config) -> Rc<RefCell<Style>> {
         refresh()
     });
     body.append(&still);
-    body.append(&wrap("Салют пропускает клики. Если анимации в системе выключены, фигуры плавно исчезают на месте.","muted",77));
+    body.append(&wrap(tr!("Салют пропускает клики. Если анимации в системе выключены, фигуры плавно исчезают на месте.", "Clicks pass through the confetti. When system animations are off, shapes fade in place."),"muted",77));
     settings
 }
 

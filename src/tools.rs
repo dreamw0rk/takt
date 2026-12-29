@@ -117,19 +117,27 @@ pub fn micros() -> Vec<Item> {
     definitions()
         .iter()
         .map(|(a, m)| {
-            Item::new(&m.name, "takt-terminal-symbolic", a, "Мини-приложение")
-                .tags(&m.description)
+            Item::new(
+                &m.name,
+                "takt-terminal-symbolic",
+                a,
+                tr!("Мини-приложение", "Mini app"),
+            )
+            .tags(&m.description)
         })
         .collect()
 }
 impl Ui {
     pub fn micro_panel(self: &App) {
         let Some((_, m)) = definitions().into_iter().find(|(a, _)| a == &self.here()) else {
-            self.say("Файл недоступен");
+            self.say(tr!("Файл недоступен", "File unavailable"));
             return;
         };
-        self.head
-            .set_text(&format!("ТАКТ   /   {}", m.name.to_uppercase()));
+        self.head.set_text(&tr_format!(
+            "ТАКТ   /   {}",
+            "TAKT   /   {}",
+            m.name.to_uppercase()
+        ));
         self.body.append(&wrap(&m.description, "", 60));
         let mut fields = vec![];
         for p in &m.params {
@@ -141,7 +149,10 @@ impl Ui {
             fields.push(e)
         }
         self.body.append(&label(
-            "Команда выполнится в изоляции без сети и домашней папки.",
+            tr!(
+                "Команда выполнится в изоляции без сети и домашней папки.",
+                "The command runs in isolation without network or home folder access."
+            ),
             "muted",
         ));
         let code = wrap(&m.command, "micro", 68);
@@ -153,21 +164,23 @@ impl Ui {
         let scroll = scroller(&result, 154);
         let ticket = self.ticket.get();
         let r = result.clone();
-        self.body.append(&btn("Выполнить","primary",move||{
+        self.body.append(&btn(tr!("Выполнить", "Run"),"primary",move||{
  let mut vars=vec![];
- for (p,f) in m.params.iter().zip(&fields){if p.required&&f.text().is_empty(){u.say("Заполните обязательные поля");f.grab_focus();return}
+ for (p,f) in m.params.iter().zip(&fields){if p.required&&f.text().is_empty(){u.say(tr!("Заполните обязательные поля", "Fill in the required fields"));f.grab_focus();return}
  vars.push((format!("TING_{}",p.name.to_uppercase()),f.text().to_string()))}
- r.set_text("Выполняется…");u.say("");let t=r.clone();let x=u.clone();let script=m.command.clone();
+ r.set_text(tr!("Выполняется…", "Running…"));u.say("");let t=r.clone();let x=u.clone();let script=m.command.clone();
  background(move||{
  let mut command=Command::new("timeout");
  command.args(["10","bwrap","--die-with-parent","--unshare-all","--new-session","--ro-bind","/usr","/usr","--symlink","usr/bin","/bin","--symlink","usr/lib","/lib","--symlink","usr/lib64","/lib64","--proc","/proc","--dev","/dev","--tmpfs","/tmp","--chdir","/tmp","--clearenv","--setenv","PATH","/usr/bin","--setenv","LANG","C.UTF-8"]);
  for (n,v) in vars{command.args(["--setenv",&n,&v]);}
  command.args(["/bin/bash","-c","ulimit -t 6 -v 262144 -f 128 -u 1000; ( /bin/bash -c \"$1\" ) 2>&1 | head -c 65536; exit ${PIPESTATUS[0]}","takt",&script]);
- match command.output(){Ok(o)if o.status.success()=>String::from_utf8_lossy(&o.stdout).to_string(),_=>"Команда или изоляция bwrap недоступна".to_owned()}
+ match command.output(){Ok(o)if o.status.success()=>String::from_utf8_lossy(&o.stdout).to_string(),_=>tr!("Команда или изоляция bwrap недоступна", "Command or bwrap sandbox unavailable").to_owned()}
  },move|s|if x.ticket.get()==ticket{t.set_text(&s)})
  }));
         self.body.append(&scroll);
-        self.footer
-            .set_text("Выделить текст    Ctrl C  Скопировать")
+        self.footer.set_text(tr!(
+            "Выделить текст    Ctrl C  Скопировать",
+            "Select text    Ctrl C  Copy"
+        ))
     }
 }

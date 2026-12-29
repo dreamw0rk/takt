@@ -14,7 +14,7 @@ def done(sender, task, *args):
     global result
     try:
         service.fetch_range_finish(task)
-        result = [dict(name=e.props.summary or 'Событие',
+        result = [dict(name=e.props.summary or '',
                        start=e.props.start.to_local().format('%F %H:%M'),
                        end=(e.props.end or e.props.start).to_local().format('%F %H:%M'),
                        all=e.props.all_day) for e in service.props.events if e.props.start]

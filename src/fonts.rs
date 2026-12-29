@@ -29,7 +29,13 @@ pub fn register() {
         // SAFETY: null selects Fontconfig's current configuration. The
         // terminated path is valid for the duration of the synchronous call.
         if unsafe { FcConfigAppFontAddFile(ptr::null_mut(), path.as_ptr().cast()) } == 0 {
-            eprintln!("Такт — шрифт {file} недоступен, использую системный");
+            eprintln!(
+                "{}",
+                tr_format!(
+                    "Такт — шрифт {file} недоступен, использую системный",
+                    "Takt — font {file} unavailable, using system font"
+                )
+            );
         }
     }
 }

@@ -18,13 +18,34 @@ fallback=home/".local/share/icons/hicolor/scalable/apps"/(app_id+".svg")
 services=["takt-ai.service","takt-clipboard.service","takt-widget.service"]
 line=f'    Mod+P repeat=false hotkey-overlay-title="Такт" {{ spawn "{app}"; }} // takt-launcher\n'
 
+def russian():
+    try:
+        saved = json.loads((config / "config.json").read_text()).get("ui_language")
+    except (OSError, ValueError, AttributeError):
+        saved = "system"
+    if saved in ("ru", "en"):
+        return saved == "ru"
+    locale = os.getenv("LC_ALL") or os.getenv("LC_MESSAGES") or os.getenv("LANG", "")
+    if locale in ("C", "POSIX"):
+        return False
+    for tag in [*os.getenv("LANGUAGE", "").split(":"), locale]:
+        code = re.split("[-_.@]", tag.lower(), maxsplit=1)[0]
+        if code in ("ru", "en"):
+            return code == "ru"
+    return False
+
+
+def tr(ru, en):
+    return ru if russian() else en
+
+
 def require_arch(header, name):
     """ELFCLASS64, little endian, native e_machine."""
     machine = os.uname().machine
     expected = {"aarch64": 183, "x86_64": 62}.get(machine)
     if (not expected or len(header) < 20 or header[:6] != b"\x7fELF\x02\x01"
             or int.from_bytes(header[18:20], "little") != expected):
-        raise SystemExit(f"Файл {name} не подходит для {machine}. Проверьте архитектуру архива.")
+        raise SystemExit(tr(f"Файл {name} не подходит для {machine}. Проверьте архитектуру архива.", f"File {name} is incompatible with {machine}. Check the archive architecture."))
 
 
 def put(f,b,mode=0o600):
@@ -46,18 +67,18 @@ def apply(remove):
     for name,sha in files.items():
         f=home/name
         if f.is_symlink() or not f.is_file() or hashlib.sha256(f.read_bytes()).hexdigest()!=sha:
-            raise SystemExit(f"Проверьте локальные изменения в {f}")
+            raise SystemExit(tr(f"Проверьте локальные изменения в {f}", f"Check your local changes in {f}"))
     if remove and not files:
-        raise SystemExit("Такт не установлен")
+        raise SystemExit(tr("Такт не установлен", "Takt is not installed"))
     original=bindings.read_text()
     if bindings.is_symlink() or ("// takt-launcher" in original and line not in original):
-        raise SystemExit("Проверьте настройки клавиш Niri")
+        raise SystemExit(tr("Проверьте настройки клавиш Niri", "Check your Niri key bindings"))
     text=original.replace(line,"")
     if not remove:
         if re.search(r"(?im)^\s*(?:Mod|Super)\+P(?:\s|\{)",text):
-            raise SystemExit("Super+P уже занято")
+            raise SystemExit(tr("Super+P уже занято", "Super+P is already bound"))
         m=re.search(r"(?m)^[ \t]*binds[ \t]*\{[ \t]*\n",text)
-        if not m:raise SystemExit("Не найден блок binds")
+        if not m:raise SystemExit(tr("Не найден блок binds", "Missing binds block"))
         text=text[:m.end()]+line+text[m.end():]
     with tempfile.TemporaryDirectory() as d:
         check=Path(d)/"niri"
@@ -67,15 +88,17 @@ def apply(remove):
     if remove:
         unit("disable","--now",*services[1:])
         unit("stop",services[0])
-        if bindings.read_text()!=original:raise SystemExit("Настройки Niri изменились")
+        if bindings.read_text()!=original:raise SystemExit(tr("Настройки Niri изменились", "Niri settings have changed"))
         put(bindings,text.encode())
         for name in files:(home/name).unlink()
         record.unlink()
     else:
         items={app:(folder/"takt").read_bytes(),desktop:f"""[Desktop Entry]
 Type=Application
-Name=Такт
-Comment=Быстрый запуск, расписание, беседа, буфер и черновик
+Name=Takt
+Name[ru]=Такт
+Comment=Launcher, schedule, chat, clipboard and scratchpad
+Comment[ru]=Быстрый запуск, расписание, беседа, буфер и черновик
 Exec="{app}"
 Icon={app_id}
 Terminal=false
@@ -99,11 +122,11 @@ Keywords=Takt;Ting;Launcher;
                     require_arch(contents[:20],m.name)
                     items[base/m.name]=contents
         if base/"llama/llama-server" not in items:
-            raise SystemExit("В архиве нет llama-server")
+            raise SystemExit(tr("В архиве нет llama-server", "Missing llama-server in the archive"))
         for path,b in items.items():
             if path.is_symlink() or (path.exists() and str(path.relative_to(home)) not in files and path.read_bytes()!=b):
-                raise SystemExit(f"Этот файл уже существует — {path}")
-        if bindings.read_text()!=original:raise SystemExit("Настройки Niri изменились")
+                raise SystemExit(tr(f"Этот файл уже существует — {path}", f"File already exists — {path}"))
+        if bindings.read_text()!=original:raise SystemExit(tr("Настройки Niri изменились", "Niri settings have changed"))
         if not (base/"local.token").exists():put(base/"local.token",(secrets.token_urlsafe(40)+"\n").encode())
         for f,b in items.items():
             if not f.exists() or f.read_bytes()!=b:
@@ -116,11 +139,11 @@ Keywords=Takt;Ting;Launcher;
         if text!=original:put(bindings,text.encode())
     unit("daemon-reload")
     subprocess.run(["niri","validate"],check=True)
-    print("Такт удалён. Пользовательские данные сохранены." if remove else "Такт установлен. Нажмите Super+P.")
+    print(tr("Такт удалён. Пользовательские данные сохранены.", "Takt removed. Your data has been kept.") if remove else tr("Такт установлен. Нажмите Super+P.", "Takt installed. Press Super+P."))
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--remove",action="store_true")
-    if os.getuid()==0:raise SystemExit("Запустите в сеансе Niri без sudo")
+    if os.getuid()==0:raise SystemExit(tr("Запустите в сеансе Niri без sudo", "Run in your Niri session without sudo"))
     os.umask(0o077)
     apply(parser.parse_args().remove)
