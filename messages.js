@@ -292,7 +292,8 @@ const messages = {
         "themes": ["Theme picker", "Color palettes from the optional Omarchy collection"],
         "control": ["Appearance controls", "Okolitsa 6.2.0 language selector, update button and desktop component switches"],
         "apps": ["Favorites", "Favorite apps and their shortcuts in the command menu"],
-        "language": ["Interface language", "Choose System default, Russian or English in the command menu"]
+        "language": ["Interface language", "Choose System default, Russian or English in the command menu"],
+        "grid": ["App grid · Everforest", "Five pinned apps above the app grid in Niri. App names follow each application’s own translations."]
       }
     }
   }

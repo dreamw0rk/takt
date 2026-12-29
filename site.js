@@ -53,7 +53,8 @@ const products = {
       "themes": "#7e96a9",
       "control": "#94b4bc",
       "apps": "#7e96a9",
-      "language": "#7e96a9"
+      "language": "#7e96a9",
+      "grid": "#2d353b"
     },
     "englishHighlights": ["takt-tools", "control", "themes"]
   }
@@ -286,7 +287,7 @@ function render(id) {
   const sameProject = current === id;
   const mode = sameProject ? modes.find(item => item.getAttribute('aria-pressed') === 'true').dataset.mode : null;
   const expanded = sameProject && $('all').getAttribute('aria-expanded') === 'true';
-  const slideIndex = sameProject ? index : 0;
+  const previous = sameProject ? slides[index][0] : null;
   current = id;
   root.dataset.project = id;
   const p = strings[id];
@@ -368,7 +369,7 @@ function render(id) {
   const first = plugin ? 'menu' : darkAppearance() ? 'selecta-dark' : 'selecta';
   const images = english && product.englishImages ? product.englishImages : product.images;
   highlights = english && product.englishHighlights ? product.englishHighlights : product.highlights;
-  // Preserve the position when switching languages, including localized alternatives.
+  // Match by file ID because the English gallery includes additional views.
   const lead = sameProject ? slides[0][0] : first;
   const keys = [...new Set([lead, ...highlights, ...Object.keys(images)])];
   slides = keys.map(file => {
@@ -377,7 +378,7 @@ function render(id) {
     return [file,title,color,alt];
   });
   buildGallery(expanded);
-  imageAt(slideIndex);
+  imageAt(Math.max(0, keys.indexOf(previous)));
 }
 
 function closeMenu() {
