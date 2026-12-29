@@ -1,21 +1,21 @@
 # Takt for ALT Atomic Niri
 
-[Русский](../README.md) · [Screenshots](gallery.md) · [Native downloads](https://github.com/dreamw0rk/takt/releases/tag/v0.6.3) · [Flatpak preview](https://github.com/dreamw0rk/takt/releases/tag/v0.6.3-flatpak.2)
+[Русский](../README.md) · [Screenshots](https://dreamw0rk.github.io/takt/?lang=en#gallery) · [Native downloads](https://github.com/dreamw0rk/takt/releases/tag/v0.7.0) · [Flatpak preview](https://github.com/dreamw0rk/takt/releases/tag/v0.7.0-flatpak.1)
 
-Takt is a keyboard launcher written in Rust and GTK 4. Search for an app or window, check your calendar, keep a scratchpad, or use a local model or an OpenAI-compatible API. In the preview build, go to **Settings → General → Interface language** and select **Save**. The UI language is independent of the translator target. Choose System default, Русский or English. Unsupported locales fall back to English. The published stable build still uses Russian.
+Takt is a keyboard launcher written in Rust and GTK 4. Search for an app or window, check your calendar, keep a scratchpad, or use a local model or an OpenAI-compatible API. Go to **Settings → General → Interface language** and select **Save**. The UI language is independent of the translator target. Choose System default, Русский or English. Unsupported locales fall back to English.
 
 ## Try it
 
-Open the [download page](https://dreamw0rk.github.io/takt/) and select **Попробовать**. Copy the command with **Скопировать команду** and run it in a terminal in your Niri session. The helper needs Python 3.12+, curl and sha256sum. It checks the archive and launches Takt from a temporary folder without adding a shortcut or installing services. Notes and settings may persist.
+Open the [download page](https://dreamw0rk.github.io/takt/?lang=en) and select **Try it**. Choose **Copy command** and run the command in a terminal in your Niri session. The helper needs Python 3.12+, curl and sha256sum. It checks the archive and launches Takt from a temporary folder without adding a shortcut or installing services. Notes and settings may persist.
 
 ## Install the native package
 
 Use a normal user session on ALT Atomic Niri with Wayland, user systemd, GTK 4.16+, gtk4-layer-shell, Fontconfig and Python 3. The installer needs a free Super + P shortcut and a `binds` block in `~/.config/niri/binds.kdl`.
 
-Download the archive for [Intel/AMD](https://github.com/dreamw0rk/takt/releases/download/v0.6.3/takt-0.6.3-linux-x86_64.tar.gz) or [ARM64](https://github.com/dreamw0rk/takt/releases/download/v0.6.3/takt-0.6.3-linux-aarch64.tar.gz) and [SHA256SUMS](https://github.com/dreamw0rk/takt/releases/download/v0.6.3/SHA256SUMS) into the same directory. Run these commands there without sudo.
+Download the archive for [Intel/AMD](https://github.com/dreamw0rk/takt/releases/download/v0.7.0/takt-0.7.0-linux-x86_64.tar.gz) or [ARM64](https://github.com/dreamw0rk/takt/releases/download/v0.7.0/takt-0.7.0-linux-aarch64.tar.gz) and [SHA256SUMS](https://github.com/dreamw0rk/takt/releases/download/v0.7.0/SHA256SUMS) into the same directory. Run these commands there without sudo.
 
 ```sh
-archive="takt-0.6.3-linux-$(uname -m).tar.gz"
+archive="takt-0.7.0-linux-$(uname -m).tar.gz"
 grep -F "  $archive" SHA256SUMS | sha256sum -c - &&
   tar -xzf "$archive" &&
   cd "${archive%.tar.gz}" &&
@@ -43,7 +43,7 @@ To uninstall, run `python3 ~/.local/share/takt/install.py --remove`. User data a
 
 ## Flatpak
 
-The [Flatpak preview](https://github.com/dreamw0rk/takt/releases/tag/v0.6.3-flatpak.2) uses a separate profile and does not bind Super + P automatically. Host commands are disabled by default. Opening installed apps and controlling Niri windows require explicit permission to execute commands outside the sandbox. [Flatpak installation and permission details in Russian](install.md#flatpak).
+The [Flatpak preview](https://github.com/dreamw0rk/takt/releases/tag/v0.7.0-flatpak.1) uses a separate profile and does not bind Super + P automatically. Host commands are disabled by default. Opening installed apps and controlling Niri windows require explicit permission to execute commands outside the sandbox. [Flatpak installation and permission details in Russian](install.md#flatpak).
 
 ## License
 

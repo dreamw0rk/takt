@@ -1,6 +1,6 @@
 # Установка и обновление
 
-[Пробный запуск](https://dreamw0rk.github.io/takt/) · [Нативный выпуск](https://github.com/dreamw0rk/takt/releases/tag/v0.6.3) · [Flatpak](#flatpak)
+[Пробный запуск](https://dreamw0rk.github.io/takt/) · [Нативный выпуск](https://github.com/dreamw0rk/takt/releases/tag/v0.7.0) · [Flatpak](#flatpak)
 
 ## Пробный запуск
 
@@ -8,18 +8,18 @@
 
 Приложение работает из временного каталога. После выхода из «Такта» он удаляется. Привязки и службы не устанавливаются. Заметки и изменения настроек могут сохраниться в пользовательском профиле. Для проверки ограничений системы сначала выберите «Проверить».
 
-## Нативная версия 0.6.3
+## Нативная версия 0.7.0
 
 Для установки и обновления используйте одну и ту же команду. Если установщик обнаружит ваши изменения в управляемых файлах, он остановится и укажет файл. Сохраните изменения перед обновлением.
 
 Нужны ALT Atomic Niri с пользовательским сеансом systemd и Wayland, GTK 4.16 или новее, gtk4-layer-shell, Fontconfig, Python 3 и свободная комбинация Super + P. Установщик ожидает блок `binds` в `~/.config/niri/binds.kdl` и проверяет конфигурацию через `niri validate`.
 
-[Intel и AMD · x86_64](https://github.com/dreamw0rk/takt/releases/download/v0.6.3/takt-0.6.3-linux-x86_64.tar.gz) · [ARM64 · aarch64](https://github.com/dreamw0rk/takt/releases/download/v0.6.3/takt-0.6.3-linux-aarch64.tar.gz) · [SHA256SUMS](https://github.com/dreamw0rk/takt/releases/download/v0.6.3/SHA256SUMS)
+[Intel и AMD · x86_64](https://github.com/dreamw0rk/takt/releases/download/v0.7.0/takt-0.7.0-linux-x86_64.tar.gz) · [ARM64 · aarch64](https://github.com/dreamw0rk/takt/releases/download/v0.7.0/takt-0.7.0-linux-aarch64.tar.gz) · [SHA256SUMS](https://github.com/dreamw0rk/takt/releases/download/v0.7.0/SHA256SUMS)
 
 Для нативной установки выберите архив по выводу `uname -m`. Скачайте его и файл `SHA256SUMS` в одну папку. В сеансе Niri выполните без `sudo`
 
 ```sh
-archive="takt-0.6.3-linux-$(uname -m).tar.gz"
+archive="takt-0.7.0-linux-$(uname -m).tar.gz"
 grep -F "  $archive" SHA256SUMS | sha256sum -c - &&
   tar -xzf "$archive" &&
   cd "${archive%.tar.gz}" &&
@@ -39,15 +39,15 @@ grep -F "  $archive" SHA256SUMS | sha256sum -c - &&
 
 ## Flatpak
 
-[Тестовый выпуск 2](https://github.com/dreamw0rk/takt/releases/tag/v0.6.3-flatpak.2) опубликован отдельно от нативной версии. Выберите **один** вариант, соответствующий процессору и доступной платформе.
+[Тестовый выпуск 0.7.0](https://github.com/dreamw0rk/takt/releases/tag/v0.7.0-flatpak.1) опубликован отдельно от нативной версии. Выберите **один** вариант, соответствующий процессору и доступной платформе.
 
 | Платформа | Архитектура | Файл |
 | --- | --- | --- |
-| ALT GNOME 20261209 | Intel / AMD | [alt-x86_64.flatpak](https://github.com/dreamw0rk/takt/releases/download/v0.6.3-flatpak.2/takt-0.6.3-alt-x86_64.flatpak) |
-| GNOME 51 | Intel / AMD | [gnome-x86_64.flatpak](https://github.com/dreamw0rk/takt/releases/download/v0.6.3-flatpak.2/takt-0.6.3-gnome-x86_64.flatpak) |
-| GNOME 51 | ARM64 | [gnome-aarch64.flatpak](https://github.com/dreamw0rk/takt/releases/download/v0.6.3-flatpak.2/takt-0.6.3-gnome-aarch64.flatpak) |
+| ALT GNOME 20261209 | Intel / AMD | [alt-x86_64.flatpak](https://github.com/dreamw0rk/takt/releases/download/v0.7.0-flatpak.1/takt-0.7.0-alt-x86_64.flatpak) |
+| GNOME 51 | Intel / AMD | [gnome-x86_64.flatpak](https://github.com/dreamw0rk/takt/releases/download/v0.7.0-flatpak.1/takt-0.7.0-gnome-x86_64.flatpak) |
+| GNOME 51 | ARM64 | [gnome-aarch64.flatpak](https://github.com/dreamw0rk/takt/releases/download/v0.7.0-flatpak.1/takt-0.7.0-gnome-aarch64.flatpak) |
 
-Скачайте [контрольные суммы Flatpak](https://github.com/dreamw0rk/takt/releases/download/v0.6.3-flatpak.2/SHA256SUMS) в каталог с пакетом. Для нативных архивов и Flatpak используются разные файлы SHA256SUMS. [Инструкция по подключению платформы, проверке и установке](https://github.com/dreamw0rk/takt/blob/v0.6.3-flatpak.2/packaging/flatpak/README.md).
+Скачайте [контрольные суммы Flatpak](https://github.com/dreamw0rk/takt/releases/download/v0.7.0-flatpak.1/SHA256SUMS) в каталог с пакетом. Для нативных архивов и Flatpak используются разные файлы SHA256SUMS. [Инструкция по подключению платформы, проверке и установке](https://github.com/dreamw0rk/takt/blob/v0.7.0-flatpak.1/packaging/flatpak/README.md).
 
 После установки запустите приложение из меню или выполните
 

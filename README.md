@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://dreamw0rk.github.io/takt/"><strong>Попробовать без установки</strong></a> ·
-  <a href="https://github.com/dreamw0rk/takt/releases/tag/v0.6.3">Выпуск 0.6.3</a> ·
+  <a href="https://github.com/dreamw0rk/takt/releases/tag/v0.7.0">Выпуск 0.7.0</a> ·
   <a href="docs/gallery.md">Галерея</a> ·
   <a href="docs/guide.md">Руководство</a> ·
   <a href="#лицензия">Лицензия</a> ·
@@ -18,6 +18,8 @@
   <a href="docs/selecta-dark.png"><img src="docs/selecta-dark.png" width="49%" alt="Главное меню Такта в тёмной теме Everforest"></a>
 </p>
 
+**Язык интерфейса** · По умолчанию «Такт» следует языку сеанса. В [настройках](docs/guide.md#язык-интерфейса) можно выбрать русский или английский независимо от языка переводчика.
+
 ## Быстрый старт
 
 Откройте [страницу установки](https://dreamw0rk.github.io/takt/), выберите **Попробовать** и скопируйте команду в терминал внутри Niri. Помощник выберет архитектуру, проверит SHA-256 и запустит «Такт» из временной папки. Для выхода нажмите <kbd>Esc</kbd>.
@@ -28,12 +30,12 @@
 
 | Вариант | Когда выбрать |
 | --- | --- |
-| [Нативная версия 0.6.3](docs/install.md#нативная-версия-063) | Для ежедневной работы с Niri, запуска приложений, управления окнами и общего избранного с Niti. Устанавливается в профиль пользователя без `sudo`. |
-| [Flatpak · тест 2](docs/install.md#flatpak) | Для отдельного профиля. По умолчанию команды хоста отключены. Интеграцию с Niri и запуск установленных программ можно разрешить на один запуск. |
+| [Нативная версия 0.7.0](docs/install.md#нативная-версия-070) | Для ежедневной работы с Niri, запуска приложений, управления окнами и общего избранного с Niti. Устанавливается в профиль пользователя без `sudo`. |
+| [Flatpak · 0.7.0, тест 1](docs/install.md#flatpak) | Для отдельного профиля. По умолчанию команды хоста отключены. Интеграцию с Niri и запуск установленных программ можно разрешить на один запуск. |
 
-**Нативные архивы** · [Intel и AMD · x86_64](https://github.com/dreamw0rk/takt/releases/download/v0.6.3/takt-0.6.3-linux-x86_64.tar.gz) · [ARM64 · aarch64](https://github.com/dreamw0rk/takt/releases/download/v0.6.3/takt-0.6.3-linux-aarch64.tar.gz) · [SHA256SUMS](https://github.com/dreamw0rk/takt/releases/download/v0.6.3/SHA256SUMS)
+**Нативные архивы** · [Intel и AMD · x86_64](https://github.com/dreamw0rk/takt/releases/download/v0.7.0/takt-0.7.0-linux-x86_64.tar.gz) · [ARM64 · aarch64](https://github.com/dreamw0rk/takt/releases/download/v0.7.0/takt-0.7.0-linux-aarch64.tar.gz) · [SHA256SUMS](https://github.com/dreamw0rk/takt/releases/download/v0.7.0/SHA256SUMS)
 
-[Требования, обновление и удаление](docs/install.md) · [Все сборки Flatpak](https://github.com/dreamw0rk/takt/releases/tag/v0.6.3-flatpak.2)
+[Требования, обновление и удаление](docs/install.md) · [Все сборки Flatpak](https://github.com/dreamw0rk/takt/releases/tag/v0.7.0-flatpak.1)
 
 ## Что попробовать
 

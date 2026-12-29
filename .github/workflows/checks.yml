@@ -28,6 +28,6 @@ jobs:
       - name: Получить нативные архивы и SHA256SUMS
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download v0.6.3 --dir "$RUNNER_TEMP/takt-release"
+        run: gh release download v0.7.0 --dir "$RUNNER_TEMP/takt-release"
       - name: Контрольные суммы и архитектуры
         run: python3 packaging/check.py --release "$RUNNER_TEMP/takt-release"
