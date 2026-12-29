@@ -104,6 +104,12 @@ Icon={app_id}
 Terminal=false
 Categories=Utility;
 Keywords=Takt;Ting;Launcher;
+Actions=Pocket;
+
+[Desktop Action Pocket]
+Name=Pocket
+Name[ru]=Карман
+Exec="{app}" pocket
 """.encode()}
         for name in ["takt.svg","wtype","model.sh","install.py"]:
             items[base/name]=(folder/name).read_bytes()

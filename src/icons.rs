@@ -47,7 +47,8 @@ pub fn tile(name: &str, size: i32) -> g::Image {
     image.add_css_class("takt-tile");
     image.add_css_class(match name {
         "takt-calendar-symbolic" | "takt-image-symbolic" | "takt-salute-symbolic" => "rose",
-        "takt-chat-symbolic"
+        "takt-pocket-symbolic"
+        | "takt-chat-symbolic"
         | "takt-translate-symbolic"
         | "takt-save-symbolic"
         | "takt-restore-symbolic"
@@ -100,6 +101,7 @@ mod tests {
     fn all_declared_icons_exist() {
         let used: std::collections::BTreeSet<_> = [
             include_str!("main.rs"),
+            include_str!("pocket.rs"),
             include_str!("launcher.rs"),
             include_str!("commands.rs"),
             include_str!("calendar.rs"),
