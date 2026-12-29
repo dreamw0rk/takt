@@ -11,7 +11,8 @@ permissions:
 jobs:
   package:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    # Downloading the ALT SDK and Platform from the OCI registry can exceed 35 min.
+    timeout-minutes: 75
     env:
       BUILDER: altlinux.space/alt-hub/sisyphus/flatpak-builder@sha256:60053c95963458c6ee9b9fe52bdb14ceab41c81b5138e387ed74f42dccae0d44
       APP_ID: io.github.dreamw0rk.Takt
