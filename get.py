@@ -14,13 +14,13 @@ import tempfile
 
 # Same bytes as the two public GitHub releases. Never install a floating "latest".
 RELEASES = {
-    "takt": ("0.7.0", {
-        "x86_64": "3681e3194ca8c48c934c6a548004ae90845e27add3b42951a95e35698ef51c9e",
-        "aarch64": "708b2882f7291d7f2fd7638282932aedf54cb815430257b8476987c48d442a77",
+    "takt": ("0.8.0", {
+        "x86_64": "06bef1ebcf5e521af3a058589a384b0d6f27cb99427ae6a8b7ce6b1128ae1550",
+        "aarch64": "ccfe8e4e244a98e2eba7922f7f1eac3dc4b1a2c981d408a483cbc05b8da14ea8",
     }),
-    "okolitsa-shell": ("6.2.0", {
-        "x86_64": "39d7bfe6ead7bff2bb45adad9a6bec6e5f098b412d7dee0797bba4f67b5e4561",
-        "aarch64": "0722d188fd34781e407b583fb2bab8c494bb6e61f50e104bc262fd0f6127a8b7",
+    "okolitsa-shell": ("6.3.0", {
+        "x86_64": "06011585f363f0f202427ff24de4e0d9d733283f3fa4ece4557d0519ec320eac",
+        "aarch64": "0b5854d9f8235aeb7357f969f3f230d96f8ed71bad26b5fc6022e78adf28ada1",
     }),
 }
 ACTIONS = {
@@ -174,14 +174,14 @@ def run(action, archive):
         installation(plugin)
         if plugin:
             update = SHELL_STATE.is_file()
-            detail = (tr("Сохраняется прежний режим установки.", "Your current installation mode will be preserved.") if update else
+            detail = (tr("Сохранится режим сетки. Перед обновлением закройте «Настройки» через Ctrl+Q.", "Your current grid mode will be preserved. Quit Settings with Ctrl+Q before updating.") if update else
                       tr(
-                      "Профиль получит стили, значки, виджет, меню и пользовательские библиотеки Niti. "
+                      "Профиль получит стили, значки и единый виджет меню и настроек. "
                       "Штатное окно настроек сохранится. Галерея и оформление входа не устанавливаются.",
-                      "This adds styles, icons, a widget, a menu and per-user Niti libraries to your profile. The standard settings window stays in place. The theme gallery and login screen are installed separately."))
-            confirm(tr(f"{action_title(action)} 6.2.0. {detail}\nПанель может перезапуститься. Меню — Super + Alt + Пробел.", f"{action_title(action)} 6.2.0. {detail}\nThe panel may restart. Open the menu with Super + Alt + Space."))
+                      "This adds styles, icons and a single widget for commands and controls to your profile. The standard settings window stays in place. The theme gallery and login screen are installed separately."))
+            confirm(tr(f"{action_title(action)} 6.3.0. {detail}\nПанель может перезапуститься. Меню — Super + Alt + Пробел.", f"{action_title(action)} 6.3.0. {detail}\nThe panel may restart. Open the menu with Super + Alt + Space."))
         else:
-            confirm(tr("Такт 0.7.0 добавит ярлык, Super + P и файлы служб пользователя. Модель ИИ отдельно.", "Takt 0.7.0 adds an app entry, the Super + P shortcut and user service files. The AI model is a separate download."))
+            confirm(tr("Такт 0.8.0 добавит ярлык, Super + P и файлы служб пользователя. Модель ИИ отдельно.", "Takt 0.8.0 adds an app entry, the Super + P shortcut and user service files. The AI model is a separate download."))
     with tempfile.TemporaryDirectory(prefix="takt-") as d:
         folder = package("okolitsa-shell" if plugin else "takt", archive, Path(d))
         if plugin:

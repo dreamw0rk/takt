@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const products = {
   "takt": {
     "repo": "takt",
-    "version": "0.7.0",
+    "version": "0.8.0",
     "sizes": ["21.2", "14.8"],
     "shortcuts": [
       ["Super", "P"],
@@ -32,7 +32,7 @@ const products = {
   },
   "okolitsa": {
     "repo": "okolitsa-shell",
-    "version": "6.2.0",
+    "version": "6.3.0",
     "sizes": ["20.6", "20.2"],
     "shortcuts": [
       ["Super", "Alt", "Space"],
@@ -59,7 +59,7 @@ const products = {
     "englishHighlights": ["takt-tools", "control", "themes"]
   }
 };
-const helperHash = '3c197bce2b240a910b6f4765296f3da6e1c2544db5651c3c2e73bdcaf6475567';
+const helperHash = 'd1d8d60d9e3337257733f297ce37471e2f654316d26bdf1489ff6cfb1b60a887';
 const root = document.documentElement;
 const system = window.matchMedia('(prefers-color-scheme: dark)');
 const modes = [...document.querySelectorAll('[data-mode]')];
@@ -272,7 +272,7 @@ function selectMode(mode) {
   if (catalog) expand(false);
   $('snippet').textContent = [
     '(', '  set -e', '  f=$(mktemp)', '  trap \'rm -f -- "$f"\' EXIT',
-    '  curl -qfsSL --proto "=https" --proto-redir "=https" https://dreamw0rk.github.io/takt/get.py?v=3c197bce2b24 -o "$f"',
+    '  curl -qfsSL --proto "=https" --proto-redir "=https" https://dreamw0rk.github.io/takt/get.py?v=d1d8d60d9e33 -o "$f"',
     '  echo "' + helperHash + '  $f" | sha256sum -c -',
     '  python3 "$f" --language ' + (strings === messages.en ? 'en' : 'ru') + ' ' + action, ')'
   ].join('\n');
@@ -324,7 +324,7 @@ function render(id) {
   $('manual').textContent = english && plugin ? strings.manualRussian : strings.manual;
   $('guide').href = english ? quickstart : docs + 'guide.md';
   if (plugin) {
-    $('niti-guide').href = english ? quickstart + '#install-from-the-niti-catalog' : repo + '/tree/niti-6.2.0/packaging/niti';
+    $('niti-guide').href = english ? quickstart + '#install-from-the-niti-catalog' : repo + '/tree/niti-6.3.0/packaging/niti';
   }
   $('license').href = repo + '/blob/main/' + (plugin ? 'NOTICE' : 'LICENSE');
   $('license').textContent = plugin ? 'GPL-3.0-or-later' : '0BSD';
