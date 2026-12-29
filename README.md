@@ -12,16 +12,16 @@
 
 Встроенные значки инструментов используют палитру и контуры «Околицы». Одни и те же действия легко узнать в меню, поиске и настройках. Для них не требуется дополнительный набор значков. [Снимки экранов и меню Ctrl + K](docs/guide.md#изменения-063)
 
-## Установка и обновление · 0.6.3
+## Установка и обновление · 0.7.0
 
 Нужны ALT Atomic Niri с пользовательским сеансом systemd и Wayland, GTK 4.16 или новее, gtk4-layer-shell, Fontconfig, Python 3 и свободная комбинация Super + P. Установщик ожидает блок `binds` в `~/.config/niri/binds.kdl` и проверяет конфигурацию через `niri validate`.
 
-[Intel и AMD · x86_64](https://github.com/dreamw0rk/takt/releases/download/v0.6.3/takt-0.6.3-linux-x86_64.tar.gz) · [ARM64 · aarch64](https://github.com/dreamw0rk/takt/releases/download/v0.6.3/takt-0.6.3-linux-aarch64.tar.gz) · [SHA256SUMS](https://github.com/dreamw0rk/takt/releases/download/v0.6.3/SHA256SUMS)
+[Intel и AMD · x86_64](https://github.com/dreamw0rk/takt/releases/download/v0.7.0/takt-0.7.0-linux-x86_64.tar.gz) · [ARM64 · aarch64](https://github.com/dreamw0rk/takt/releases/download/v0.7.0/takt-0.7.0-linux-aarch64.tar.gz) · [SHA256SUMS](https://github.com/dreamw0rk/takt/releases/download/v0.7.0/SHA256SUMS)
 
 Выберите архив по выводу `uname -m`. Скачайте его и файл `SHA256SUMS` в одну папку. В сеансе Niri выполните без `sudo`
 
 ```sh
-archive="takt-0.6.3-linux-$(uname -m).tar.gz"
+archive="takt-0.7.0-linux-$(uname -m).tar.gz"
 grep -F "  $archive" SHA256SUMS | sha256sum -c - &&
   tar -xzf "$archive" &&
   cd "${archive%.tar.gz}" &&

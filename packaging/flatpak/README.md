@@ -4,13 +4,13 @@
 
 ## Установка
 
-Выберите один файл из [тестового выпуска](https://github.com/dreamw0rk/takt/releases/tag/v0.6.3-flatpak.2). Скачайте рядом с ним `SHA256SUMS` и сверьте сумму выбранного файла.
+Выберите один файл из [тестового выпуска](https://github.com/dreamw0rk/takt/releases/tag/v0.7.0-flatpak.1). Скачайте рядом с ним `SHA256SUMS` и сверьте сумму выбранного файла.
 
 На x86_64 для проверки сборки на базе ALT Hub подключите [ALT Hub Community](https://alt-hub.altlinux.team/doc/). В каталог пакет ещё не включён.
 
 ```sh
 flatpak remote-add --user --if-not-exists alt-hub-community https://alt-hub.altlinux.team/doc/repos/alt-hub-community.flatpakrepo
-file=takt-0.6.3-alt-x86_64.flatpak
+file=takt-0.7.0-alt-x86_64.flatpak
 grep -F "  $file" SHA256SUMS | sha256sum -c - &&
   flatpak install --user "./$file"
 ```
@@ -18,7 +18,7 @@ grep -F "  $file" SHA256SUMS | sha256sum -c - &&
 Для ARM64 и x86_64 доступны отдельные сборки с платформой GNOME 51. Требуется Flathub с этой платформой. Сам «Такт» распространяется на GitHub.
 
 ```sh
-file="takt-0.6.3-gnome-$(uname -m).flatpak"
+file="takt-0.7.0-gnome-$(uname -m).flatpak"
 grep -F "  $file" SHA256SUMS | sha256sum -c - &&
   flatpak install --user "./$file"
 ```

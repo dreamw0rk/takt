@@ -24,5 +24,5 @@ fi
 flatpak build-finish --command=takt --socket=wayland --device=dri --share=network \
  --filesystem=xdg-config/niti-vala:ro --filesystem=xdg-config/niti/launcher-pinned.json:ro "$dir/build"
 flatpak build-export ${ICON_VALIDATOR_FLAGS:-} --arch="$arch" "$dir/repo" "$dir/build" stable
-flatpak build-bundle --arch="$arch" --runtime-repo="$remote" "$dir/repo" "$out/takt-0.6.3-$target-$arch.flatpak" "$id" stable
+flatpak build-bundle --arch="$arch" --runtime-repo="$remote" "$dir/repo" "$out/takt-0.7.0-$target-$arch.flatpak" "$id" stable
 cp "$dir/build/metadata" "$out/$target-$arch.metadata"

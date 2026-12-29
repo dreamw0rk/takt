@@ -19,4 +19,4 @@ fi
 tar -C "$work" -czf "$out/llama-core.tar.gz" llama
 bash packaging/flatpak/stage.sh "$work/takt" "$out"
 tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -C "$work" -cf - takt |
-    gzip -n >"$out/takt-0.6.3-alt-root-$(uname -m).tar.gz"
+    gzip -n >"$out/takt-0.7.0-alt-root-$(uname -m).tar.gz"

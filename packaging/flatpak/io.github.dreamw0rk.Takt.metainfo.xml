@@ -9,8 +9,8 @@
   <summary xml:lang="ru">Поиск, заметки и перевод с клавиатуры в Wayland</summary>
   <developer id="io.github.dreamw0rk"><name>dreamw0rk</name></developer>
   <description>
-    <p>Takt is a keyboard launcher for Niri and Wayland desktops supporting layer shell. The interface is in Russian.</p>
-    <p xml:lang="ru">Такт — лаунчер для Niri и композиторов Wayland с поддержкой layer shell. Интерфейс на русском языке.</p>
+    <p>Takt is a keyboard launcher for Niri and Wayland desktops supporting layer shell. The interface follows your system language and supports English and Russian.</p>
+    <p xml:lang="ru">Такт — лаунчер для Niri и композиторов Wayland с поддержкой layer shell. Интерфейс следует языку системы, доступны русский и английский.</p>
     <p>Search tools, do calculations, keep a scratchpad, browse symbols or use local dictionaries. Chat supports a separately downloaded local model and user-configured APIs.</p>
     <p xml:lang="ru">Ищите инструменты, выполняйте вычисления, ведите заметки, выбирайте символы и пользуйтесь словарями. Для беседы можно отдельно загрузить локальную модель или подключить свой API.</p>
     <p>By default Takt cannot run host commands. Launching installed applications, Niri window actions and desktop services require explicit opt-in to host access.</p>
@@ -23,12 +23,18 @@
   <categories><category>Utility</category></categories>
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/dreamw0rk/takt/v0.6.3/docs/symbols.png</image>
+      <image>https://raw.githubusercontent.com/dreamw0rk/takt/v0.7.0/docs/symbols.png</image>
       <caption>Find and copy a symbol</caption>
       <caption xml:lang="ru">Поиск и копирование символа</caption>
     </screenshot>
   </screenshots>
   <releases>
+    <release version="0.7.0" date="2026-12-29">
+      <description>
+        <p>Takt follows your system language. Choose English or Russian in Settings. Okolitsa can open individual tools directly.</p>
+        <p xml:lang="ru">Такт следует языку системы. Русский или английский можно выбрать в настройках. Инструменты доступны из меню Околицы.</p>
+      </description>
+    </release>
     <release version="0.6.3" date="2026-12-28">
       <description><p>First Flatpak preview with separate settings and optional desktop integration.</p></description>
     </release>
