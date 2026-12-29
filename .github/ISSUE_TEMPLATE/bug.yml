@@ -19,7 +19,7 @@ body:
     attributes:
       label: Версии и архитектура
       description: Укажите версию Такта, систему, версию Niri и вывод uname -m.
-      placeholder: Такт 0.7.0, ALT Atomic Niri, Niri 26.04, x86_64
+      placeholder: Такт 0.8.0, ALT Atomic Niri, Niri 26.04, x86_64
     validations:
       required: true
   - type: textarea

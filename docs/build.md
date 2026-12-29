@@ -28,6 +28,6 @@ TAKT_RENDER="$(mktemp -d)" cargo test --locked --release salute::tests::film -- 
 
 ## Flatpak
 
-Рецепт и изменения для песочницы ведутся в отдельной [ветке flatpak](https://github.com/dreamw0rk/takt/tree/flatpak). Для воспроизведения тестового выпуска используйте [инструкцию из тега](https://github.com/dreamw0rk/takt/tree/v0.7.0-flatpak.1/packaging/flatpak).
+Рецепт и изменения для песочницы ведутся в отдельной [ветке flatpak](https://github.com/dreamw0rk/takt/tree/flatpak). Для воспроизведения тестового выпуска используйте [инструкцию из тега](https://github.com/dreamw0rk/takt/tree/v0.8.0-flatpak.1/packaging/flatpak).
 
 [Проверка ALT Hub на x86_64](https://github.com/dreamw0rk/takt/actions/workflows/alt-hub.yml) запускает hub-tools со сборочным манифестом и проверяет ограниченный режим. В этом рецепте используется архив собранного дерева приложения с фиксированной контрольной суммой.

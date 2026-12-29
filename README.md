@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://dreamw0rk.github.io/takt/"><strong>Попробовать без установки</strong></a> ·
-  <a href="https://github.com/dreamw0rk/takt/releases/tag/v0.7.0">Выпуск 0.7.0</a> ·
+  <a href="https://github.com/dreamw0rk/takt/releases/tag/v0.8.0">Выпуск 0.8.0</a> ·
   <a href="docs/gallery.md">Галерея</a> ·
   <a href="docs/guide.md">Руководство</a> ·
   <a href="#лицензия">Лицензия</a> ·
@@ -30,12 +30,12 @@
 
 | Вариант | Когда выбрать |
 | --- | --- |
-| [Нативная версия 0.7.0](docs/install.md#нативная-версия-070) | Для ежедневной работы с Niri, запуска приложений, управления окнами и общего избранного с Niti. Устанавливается в профиль пользователя без `sudo`. |
-| [Flatpak · 0.7.0, тест 1](docs/install.md#flatpak) | Для отдельного профиля. По умолчанию команды хоста отключены. Интеграцию с Niri и запуск установленных программ можно разрешить на один запуск. |
+| [Нативная версия 0.8.0](docs/install.md#нативная-версия-080) | Для ежедневной работы с Niri, запуска приложений, управления окнами и общего избранного с Niti. Устанавливается в профиль пользователя без `sudo`. |
+| [Flatpak · 0.8.0, тест 1](docs/install.md#flatpak) | Для отдельного профиля. По умолчанию команды хоста отключены. Интеграцию с Niri и запуск установленных программ можно разрешить на один запуск. |
 
-**Нативные архивы** · [Intel и AMD · x86_64](https://github.com/dreamw0rk/takt/releases/download/v0.7.0/takt-0.7.0-linux-x86_64.tar.gz) · [ARM64 · aarch64](https://github.com/dreamw0rk/takt/releases/download/v0.7.0/takt-0.7.0-linux-aarch64.tar.gz) · [SHA256SUMS](https://github.com/dreamw0rk/takt/releases/download/v0.7.0/SHA256SUMS)
+**Нативные архивы** · [Intel и AMD · x86_64](https://github.com/dreamw0rk/takt/releases/download/v0.8.0/takt-0.8.0-linux-x86_64.tar.gz) · [ARM64 · aarch64](https://github.com/dreamw0rk/takt/releases/download/v0.8.0/takt-0.8.0-linux-aarch64.tar.gz) · [SHA256SUMS](https://github.com/dreamw0rk/takt/releases/download/v0.8.0/SHA256SUMS)
 
-[Требования, обновление и удаление](docs/install.md) · [Все сборки Flatpak](https://github.com/dreamw0rk/takt/releases/tag/v0.7.0-flatpak.1)
+[Требования, обновление и удаление](docs/install.md) · [Все сборки Flatpak](https://github.com/dreamw0rk/takt/releases/tag/v0.8.0-flatpak.1)
 
 ## Что попробовать
 
@@ -66,7 +66,7 @@
 
 ## Околица и системные темы
 
-**В разработке.** [Универсальный поиск и фокус](docs/guide.md#команды-в-тестовой-сборке) работают без плагина. Введите `> звук` для системных настроек или `> фокус 45` для сеанса тишины. В Flatpak системные действия доступны с включённой интеграцией.
+[Универсальный поиск и фокус](docs/guide.md#команды-в-такте) работают без плагина. Введите `> звук` для системных настроек или `> фокус 45` для сеанса тишины. В Flatpak системные действия доступны с включённой интеграцией.
 
 «Такт» работает самостоятельно. [Околица](https://github.com/dreamw0rk/okolitsa-shell) добавляет нативный «Такт» в командное меню Niti и предоставляет светлый и тёмный варианты значка метронома. Для 55 встроенных значков дополнительный пакет не требуется.
 
